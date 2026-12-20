@@ -109,7 +109,7 @@
   /* grid and cards */
   .grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); margin-top:1.2rem; align-items:stretch; }
   /* Every card has the same fixed size. The open (edit) card spans the row. */
-  .card { position:relative; height:380px; border-radius:22px; border:1px solid var(--border); background:var(--surface); opacity:0; animation:reveal .55s var(--ease) both; animation-delay:calc(var(--i,0) * 35ms); transition:box-shadow .4s, border-color .4s; }
+  .card { position:relative; height:404px; border-radius:22px; border:1px solid var(--border); background:var(--surface); opacity:0; animation:reveal .55s var(--ease) both; animation-delay:calc(var(--i,0) * 35ms); transition:box-shadow .4s, border-color .4s; }
   .grid > .card:not(.open) { overflow:hidden; }
   .card:hover { border-color:color-mix(in srgb,var(--accent) 40%,transparent); box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent), 0 0 42px -6px var(--glow), 0 28px 50px -30px var(--glow); }
   .card.open { height:auto; grid-column:1/-1; animation:reveal .8s var(--ease) both, glowPulse 3.2s ease-in-out infinite; box-shadow:0 0 0 1px var(--accent), 0 0 60px -4px var(--glow), 0 40px 80px -40px var(--glow); }
@@ -155,7 +155,7 @@
   .cap { position:absolute; left:0; right:0; bottom:0; padding:.6rem .85rem; background:linear-gradient(transparent,rgba(0,0,0,.78)); color:#fff; font-size:.8rem; transform:translateY(100%); transition:transform .5s var(--ease); z-index:2; }
   .card:hover .cap { transform:none; }
   .cap:empty { display:none; }
-  .body { flex:1; min-height:0; padding:.8rem 1.15rem 1rem; display:flex; flex-direction:column; gap:.4rem; cursor:pointer; }
+  .body { flex:1; min-height:0; padding:.8rem 1.6rem 1.2rem; display:flex; flex-direction:column; gap:.4rem; cursor:pointer; }
   .meta { display:flex; justify-content:space-between; gap:.5rem; font-family:var(--mono); font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   .pinb { color:var(--accent2); }
   .title-row { display:flex; justify-content:space-between; align-items:start; gap:.5rem; }
@@ -1469,11 +1469,20 @@ applyAccent(accentName);
 // Edit mode works on any copy of the site. Turn it on with the Edit site button, ?edit=1 or #edit.
 const ownerParam = new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit";
 const ownerBtn = $("#ownerBtn");
-ownerBtn.textContent = ownerParam ? "View site" : "Edit site";
-ownerBtn.title = ownerParam ? "Go back to the normal visitor view" : "Open the editor (saves only in this browser)";
+function syncOwnerBtn(on) {
+  ownerBtn.textContent = on ? "View site" : "Edit site";
+  ownerBtn.title = on ? "Leave the editor. Changes stay as a draft in this browser." : "Open the editor. Changes save as a draft in this browser until you press Publish.";
+  ownerBtn.classList.toggle("on", on);
+  ownerBtn.setAttribute("aria-pressed", String(on));
+}
+syncOwnerBtn(ownerParam);
 ownerBtn.onclick = () => {
-  const url = ownerParam ? location.pathname : location.pathname + "?edit=1";
-  location.href = url + location.hash.replace(/^#edit$/, "");
+  const on = !document.body.classList.contains("owner");
+  if (on) { edit = false; closeDrawer(); }
+  setOwner(on);
+  syncOwnerBtn(on);
+  try { history.replaceState(null, "", on ? "?edit=1" + location.hash : location.pathname + location.hash); } catch (e) {}
+  toast(on ? "Edit mode on. Changes save in this browser until you press Publish." : "Viewing the live site. Your draft is kept in this browser.");
 };
 if (ownerParam) {
   setOwner(true);
