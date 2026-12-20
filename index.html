@@ -7,7 +7,7 @@
 <meta name="description" content="Projects, experiments, and tools from ncstemlabs. Every project links to its code and live demo.">
 <style>
   :root { --bg:#0a0a0c; --surface:#141418; --surface2:#1b1b21; --text:#f2f2f5; --muted:#8e8e99; --border:rgba(255,255,255,.09); --accent:#5b8cff; --accent2:#9b7bff; --tag:#1a2540; --tag-text:#a9c3ff; --danger:#ff5d52; --glow:rgba(91,140,255,.45); --green:#38d67a; color-scheme:dark;
-    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","SF Pro Rounded","Helvetica Neue",sans-serif; --mono:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","SF Pro Rounded","Helvetica Neue",sans-serif; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1); }
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","SF Pro Rounded","Helvetica Neue",sans-serif; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1); }
   html[data-theme="light"] { --bg:#f5f5f7; --surface:#fff; --surface2:#ededf1; --text:#1d1d1f; --muted:#6e6e73; --border:rgba(0,0,0,.08); --tag:#eaf2fd; --tag-text:#0b4fa8; --danger:#d70015; --green:#1f9d45; color-scheme:light; }
   * { box-sizing:border-box; }
   html { padding-top:env(safe-area-inset-top,0px); scroll-behavior:smooth; }
@@ -323,6 +323,32 @@
     .xcore { border-radius:16px; padding:1rem; }
   }
   @media (max-width:899px) { .shortcuts { display:none; } }
+  /* touch: captions always show, and tapping the tags row opens the extra tags */
+  @media (hover:none) {
+    .cap { opacity:1; transform:none; background:linear-gradient(transparent,rgba(0,0,0,.6)); padding-bottom:.4rem; font-size:.72rem; }
+    .tags.expanded .tags-more { max-width:320px; opacity:1; transform:none; margin-left:0; pointer-events:auto; }
+    .tags.expanded .tags-more .tag { animation:tagIn .35s var(--ease) both; }
+    .tags-more button.tag { pointer-events:auto; }
+  }
+  /* clean hover animations for text */
+  .brand, .tab, .chip, .card h3, .xn-name, .xl-title, .tl-title {
+    background-image:linear-gradient(90deg,var(--text),var(--accent),var(--accent2));
+    background-size:0% 1.5px; background-repeat:no-repeat; background-position:0 100%;
+    transition:background-size .45s var(--ease), color .3s, transform .35s var(--spring), border-color .3s;
+  }
+  .brand:hover, .card h3:hover, .xnode:hover .xn-name, .xleg:hover .xl-title, .tl-btn:hover .tl-title { background-size:100% 1.5px; }
+  .xleg:hover { transform:translateY(-3px); }
+  .xnode:hover { transform:translate(-50%,-54%); }
+  @media (max-width:640px) { .xnode:hover { transform:none; } }
+  @media (max-width:599px) {
+    .top { padding:.6rem .8rem; gap:.4rem; }
+    .top .btn { font-size:.78rem; padding:.34rem .65rem; }
+    .search { flex:1 1 100%; width:100%; }
+    .rail { position:static; top:auto; }
+    .grid { grid-template-columns:1fr; }
+    main { padding:1.6rem .9rem 3rem; }
+    .actions .btn, .editor .btn { min-height:34px; }
+  }
   body.lite *, body.lite *::before, body.lite *::after { animation:none !important; transition:none !important; }
   .card:focus-visible, .xnode:focus-visible, .xleg:focus-visible, .tab:focus-visible, .btn:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   .kebab { padding:.3rem .6rem; letter-spacing:.05em; }
@@ -522,7 +548,7 @@ const slug = p => String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
 const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
 const still = () => reduceMQ.matches || document.body.classList.contains("lite");
 const desk = () => matchMedia("(min-width: 900px)").matches && !edit;
-const thumbOf = p => isSafeUrl(p.thumb) ? p.thumb : fallbackThumb(p.name);
+const thumbOf = p => (isSafeUrl(p.thumb) || /^images\//.test(p.thumb)) ? p.thumb : fallbackThumb(p.name);
 const frameList = p => [thumbOf(p), ...p.frames];
 
 // ---------- data layer (same key and schema as before) ----------
@@ -544,6 +570,38 @@ function normalize(d) {
 }
 // The published data (DEFAULTS) is what every visitor sees.
 // Owner edits are kept in this browser only, until you publish them.
+function crc32(buf) { let c, crc = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) { c = (crc ^ buf[i]) & 0xFF; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crc = (crc >>> 8) ^ c; } return (crc ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = { encode: str => Uint8Array.from(str, ch => ch.charCodeAt(0)) };
+  const now = new Date(), d2 = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), t2 = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
+  const parts = [], cdir = []; let offset = 0, cdSize = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.bytes, crc = crc32(data);
+    const lh = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(t2), ...u16(d2), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
+    parts.push(lh, name, data);
+    const ch = new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(t2), ...u16(d2), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]);
+    cdir.push(ch, name);
+    cdSize += ch.length + name.length;
+    offset += lh.length + name.length + data.length;
+  }
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(offset), ...u16(0)]);
+  return new Blob([...parts, ...cdir, end], { type: "application/zip" });
+}
+function dataUrlBytes(url) { const b = atob(url.split(",")[1]); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function downloadImages() {
+  const files = [];
+  for (const p of data.projects) {
+    if (!String(p.thumb).startsWith("data:")) continue;
+    const bytes = dataUrlBytes(p.thumb);
+    if (bytes[0] === 0xFF && bytes[1] === 0xD8) { const name = `images/${p.id}-upload.jpg`; p.thumb = name; files.push({ name, bytes }); }
+  }
+  if (!files.length) { toast("No new images to download. Press Download right after uploading."); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(makeZip(files)); a.download = "images.zip"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  save("Ready. Put the images folder in the repo, then copy the JSON.");
+}
+
 const clone = o => JSON.parse(JSON.stringify(o));
 const published = () => normalize(clone(DEFAULTS));
 let data = published();
@@ -705,7 +763,7 @@ function card(p, n, i) {
               <label>Thumbnail URL (or upload below)<input data-f="thumb" value="${esc(p.thumb.startsWith("data:") ? "" : p.thumb)}" placeholder="https://..."></label>
               <label>Why (optional one line, shown in Edit Mode only)<input data-f="why" value="${esc(p.why)}"></label>
               <label>Extra hover frames (one image URL per line)<textarea rows="3" data-f="frames">${esc(p.frames.join("\n"))}</textarea></label>
-              <label>Upload photo (for this browser only. A published site needs an image URL.)<input type="file" accept="image/*" data-act="upload"></label>
+              <label>Upload image (goes live for everyone after you press Publish)<input type="file" accept="image/*" data-act="upload"></label>
               <div class="row">
                 <button class="btn small" data-act="pin">${p.pinned ? "Unpin" : "Pin to featured"}</button>
                 <button class="btn small" data-act="up">↑ Move up</button>
@@ -749,7 +807,7 @@ function refreshPreview(c) {
   const desc = c.querySelector('p[data-f="desc"]').textContent.trim();
   const stack = (c.querySelector('[data-f="stack"]')?.textContent || "").split(",").map(s => s.trim()).filter(Boolean);
   const thumbUrl = q("thumb").value.trim();
-  const img = isSafeUrl(thumbUrl) ? thumbUrl : thumbOf(p);
+  const img = isSafeUrl(thumbUrl) || /^images\//.test(thumbUrl) ? thumbUrl : thumbOf(p);
   const live = isSafeUrl(q("live").value.trim());
   c.querySelector("[data-prev]").innerHTML = miniHTML(name, desc, stack, img, live);
 }
@@ -942,7 +1000,11 @@ grid.addEventListener("change", e => {
   const before = focusSnap; focusSnap = null;
   if (el.dataset.act === "upload") {
     const f = el.files[0]; if (!f) return;
-    readImage(f, url => { pushUndo(before || JSON.stringify(data)); p.thumb = url; touch(p); save("Photo saved"); });
+    readImage(f, url => {
+      pushUndo(before || JSON.stringify(data));
+      p.thumb = url; touch(p);
+      save("Image saved. Press Publish, then put the images folder and data.js on GitHub.");
+    });
     return;
   }
   if (el.dataset.act === "del") { deleteProject(c); return; }
@@ -1050,7 +1112,18 @@ grid.addEventListener("click", async e => {
   const c = e.target.closest(".card");
   const btn = e.target.closest("[data-act]");
   const act = btn && btn.dataset.act;
-  if (act === "stack") { stackF = stackF === btn.dataset.s ? null : btn.dataset.s; render(); return; }
+  if (act === "more") {
+    const tg = btn.closest(".tags"); tg.classList.toggle("expanded"); tg.classList.toggle("justOpened", tg.classList.contains("expanded"));
+    return;
+  }
+  if (act === "stack") {
+    // On touch screens the first tap on a hidden tag only opens it; the second tap filters.
+    const tg = btn.closest(".tags");
+    if (tg && tg.classList.contains("expanded") && tg.classList.contains("justOpened") && btn.closest(".tags-more")) {
+      tg.classList.remove("justOpened"); return;
+    }
+    stackF = stackF === btn.dataset.s ? null : btn.dataset.s; render(); return;
+  }
   if (!c) return;
   const p = data.projects[+c.dataset.i];
   if (act === "thumb") { if (isLive(p)) window.open(p.live, "_blank", "noopener"); return; }
@@ -1307,7 +1380,7 @@ function showBox(title, text, onAction, actionLabel, extra) {
   const m = document.createElement("div");
   m.id = "boxModal";
   m.className = "overlay";
-  m.innerHTML = `<div class="dlg" style="width:min(640px,100%)"><strong>${esc(title)}</strong>${extra && extra.note ? `<p style="margin:0;font-size:.85rem;color:var(--muted)">${esc(extra.note)}</p>` : ""}<textarea id="boxText" style="width:100%;height:260px;font:12px var(--font);background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.6rem"></textarea><div class="dlg-row"><button class="btn" id="boxCopy">Copy JSON</button>${extra ? `<button class="btn" id="boxExtra">${esc(extra.label)}</button>` : ""}${onAction ? `<button class="btn on" id="boxAct">${esc(actionLabel)}</button>` : ""}<button class="btn" id="boxClose">Close</button></div></div>`;
+  m.innerHTML = `<div class="dlg" style="width:min(640px,100%)"><strong>${esc(title)}</strong>${extra && extra.note ? `<p style="margin:0;font-size:.85rem;color:var(--muted)">${esc(extra.note)}</p>` : ""}<textarea id="boxText" style="width:100%;height:260px;font:12px var(--font);background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.6rem"></textarea><div class="dlg-row"><button class="btn" id="boxCopy">Copy JSON</button>${extra ? `<button class="btn" id="boxExtra">${esc(extra.label)}</button>` : ""}${extra && extra.zip && hasUploads() ? `<button class="btn" id="boxZip">Download images</button>` : ""}${onAction ? `<button class="btn on" id="boxAct">${esc(actionLabel)}</button>` : ""}<button class="btn" id="boxClose">Close</button></div></div>`;
   document.body.appendChild(m);
   const ta = m.querySelector("#boxText");
   ta.value = text;
@@ -1323,15 +1396,20 @@ function showBox(title, text, onAction, actionLabel, extra) {
   m.addEventListener("click", e => { if (e.target === m) m.remove(); });
   m.querySelector("#boxCopy").onclick = () => copy(text, "Copied JSON");
   if (extra) m.querySelector("#boxExtra").onclick = () => copy(extra.value(), extra.toast);
+  const zb = m.querySelector("#boxZip"); if (zb) zb.onclick = () => { downloadImages(); ta.value = JSON.stringify(data, null, 2); if (!hasUploads() || !data.projects.some(p => String(p.thumb).startsWith("data:"))) zb.hidden = true; m.querySelector("p") && (m.querySelector("p").textContent = publishNote()); };
   if (onAction) m.querySelector("#boxAct").onclick = () => onAction(ta.value, m);
 }
+// True if the JSON still holds inline images (data URLs) from earlier uploads.
+function bodyHasData() { return JSON.stringify(data).length > 20000 && data.projects.some(p => String(p.thumb).startsWith("data:")); }
+function hasUploads() { return data.projects.some(p => String(p.thumb).startsWith("data:") || String(p.thumb).startsWith("images/")); }
 function publishNote() {
-  const big = JSON.stringify(data).length > 40000 || data.projects.some(p => String(p.thumb).startsWith("data:"));
-  let s = "Visitors only see what is in the site's data.js file. To publish: 1) Copy the JSON below. 2) On GitHub, open data.js in this repo and press the pencil to edit it. 3) Delete everything inside it and paste this JSON. Keep the first line and the last “;”. 4) Commit the change. Wait 1-2 minutes, then reload the site.";
-  if (big) s += " Note: this includes an uploaded photo. Uploaded photos only work in this browser. Use an image URL for the card image instead.";
+  let s = "Visitors see what is in data.js and the images folder on GitHub. To publish: 1) Copy the JSON below. 2) On GitHub, open data.js in this repo, press the pencil, replace all the text inside it with this JSON. 3) Commit. 4) Wait 1-2 minutes, then reload the site.";
+  if (hasUploads()) s += " You also uploaded images: press Download images, unzip it, then drag the images folder into the portfolio repo on GitHub and commit it. Then refresh this page before you change images again.";
+  if (bodyHasData()) s += " The JSON above still has old inline images. Copy the JSON after pressing Download images.";
   return s;
 }
-$("#exportBtn").onclick = () => showBox("Publish your data to the live site", JSON.stringify(data, null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied", note: publishNote() });
+// Make a zip of the uploaded images so they can be added to the site on GitHub.
+$("#exportBtn").onclick = () => showBox("Publish your data to the live site", JSON.stringify(data, null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied", note: publishNote(), zip: true });
 $("#importBtn").onclick = () => showBox("Paste a backup here (a JSON you copied before)", "", (txt, m) => {
   try {
     const d = JSON.parse(txt);
