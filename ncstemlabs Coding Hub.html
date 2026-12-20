@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ncstemlabs | Coding Hub</title>
+<meta name="claude:search" content="Coding hub for the ncstemlabs GitHub organization. Build index with a role-cycling hero, About tiles, process strip, track filters, pinned featured builds, table view, spec-sheet drawer, command palette, and repo and live links. Dark editorial design with accent colors and a light theme option. Also called a project portfolio or dev showcase.">
+<style>
+  :root { --bg:#0a0a0c; --surface:#141418; --surface2:#1b1b21; --text:#f2f2f5; --muted:#8e8e99; --border:rgba(255,255,255,.09); --accent:#5b8cff; --accent2:#9b7bff; --tag:#1a2540; --tag-text:#a9c3ff; --danger:#ff5d52; --glow:rgba(91,140,255,.45); --green:#38d67a; color-scheme:dark;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1); }
+  html[data-theme="light"] { --bg:#f5f5f7; --surface:#fff; --surface2:#ededf1; --text:#1d1d1f; --muted:#6e6e73; --border:rgba(0,0,0,.08); --tag:#eaf2fd; --tag-text:#0b4fa8; --danger:#d70015; --green:#1f9d45; color-scheme:light; }
+  * { box-sizing:border-box; }
+  html { padding-top:env(safe-area-inset-top,0px); scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:var(--font); line-height:1.5; -webkit-font-smoothing:antialiased; letter-spacing:-.005em; transition:background .4s, color .4s; overflow-x:hidden; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  button,input,textarea,select { font:inherit; color:inherit; }
+  #aurora { position:fixed; inset:-200px; z-index:0; pointer-events:none; background:radial-gradient(520px circle at var(--ax,50%) var(--ay,30%), var(--glow), transparent 65%); opacity:.16; }
+  main, .top { position:relative; z-index:1; }
+  .top { position:sticky; top:env(safe-area-inset-top,0px); z-index:30; display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.7rem 1.25rem; background:color-mix(in srgb,var(--surface) 80%,transparent); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); }
+  #progress { position:absolute; left:0; bottom:-1px; height:2px; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .brand { font-weight:700; letter-spacing:-.02em; margin-right:auto; }
+  .btn { position:relative; overflow:hidden; padding:.38rem .85rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); cursor:pointer; font-size:.85rem; transition:transform .25s var(--spring), box-shadow .3s, border-color .2s, background .2s, color .2s; }
+  .btn:hover { border-color:var(--accent); box-shadow:0 8px 24px -8px var(--glow); }
+  .btn:active { transform:scale(.94) !important; }
+  .btn.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btn.danger { color:var(--danger); }
+  .btn.small { font-size:.78rem; padding:.3rem .65rem; }
+  .btn:disabled { opacity:.35; cursor:not-allowed; }
+  .dot-swatch { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--accent); vertical-align:middle; margin-right:.35rem; }
+  .arr { display:inline-block; transition:transform .35s var(--spring); }
+  .btn.live:hover .arr, .thumb:hover .arr { transform:translate(2px,-2px); }
+  .ripple { position:absolute; border-radius:50%; background:currentColor; opacity:.22; transform:scale(0); animation:rip .65s ease-out forwards; pointer-events:none; }
+  @keyframes rip { to { transform:scale(4); opacity:0; } }
+  .owner-only { display:none; } body.owner .owner-only { display:inline-block; }
+  .edit-only { display:none; } body.editing .edit-only { display:inline-block; }
+  main { max-width:1100px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+  /* hero */
+  .heroline { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+  .rolepill, .tink { display:inline-flex; align-items:center; gap:.55rem; padding:.38rem .9rem .38rem .7rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); font-size:.85rem; color:var(--muted); animation:fadeUp .7s both; }
+  .live-dot { width:8px; height:8px; border-radius:50%; background:var(--green); animation:ping 2s infinite; }
+  @keyframes ping { 0% { box-shadow:0 0 0 0 rgba(56,214,122,.55); } 70% { box-shadow:0 0 0 8px rgba(56,214,122,0); } 100% { box-shadow:0 0 0 0 rgba(56,214,122,0); } }
+  #role { color:var(--text); font-weight:600; display:inline-block; transition:opacity .3s, transform .35s var(--ease); }
+  #role.out { opacity:0; transform:translateY(-8px); }
+  #tink { color:var(--text); min-width:4ch; outline:none; }
+  .tdot { width:6px; height:6px; border-radius:50%; background:var(--accent2); box-shadow:0 0 10px var(--accent2); }
+  h1 { font-size:clamp(2.6rem,6.5vw,4.2rem); font-weight:800; margin:1.1rem 0 0; letter-spacing:-.055em; line-height:1; display:inline-block; }
+  h1 .ch { display:inline-block; }
+  h1.boot .ch { animation:bob .8s var(--spring) both; animation-delay:calc(var(--d) * 55ms + 150ms); }
+  h1 .ch.hop { animation:hop .6s var(--spring); }
+  h1 .ch.hop2 { animation:hop2 .6s var(--spring); }
+  @keyframes bob { from { opacity:0; transform:translateY(-40px) rotate(-8deg); } 60% { transform:translateY(6px); } to { opacity:1; transform:none; } }
+  @keyframes hop { 0% { transform:translateY(0); } 35% { transform:translateY(-16px) scale(1.1); color:var(--accent); } 100% { transform:translateY(0); } }
+  @keyframes hop2 { 0% { transform:rotate(0); } 40% { transform:rotate(-12deg) translateY(-8px); } 100% { transform:rotate(0); } }
+  .tagline { color:var(--muted); margin:.7rem 0 0; font-size:1.1rem; animation:fadeUp .8s .4s both; }
+  .proofs { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; animation:fadeUp .8s .6s both; }
+  .proof { font-size:.78rem; padding:.25rem .65rem; border-radius:999px; border:1px solid var(--border); color:var(--muted); font-variant-numeric:tabular-nums; }
+  .proof b { color:var(--text); font-weight:600; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  /* about bento */
+  .sec-label { font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:3rem 0 .8rem; }
+  .bento-pairs { display:grid; gap:.9rem; grid-template-columns:1fr; }
+  @media (min-width:700px) { .bento-pairs { grid-template-columns:1fr 1fr; } }
+  .lane { position:relative; border-radius:20px; padding:1.3rem; border:1px solid var(--border); background:linear-gradient(135deg,var(--surface),var(--surface2)); overflow:hidden; transition:transform .45s var(--ease), border-color .3s; }
+  .lane:hover { transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 40%,transparent); }
+  .lane .idx { font-family:var(--mono); font-size:.72rem; color:var(--muted); }
+  .lane h3 { margin:.5rem 0 0; font-size:1.6rem; font-weight:750; letter-spacing:-.04em; line-height:1.1; background:linear-gradient(90deg,var(--text),var(--accent2),var(--text)); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lane:hover h3 { animation:shimmer 2.4s linear infinite; }
+  @keyframes shimmer { to { background-position:-200% 0; } }
+  .note { border-radius:20px; padding:1.3rem; background:color-mix(in srgb,var(--accent) 8%,var(--surface)); border:1px solid color-mix(in srgb,var(--accent) 18%,transparent); font-size:.95rem; display:flex; align-items:center; transition:transform .45s var(--ease); }
+  .note:hover { transform:translateY(-3px); }
+  .note p { margin:0; }
+  /* process */
+  .proc-wrap { display:grid; grid-template-rows:1fr; transition:grid-template-rows .6s var(--ease), opacity .4s; }
+  body.editing .proc-wrap { grid-template-rows:0fr; opacity:.4; }
+  .proc-wrap > .proc { min-height:0; overflow:hidden; }
+  .proc { display:grid; gap:.8rem; grid-template-columns:repeat(2,1fr); padding-top:.2rem; }
+  @media (min-width:800px) { .proc { grid-template-columns:repeat(4,1fr); } }
+  .step { position:relative; padding:1.1rem; border-radius:16px; border:1px solid var(--border); background:var(--surface); transition:transform .4s var(--ease), border-color .3s; }
+  .step:hover { transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent2) 45%,transparent); }
+  .step .no { position:absolute; top:.6rem; right:.8rem; font-family:var(--mono); font-size:.72rem; color:var(--accent2); }
+  .step h4 { margin:0 0 .3rem; font-size:1rem; letter-spacing:-.02em; }
+  .step p { margin:0; font-size:.85rem; color:var(--muted); }
+  /* rail */
+  .rail { position:sticky; top:calc(env(safe-area-inset-top,0px) + 62px); z-index:15; margin-top:2.2rem; padding:.6rem; border-radius:20px; display:flex; flex-direction:column; gap:.6rem; background:color-mix(in srgb,var(--bg) 84%,transparent); backdrop-filter:blur(16px); border:1px solid var(--border); }
+  .rail-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:space-between; }
+  .rail-right { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+  .seg { position:relative; display:inline-flex; flex-wrap:wrap; padding:4px; background:var(--surface); border:1px solid var(--border); border-radius:999px; }
+  .tab { position:relative; z-index:1; padding:.4rem .95rem; border:0; background:none; color:var(--muted); cursor:pointer; border-radius:999px; font-size:.86rem; transition:color .3s, transform .35s var(--spring); }
+  .tab:hover { color:var(--text); }
+  .seg:hover .tab { transform:translateY(-1px); }
+  .seg:hover .tab:nth-child(2) { transition-delay:.02s; } .seg:hover .tab:nth-child(3) { transition-delay:.05s; } .seg:hover .tab:nth-child(4) { transition-delay:.08s; }
+  .tab.on { color:var(--text); }
+  .tab .n { font-size:.7rem; margin-left:.3rem; opacity:.6; font-variant-numeric:tabular-nums; }
+  .tab:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+  .ind { position:absolute; top:4px; bottom:4px; left:0; border-radius:999px; background:var(--bg); box-shadow:0 0 14px -2px var(--glow), 0 3px 12px rgba(0,0,0,.2); transition:transform .55s var(--spring), width .55s var(--spring); will-change:transform; }
+  .search { padding:.5rem .9rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); width:min(200px,100%); transition:border-color .2s, box-shadow .3s, width .45s var(--spring); }
+  .search:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--glow); width:min(260px,100%); }
+  .matchline { display:flex; gap:.6rem; align-items:center; font-size:.82rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .matchline b { color:var(--text); font-weight:600; }
+  .matchline button { border:0; background:none; color:var(--accent); cursor:pointer; padding:0; font-size:.82rem; }
+  .matchline button[hidden] { display:none; }
+  .switch { display:inline-flex; align-items:center; gap:.45rem; font-size:.82rem; color:var(--muted); cursor:pointer; user-select:none; }
+  .switch input { appearance:none; width:34px; height:20px; border-radius:999px; background:var(--surface2); border:1px solid var(--border); position:relative; cursor:pointer; transition:background .3s; }
+  .switch input::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:var(--text); transition:transform .4s var(--spring); }
+  .switch input:checked { background:var(--accent); }
+  .switch input:checked::after { transform:translateX(14px); }
+  .banner { display:none; margin-top:1rem; padding:.6rem 1rem; border-radius:14px; background:var(--tag); color:var(--tag-text); font-size:.88rem; }
+  body.editing .banner { display:block; }
+  /* grid and cards */
+  .grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); margin-top:1.2rem; align-items:start; }
+  .card { position:relative; height:380px; border-radius:22px; border:1px solid var(--border); background:var(--surface); opacity:0; animation:reveal .8s var(--ease) both; animation-delay:calc(var(--i,0) * 70ms); transition:box-shadow .4s, height .55s var(--ease), border-color .4s; }
+  @media (min-width:760px) { .card.pinned { grid-column:span 2; } }
+  .card:hover { border-color:color-mix(in srgb,var(--accent) 40%,transparent); box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent), 0 0 42px -6px var(--glow), 0 28px 50px -30px var(--glow); }
+  .card.open { height:auto; grid-column:1/-1; animation:reveal .8s var(--ease) both, glowPulse 3.2s ease-in-out infinite; box-shadow:0 0 0 1px var(--accent), 0 0 60px -4px var(--glow), 0 40px 80px -40px var(--glow); }
+  @keyframes glowPulse { 50% { box-shadow:0 0 0 1px var(--accent), 0 0 90px 0 var(--glow), 0 40px 80px -40px var(--glow); } }
+  @keyframes reveal { from { opacity:0; transform:translateY(20px) scale(.96); } to { opacity:1; transform:none; } }
+  .card.hidden { display:none; }
+  .card::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none; z-index:3; opacity:0; transition:opacity .35s;
+    background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%), var(--accent), transparent 70%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+  .card:hover::before { opacity:1; }
+  .card.sel { outline:2px solid var(--accent); outline-offset:3px; }
+  .inner { position:relative; height:100%; border-radius:inherit; perspective:1200px; transition:transform .4s var(--ease); }
+  .flipper { position:relative; height:100%; transform-style:preserve-3d; transition:transform .8s var(--ease); }
+  .card.flipped .flipper { transform:rotateY(180deg); }
+  .face { backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:inherit; overflow:hidden; background:var(--surface); }
+  .face.front { position:relative; height:100%; display:flex; flex-direction:column; }
+  .card.open .face.front { height:auto; }
+  .face.back { position:absolute; inset:0; transform:rotateY(180deg); display:flex; flex-direction:column; gap:.7rem; padding:1.1rem; overflow:auto; }
+  .face.back .spec { grid-template-columns:96px 1fr; }
+  .face.back h3 { font-size:1.3rem; margin:0; }
+  .why-b { display:none; margin:0; font-size:.82rem; color:var(--accent2); }
+  body.editing .why-b { display:block; }
+  .reg { position:absolute; width:10px; height:10px; border-color:var(--muted); opacity:.5; z-index:4; pointer-events:none; transition:opacity .3s, transform .5s var(--spring); }
+  .reg.tl { top:8px; left:8px; border-top:1px solid; border-left:1px solid; }
+  .reg.tr { top:8px; right:8px; border-top:1px solid; border-right:1px solid; }
+  .reg.bl { bottom:8px; left:8px; border-bottom:1px solid; border-left:1px solid; }
+  .reg.br { bottom:8px; right:8px; border-bottom:1px solid; border-right:1px solid; }
+  .card:hover .reg { opacity:1; transform:scale(1.25); }
+  .thumb { position:relative; height:160px; flex:none; overflow:hidden; cursor:pointer; background:var(--tag); transition:height .6s var(--ease); }
+  .thumb::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%); transform:translateX(-100%); pointer-events:none; z-index:1; }
+  .card:hover .thumb::after { animation:sheen .9s var(--ease); }
+  @keyframes sheen { to { transform:translateX(100%); } }
+  .card.open .thumb { height:330px; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.04); transition:transform .8s var(--ease), opacity .35s; }
+  .card:hover .thumb img { transform:translate3d(var(--px,0px),var(--py,0px),0) scale(1.1); }
+  .thumb .play { position:absolute; right:10px; top:10px; background:rgba(0,0,0,.7); color:#fff; font-size:.72rem; padding:.22rem .6rem; border-radius:999px; opacity:0; transform:translateY(-6px) scale(.9); transition:.4s var(--spring); z-index:2; }
+  .card:hover .thumb .play { opacity:1; transform:none; }
+  .thumb.nolive { cursor:default; } .thumb.nolive .play { display:none; }
+  .dots { position:absolute; left:12px; bottom:12px; display:none; gap:4px; z-index:2; }
+  .card:hover .dots { display:flex; }
+  .dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55); transition:all .35s var(--spring); }
+  .dots i.on { background:#fff; width:16px; border-radius:4px; }
+  .cap { position:absolute; left:0; right:0; bottom:0; padding:.6rem .85rem; background:linear-gradient(transparent,rgba(0,0,0,.78)); color:#fff; font-size:.8rem; transform:translateY(100%); transition:transform .5s var(--ease); z-index:2; }
+  .card:hover .cap { transform:none; }
+  .cap:empty { display:none; }
+  .body { flex:1; min-height:0; padding:.8rem 1.15rem 1rem; display:flex; flex-direction:column; gap:.4rem; cursor:pointer; }
+  .meta { display:flex; justify-content:space-between; gap:.5rem; font-family:var(--mono); font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .pinb { color:var(--accent2); }
+  .title-row { display:flex; justify-content:space-between; align-items:start; gap:.5rem; }
+  .card h3 { margin:0; font-size:1.12rem; font-weight:650; letter-spacing:-.02em; }
+  .chip { flex:none; font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; padding:.18rem .5rem; border-radius:999px; background:color-mix(in srgb,var(--green) 18%,transparent); color:var(--green); }
+  .chip.src { background:var(--tag); color:var(--tag-text); }
+  .desc { margin:0; color:var(--muted); font-size:.92rem; }
+  .body > * { flex-shrink:0; }
+  .card:not(.open) .desc { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-overflow:ellipsis; }
+  .why { display:none; margin:0; font-size:.8rem; color:var(--accent2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.editing .why { display:block; }
+  .tags { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+  .tag { background:var(--tag); color:var(--tag-text); font-size:.74rem; padding:.15rem .55rem; border-radius:999px; }
+  button.tag { border:0; cursor:pointer; transition:transform .25s var(--spring), box-shadow .25s; }
+  button.tag:hover { transform:translateY(-1px); box-shadow:0 0 12px -2px var(--glow); }
+  .tags-more { position:absolute; left:0; top:100%; z-index:6; margin-top:.35rem; max-width:260px; display:flex; flex-wrap:wrap; gap:.3rem; padding:.5rem; background:var(--surface2); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 30px -10px rgba(0,0,0,.5); opacity:0; pointer-events:none; transform:translateY(-4px); transition:opacity .25s, transform .3s var(--ease); }
+  .tags:hover .tags-more, .tags:focus-within .tags-more, .tags.expanded .tags-more { opacity:1; pointer-events:auto; transform:none; }
+  .tags { position:relative; }
+  .more-badge { font-size:.72rem; padding:.15rem .5rem; border:1px dashed var(--muted); border-radius:999px; color:var(--muted); white-space:nowrap; cursor:pointer; }
+  .bottom { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+  .bottom a { font-size:.88rem; font-weight:500; }
+  .chev { display:inline-flex; width:30px; height:30px; align-items:center; justify-content:center; border-radius:50%; background:var(--bg); transition:transform .5s var(--spring), background .25s, color .25s; }
+  .body:hover .chev { background:var(--accent); color:#fff; }
+  .card.open .chev { transform:rotate(180deg); }
+  .more { display:grid; grid-template-rows:0fr; transition:grid-template-rows .6s var(--ease); }
+  .card.open .more { grid-template-rows:1fr; }
+  .more > div { overflow:hidden; min-height:0; }
+  .detail { padding:1rem 1.15rem 1.2rem; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:.75rem; }
+  .lbl2 { margin:0; font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600; }
+  .detail p, .detail li { margin:0; font-size:.94rem; }
+  .detail ul { margin:0; padding-left:1.1rem; display:flex; flex-direction:column; gap:.25rem; }
+  .actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+  .editor { display:none; gap:1rem; font-size:.84rem; }
+  body.editing .editor { display:grid; grid-template-columns:1fr 1fr; }
+  @media (max-width:760px) { body.editing .editor { grid-template-columns:1fr; } }
+  .editor .form { display:flex; flex-direction:column; gap:.5rem; min-width:0; }
+  .editor label { display:flex; flex-direction:column; gap:.2rem; color:var(--muted); }
+  .editor input, .editor textarea, .editor select { padding:.4rem .55rem; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); width:100%; }
+  .editor .row { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .preview-wrap { display:flex; flex-direction:column; gap:.4rem; min-width:0; }
+  .mini { border-radius:16px; border:1px solid var(--border); background:var(--surface2); overflow:hidden; }
+  .mthumb { aspect-ratio:16/9; background:var(--tag); overflow:hidden; }
+  .mthumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .mbody { padding:.7rem .85rem; display:flex; flex-direction:column; gap:.35rem; }
+  .mn { font-weight:650; letter-spacing:-.02em; overflow-wrap:anywhere; }
+  .md { margin:0; color:var(--muted); font-size:.82rem; overflow-wrap:anywhere; }
+  .mtags { display:flex; flex-wrap:wrap; gap:.3rem; max-height:3.2rem; overflow:hidden; }
+  [contenteditable="true"] { outline:1px dashed var(--accent); outline-offset:3px; border-radius:4px; }
+  [contenteditable="true"]:focus { outline:2px solid var(--accent); background:var(--tag); }
+  .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:3rem 0; }
+  /* table view */
+  #tableWrap { display:none; margin-top:1.2rem; border:1px solid var(--border); border-radius:18px; overflow:auto; background:var(--surface); }
+  body.tableview #tableWrap { display:block; }
+  body.tableview #grid { display:none; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { padding:.7rem .85rem; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+  th { font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:600; }
+  tbody tr { cursor:pointer; transition:background .2s; }
+  tbody tr:hover { background:var(--surface2); }
+  tbody tr.sel { background:var(--tag); }
+  td.num { font-family:var(--mono); color:var(--muted); }
+  /* drawer */
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(440px,100vw); z-index:45; display:flex; flex-direction:column; background:var(--surface); border-left:1px solid var(--border); transform:translateX(105%); transition:transform .6s var(--ease); box-shadow:-30px 0 70px -30px var(--glow); }
+  .drawer.open { transform:none; }
+  .dr-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.9rem 1.1rem; border-bottom:1px solid var(--border); font-family:var(--mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .dr-body { padding:1.3rem; overflow:auto; display:flex; flex-direction:column; gap:1rem; animation:fadeUp .4s var(--ease); }
+  .dr-body h2 { margin:0; font-size:1.7rem; letter-spacing:-.03em; }
+  .dr-body p, .dr-body li { font-size:.95rem; margin:0; }
+  .dr-body ul { padding-left:1.1rem; margin:0; display:flex; flex-direction:column; gap:.25rem; }
+  .spec { display:grid; grid-template-columns:110px 1fr; gap:.8rem 1rem; margin:0; }
+  .spec dt { color:var(--muted); font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; padding-top:.2rem; }
+  .spec dd { margin:0; font-size:.95rem; }
+  /* palette */
+  .pal { position:fixed; inset:0; z-index:70; display:none; justify-content:center; align-items:flex-start; padding-top:14vh; background:rgba(0,0,0,.4); backdrop-filter:blur(8px); }
+  .pal.open { display:flex; animation:fade .25s; }
+  @keyframes fade { from { opacity:0; } to { opacity:1; } }
+  .pal-box { width:min(560px,94vw); background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; box-shadow:0 30px 80px -20px rgba(0,0,0,.6); animation:pop .4s var(--spring); }
+  @keyframes pop { from { transform:scale(.92); opacity:0; } to { transform:none; opacity:1; } }
+  #palIn { width:100%; padding:1rem 1.2rem; border:0; border-bottom:1px solid var(--border); background:transparent; font-size:1.05rem; outline:none; }
+  #palList { list-style:none; margin:0; padding:.4rem; max-height:50vh; overflow:auto; }
+  #palList li { display:flex; justify-content:space-between; gap:.6rem; padding:.6rem .8rem; border-radius:10px; cursor:pointer; font-size:.95rem; transition:background .2s, transform .25s var(--ease); }
+  #palList li.sel { background:var(--tag); color:var(--tag-text); transform:translateX(4px); }
+  #palList li.none { cursor:default; color:var(--muted); }
+  #palList .k { font-family:var(--mono); font-size:.72rem; opacity:.7; }
+  .pal-foot { padding:.55rem 1rem; font-size:.74rem; color:var(--muted); border-top:1px solid var(--border); font-family:var(--mono); }
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:80; padding:1rem; animation:fade .3s; }
+  .dlg { background:var(--surface); color:var(--text); border-radius:22px; padding:1.3rem; width:min(380px,100%); display:flex; flex-direction:column; gap:.9rem; animation:pop .45s var(--spring); border:1px solid var(--border); }
+  .dlg strong { font-weight:600; letter-spacing:-.01em; }
+  .dlg-in { padding:.55rem .75rem; border-radius:10px; border:1px solid var(--border); background:var(--bg); }
+  .dlg-row { display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
+  .toast { position:fixed; bottom:1.25rem; left:50%; transform:translate(-50%,16px) scale(.94); background:var(--text); color:var(--bg); padding:.6rem 1.1rem; border-radius:999px; font-size:.88rem; opacity:0; transition:opacity .3s, transform .5s var(--spring); pointer-events:none; z-index:90; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  .shortcuts { position:fixed; right:1rem; bottom:1rem; font-size:.72rem; color:var(--muted); z-index:5; font-family:var(--mono); }
+  kbd { font:inherit; border:1px solid var(--border); border-radius:5px; padding:0 .3rem; }
+  footer { margin-top:3rem; color:var(--muted); font-size:.82rem; font-family:var(--mono); }
+  /* cross-section */
+  .xsec-head h2 { margin:0; font-size:clamp(1.7rem,4vw,2.4rem); font-weight:750; letter-spacing:-.045em; }
+  .xsec-head p { margin:.4rem 0 1.6rem; color:var(--muted); }
+  .xsec-stage { position:relative; width:100%; aspect-ratio:800/520; }
+  .xsec-svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .x-env { fill:none; stroke:var(--muted); stroke-opacity:.45; stroke-width:1.5; stroke-dasharray:1 6; stroke-linecap:round; transition:stroke .4s, stroke-opacity .4s; }
+  .x-chord { stroke:var(--muted); stroke-opacity:.22; stroke-width:1; stroke-dasharray:2 5; }
+  .x-spoke { stroke:var(--muted); stroke-opacity:.55; stroke-width:1; transition:stroke .4s, stroke-opacity .4s, stroke-width .4s; }
+  .x-core { fill:var(--surface); stroke:var(--accent); stroke-width:1.2; }
+  .x-node { fill:var(--bg); stroke:var(--accent); stroke-width:1.2; transition:fill .4s; }
+  .xsec[data-hl="01"] .x-spoke[data-d="01"], .xsec[data-hl="02"] .x-spoke[data-d="02"], .xsec[data-hl="03"] .x-spoke[data-d="03"], .xsec[data-hl="04"] .x-spoke { stroke:var(--accent); stroke-opacity:1; stroke-width:1.6; }
+  .xsec[data-hl="04"] .x-env { stroke:var(--accent); stroke-opacity:.9; }
+  .xsec[data-hl="01"] .x-node[data-d="01"], .xsec[data-hl="02"] .x-node[data-d="02"], .xsec[data-hl="03"] .x-node[data-d="03"], .xsec[data-hl="04"] .x-node[data-d="04"] { fill:var(--accent); }
+  .xcore { position:absolute; left:50%; top:50%; width:23%; aspect-ratio:1; transform:translate(-50%,-50%); display:grid; place-items:center; border-radius:50%; font-family:var(--mono); font-size:clamp(.6rem,1.5vw,.8rem); font-weight:600; letter-spacing:.14em; text-align:center; pointer-events:none; }
+  .xnode { position:absolute; transform:translate(-50%,-50%); min-width:150px; padding:.55rem .8rem; border:1px solid var(--border); border-radius:14px; background:var(--surface); color:var(--text); text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:.15rem; transition:transform .35s var(--ease), border-color .3s; }
+  .xnode:hover, .xnode:focus-visible { transform:translate(-50%,-52%); border-color:var(--accent); }
+  .xsec[data-hl="01"] [data-dom="01"], .xsec[data-hl="02"] [data-dom="02"], .xsec[data-hl="03"] [data-dom="03"], .xsec[data-hl="04"] [data-dom="04"] { border-color:var(--accent); }
+  .xn-idx { font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; color:var(--accent); }
+  .xn-name { font-weight:650; letter-spacing:-.02em; font-size:.95rem; }
+  .xn-proj { font-size:.74rem; color:var(--muted); }
+  .xlegend { display:grid; grid-template-columns:1fr; gap:.7rem; margin-top:1.6rem; }
+  @media (min-width:700px) { .xlegend { grid-template-columns:1fr 1fr; } }
+  @media (min-width:1000px) { .xlegend { grid-template-columns:repeat(4,1fr); } }
+  .xleg { text-align:left; padding:1rem; border-radius:16px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; display:flex; flex-direction:column; gap:.35rem; transition:border-color .3s, transform .35s var(--ease); }
+  .xleg:hover { transform:translateY(-2px); border-color:var(--accent); }
+  .xsec[data-hl="01"] .xleg[data-dom="01"], .xsec[data-hl="02"] .xleg[data-dom="02"], .xsec[data-hl="03"] .xleg[data-dom="03"], .xsec[data-hl="04"] .xleg[data-dom="04"] { border-color:var(--accent); }
+  .xl-title { font-weight:650; letter-spacing:-.02em; font-size:.98rem; }
+  .xl-proj { font-size:.78rem; color:var(--accent2); }
+  .xl-desc { font-size:.84rem; color:var(--muted); }
+  /* process timeline */
+  .tl { list-style:none; margin:2.2rem 0 0; padding:0; position:relative; display:grid; grid-template-columns:repeat(6,1fr); }
+  .tl::before { content:""; position:absolute; left:8.333%; right:8.333%; top:21px; height:1px; background:var(--border); }
+  .tl-step { position:relative; padding:0 .35rem; min-width:0; }
+  .tl-btn { width:100%; background:none; border:0; padding:0; color:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:.7rem; }
+  .tl-dot { position:relative; z-index:1; width:43px; height:43px; border-radius:50%; border:1px solid var(--border); background:var(--bg); display:grid; place-items:center; font-family:var(--mono); font-size:.76rem; color:var(--muted); transition:transform .4s var(--spring), border-color .3s, background .3s, color .3s; }
+  .tl-btn:hover .tl-dot, .tl-btn:focus-visible .tl-dot { transform:translateY(-2px); border-color:var(--accent); color:var(--text); }
+  .tl-step.open .tl-dot { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .tl-title { font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; text-align:center; color:var(--muted); line-height:1.35; transition:color .3s; }
+  .tl-btn:hover .tl-title, .tl-step.open .tl-title { color:var(--text); }
+  .tl-panel { display:grid; grid-template-rows:0fr; transition:grid-template-rows .5s var(--ease); }
+  .tl-step.open .tl-panel { grid-template-rows:1fr; }
+  .tl-panel > div { min-height:0; overflow:hidden; }
+  .tl-panel p { margin:0; padding-top:.4rem; font-size:.82rem; color:var(--muted); text-align:center; }
+  .tl-loop { display:block; width:100%; height:64px; margin-top:.4rem; overflow:visible; }
+  .tl-loop path { fill:none; stroke:var(--accent2); stroke-width:1.2; stroke-dasharray:3 4; }
+  .tl-loop-label { text-align:center; font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; color:var(--muted); margin:.2rem 0 0; text-transform:uppercase; }
+  .tl-foot { margin-top:1.8rem; padding-top:1.2rem; border-top:1px solid var(--border); text-align:center; }
+  .tl-release { margin:0; font-size:.78rem; letter-spacing:.12em; font-weight:600; }
+  .tl-cycle { margin:.4rem 0 0; font-family:var(--mono); font-size:.74rem; color:var(--muted); letter-spacing:.06em; }
+  @media (max-width:760px) {
+    .tl { grid-template-columns:1fr; gap:.2rem; }
+    .tl::before { left:21px; right:auto; top:0; bottom:0; width:1px; height:auto; }
+    .tl-btn { flex-direction:row; align-items:center; text-align:left; gap:.9rem; padding:.3rem 0; }
+    .tl-dot { flex:none; }
+    .tl-title { text-align:left; }
+    .tl-panel p { text-align:left; padding-left:58px; }
+    .tl-loop { display:none; }
+    .tl-loop-label { text-align:left; padding-left:58px; }
+  }
+  @media (max-width:640px) {
+    .xsec-stage { aspect-ratio:auto; display:grid; gap:.6rem; }
+    .xsec-svg { display:none; }
+    .xnode, .xcore { position:static; transform:none; width:100%; aspect-ratio:auto; }
+    .xnode:hover, .xnode:focus-visible { transform:none; }
+    .xcore { border-radius:16px; padding:1rem; }
+  }
+  @media (max-width:899px) { .shortcuts { display:none; } }
+  body.lite *, body.lite *::before, body.lite *::after { animation:none !important; transition:none !important; }
+  body.lite .card { opacity:1; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    .card { opacity:1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="aurora"></div>
+
+<div class="top">
+  <span class="brand">ncstemlabs</span>
+  <a class="btn" href="https://github.com/ncstemlabs" target="_blank" rel="noopener">GitHub</a>
+  <button class="btn" id="palBtn">Jump ⌘K</button>
+  <button class="btn" id="accentBtn"><span class="dot-swatch"></span><span id="accentName">Cobalt</span></button>
+  <button class="btn" id="themeBtn">Theme</button>
+  <button class="btn" id="liteBtn">Motion</button>
+  <button class="btn" id="lockBtn">Owner</button>
+  <button class="btn owner-only" id="editBtn">Edit Mode</button>
+  <button class="btn owner-only edit-only" id="addBtn">+ Add Project</button>
+  <button class="btn owner-only edit-only" id="undoBtn">Undo</button>
+  <button class="btn owner-only edit-only" id="redoBtn">Redo</button>
+  <button class="btn owner-only" id="exportBtn">Export JSON</button>
+  <button class="btn owner-only" id="importBtn">Import JSON</button>
+  <button class="btn owner-only danger" id="resetBtn">Reset</button>
+  <div id="progress"></div>
+</div>
+
+<main>
+  <div class="heroline">
+    <div class="rolepill"><span class="live-dot"></span><span id="role">Simulation Builder</span></div>
+    <div class="tink"><span class="tdot"></span><span>Tinkering with</span><span id="tink" data-tink></span></div>
+  </div>
+  <h1 data-root="title" id="title"></h1>
+  <p class="tagline" data-root="tagline"></p>
+  <div class="proofs">
+    <span class="proof"><b id="statTotal">0</b> builds</span>
+    <span class="proof"><b id="statLive">0</b> live</span>
+    <span class="proof">Built in public</span>
+  </div>
+
+  <div class="sec-label">About</div>
+  <section class="xsec" id="xsec" data-hl="" aria-labelledby="xsec-title">
+    <header class="xsec-head">
+      <h2 id="xsec-title">A Cross-Section</h2>
+      <p>An exploration of computation, simulation, and the systems between them.</p>
+    </header>
+    <div class="xsec-stage">
+      <svg class="xsec-svg" viewBox="0 0 800 520" aria-hidden="true">
+        <circle class="x-env" cx="400" cy="260" r="190"/>
+        <line class="x-chord" x1="235.5" y1="165" x2="564.5" y2="165"/>
+        <line class="x-chord" x1="235.5" y1="165" x2="400" y2="450"/>
+        <line class="x-chord" x1="564.5" y1="165" x2="400" y2="450"/>
+        <line class="x-spoke" data-d="01" x1="400" y1="260" x2="235.5" y2="165"/>
+        <line class="x-spoke" data-d="02" x1="400" y1="260" x2="564.5" y2="165"/>
+        <line class="x-spoke" data-d="03" x1="400" y1="260" x2="400" y2="450"/>
+        <line class="x-spoke" data-d="04" x1="400" y1="260" x2="400" y2="70"/>
+        <circle class="x-core" cx="400" cy="260" r="92"/>
+        <circle class="x-node" data-d="01" cx="235.5" cy="165" r="5"/>
+        <circle class="x-node" data-d="02" cx="564.5" cy="165" r="5"/>
+        <circle class="x-node" data-d="03" cx="400" cy="450" r="5"/>
+        <circle class="x-node" data-d="04" cx="400" cy="70" r="5"/>
+      </svg>
+      <div class="xcore"><span>NCSTEMLABS</span></div>
+      <button class="xnode" data-dom="04" style="left:50%;top:13.5%"><span class="xn-idx">04</span><span class="xn-name">Systems Thinking</span><span class="xn-proj">Overarching</span></button>
+      <button class="xnode" data-dom="01" style="left:29.4%;top:31.7%"><span class="xn-idx">01</span><span class="xn-name">Computation</span><span class="xn-proj">Starfall · Riftline</span></button>
+      <button class="xnode" data-dom="02" style="left:70.6%;top:31.7%"><span class="xn-idx">02</span><span class="xn-name">Simulation</span><span class="xn-proj">PhysLab</span></button>
+      <button class="xnode" data-dom="03" style="left:50%;top:86.5%"><span class="xn-idx">03</span><span class="xn-name">Tools &amp; Interfaces</span><span class="xn-proj">6 projects</span></button>
+    </div>
+    <div class="xlegend">
+      <button class="xleg" data-dom="01"><span class="xn-idx">01 — COMPUTATION</span><span class="xl-title">Computation</span><span class="xl-proj">Starfall, Riftline</span><span class="xl-desc">Interactive systems, computational logic, and programmed behavior.</span></button>
+      <button class="xleg" data-dom="02"><span class="xn-idx">02 — SIMULATION</span><span class="xl-title">Simulation</span><span class="xl-proj">PhysLab</span><span class="xl-desc">Exploring physical principles through models and interactive simulations.</span></button>
+      <button class="xleg" data-dom="03"><span class="xn-idx">03 — TOOLS &amp; INTERFACES</span><span class="xl-title">Tools &amp; Interfaces</span><span class="xl-proj">GradePoint, SplitLab, util., TypeFlow, FocusFlow, CostLens</span><span class="xl-desc">Practical software tools shaped by usability, structure, and interaction.</span></button>
+      <button class="xleg" data-dom="04"><span class="xn-idx">04 — SYSTEMS THINKING</span><span class="xl-title">Systems Thinking</span><span class="xl-proj">Connects the other three domains</span><span class="xl-desc">Understanding how individual components interact to produce larger systems.</span></button>
+    </div>
+  </section>
+
+  <div class="sec-label">Process</div>
+  <section aria-labelledby="tl-title">
+    <header class="xsec-head"><h2 id="tl-title">From Idea to Release</h2></header>
+    <ol class="tl">
+      <li class="tl-step"><button class="tl-btn" aria-expanded="false"><span class="tl-dot">01</span><span class="tl-title">Ideation &amp; Scoping</span></button><div class="tl-panel"><div><p>Develop an initial idea, identify its purpose, define core features, and establish the project's direction.</p></div></div></li>
+      <li class="tl-step"><button class="tl-btn" aria-expanded="false"><span class="tl-dot">02</span><span class="tl-title">AI-Assisted Development</span></button><div class="tl-panel"><div><p>Translate the concept into structured development instructions and use AI coding tools to generate and implement the system.</p></div></div></li>
+      <li class="tl-step"><button class="tl-btn" aria-expanded="false"><span class="tl-dot">03</span><span class="tl-title">Code Inspection</span></button><div class="tl-panel"><div><p>Review the generated implementation, inspect its logic, and identify potential errors, inconsistencies, and weaknesses.</p></div></div></li>
+      <li class="tl-step"><button class="tl-btn" aria-expanded="false"><span class="tl-dot">04</span><span class="tl-title">Testing &amp; Playtesting</span></button><div class="tl-panel"><div><p>Exercise the application, test its functionality, document bugs, and record unexpected behavior.</p></div></div></li>
+      <li class="tl-step"><button class="tl-btn" aria-expanded="false"><span class="tl-dot">05</span><span class="tl-title">Refinement</span></button><div class="tl-panel"><div><p>Address identified issues, improve functionality, and repeat the review and testing cycle until release criteria are met.</p></div></div></li>
+      <li class="tl-step"><button class="tl-btn" aria-expanded="false"><span class="tl-dot">06</span><span class="tl-title">Deployment &amp; Feedback</span></button><div class="tl-panel"><div><p>Publish the project, collect user feedback, identify opportunities for improvement, and release subsequent updates.</p></div></div></li>
+    </ol>
+    <svg class="tl-loop" viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true">
+      <defs><marker id="tlArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent2)"/></marker></defs>
+      <path d="M550 0 C550 62 450 62 450 4" marker-end="url(#tlArrow)"/>
+    </svg>
+    <p class="tl-loop-label">Deployment feeds back into refinement</p>
+    <div class="tl-foot">
+      <p class="tl-release">RELEASE IS NOT THE END OF THE CYCLE.</p>
+      <p class="tl-cycle">BUILD → TEST → REFINE → RELEASE → REPEAT</p>
+    </div>
+  </section>
+
+  <div class="sec-label">Builds</div>
+  <div class="rail">
+    <div class="rail-row">
+      <div class="seg" id="trackSeg">
+        <span class="ind"></span>
+        <button class="tab on" data-track="all">All<span class="n" data-c="all"></span></button>
+        <button class="tab" data-track="games">Games<span class="n" data-c="games"></span></button>
+        <button class="tab" data-track="tools">Tools<span class="n" data-c="tools"></span></button>
+        <button class="tab" data-track="math">STEM<span class="n" data-c="math"></span></button>
+      </div>
+      <div class="rail-right">
+        <div class="seg" id="viewSeg">
+          <span class="ind"></span>
+          <button class="tab on" data-view="cards">Cards</button>
+          <button class="tab" data-view="table">Table</button>
+        </div>
+        <div class="seg" id="statusSeg">
+          <span class="ind"></span>
+          <button class="tab on" data-status="all">All</button>
+          <button class="tab" data-status="live">Live</button>
+          <button class="tab" data-status="source" id="srcTab">Source only</button>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Filter">
+      </div>
+    </div>
+    <div class="rail-row">
+      
+      <div class="matchline"><span><b id="matchCount">0</b> of <span id="matchTotal">0</span></span><button id="clearAll" hidden>Clear filters</button></div>
+    </div>
+  </div>
+
+  <div class="banner">Edit Mode is on. Click a card to open its editor. Changes save as you type. Each editor has a live preview on the right.</div>
+  <div class="grid" id="grid"></div>
+  <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Status</th><th>Developed</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+  <footer>ncstemlabs · built in public</footer>
+</main>
+
+<div class="shortcuts"><kbd>⌘K</kbd> jump · <kbd>←</kbd><kbd>→</kbd> select · <kbd>↵</kbd> open demo · <kbd>t</kbd> theme · <kbd>esc</kbd> close</div>
+
+<aside class="drawer" id="drawer" aria-label="Project spec sheet">
+  <div class="dr-head"><span id="drBuild"></span><span class="actions">
+    <button class="btn small" id="drPrev" aria-label="Previous project">←</button>
+    <button class="btn small" id="drNext" aria-label="Next project">→</button>
+    <button class="btn small" id="drClose">Close</button>
+  </span></div>
+  <div class="dr-body" id="drBody"></div>
+</aside>
+
+<div class="pal" id="pal">
+  <div class="pal-box">
+    <input id="palIn" placeholder="Jump to a build or run an action" autocomplete="off">
+    <ul id="palList"></ul>
+    <div class="pal-foot">↑↓ move · ↵ open live or run · ⇧↵ open repo · esc close</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- constants and helpers (declared before any call to load()) ----------
+const KEY = "ncstemlabs-hub-v1";
+const MIG_KEY = "ncstemlabs-migrated-tracks-v6";
+const THEME_KEY = "ncstemlabs-theme";
+const ACCENT_KEY = "ncstemlabs-accent";
+const LITE_KEY = "ncstemlabs-lite";
+const WHY_KEY = "ncstemlabs-why";
+const VIEW_KEY = "ncstemlabs-view";
+const TINK_KEY = "ncstemlabs-tinkering";
+const OWNER_KEY = "ncstemlabs-owner-hash";
+const UNLOCK_KEY = "ncstemlabs-owner-unlocked";
+const OWNER_GATE = false; // set to true to require the Owner passcode again
+const DATES_KEY = "ncstemlabs-dev-dates-v1";
+const DEV_DATES = { typeflow: "2026-11-29", focusflow: "2026-12-02", starfall: "2026-12-10", riftline: "2026-12-13", physlab: "2026-12-15", gradepoint: "2026-12-16", splitlab: "2026-12-17", "util.": "2026-12-17" };
+const fmtDate = s => (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s.slice(5).replace("-", "/") : "—";
+const TRACKS = { games: "Games", tools: "Tools", math: "STEM" };
+const TRACK_BY_NAME = { starfall: "games", riftline: "games", gradepoint: "tools", splitlab: "tools", "util.": "tools", typeflow: "tools", focusflow: "tools", costlens: "tools", physlab: "math" };
+const ROLES = ["Simulation Builder", "Browser Toolmaker", "UI Tinkerer"];
+const DEFAULTS = {
+  title: "ncstemlabs",
+  tagline: "Coding projects, experiments, and things that actually run.",
+  projects: [
+    { id: 1, name: "Project One", desc: "One or two sentences on what it does and why it matters.", stack: ["JavaScript", "Vercel"], repo: "https://github.com/ncstemlabs/project-one", live: "https://project-one.vercel.app", thumb: "", arch: "Describe the architecture: frontend, backend, and data flow.", highlights: ["Shipped to Vercel"], track: "tools", caption: "", frames: [], updated: "", pinned: false, why: "" },
+    { id: 2, name: "Project Two", desc: "Describe the problem it solves, not just the stack.", stack: ["Python", "API"], repo: "https://github.com/ncstemlabs/project-two", live: "", thumb: "", arch: "", highlights: [], track: "math", caption: "", frames: [], updated: "", pinned: false, why: "" },
+    { id: 3, name: "Project Three", desc: "Keep descriptions short and concrete.", stack: ["React"], repo: "https://github.com/ncstemlabs/project-three", live: "", thumb: "", arch: "", highlights: [], track: "games", caption: "", frames: [], updated: "", pinned: false, why: "" }
+  ]
+};
+const ACCENTS = {
+  Zinc:    { a:"#b4b4bf", b:"#7d7d8a", g:"rgba(180,180,191,.35)", t:"#2a2a31", tt:"#e4e4ea" },
+  Cobalt:  { a:"#5b8cff", b:"#9b7bff", g:"rgba(91,140,255,.45)",  t:"#1a2540", tt:"#a9c3ff" },
+  Emerald: { a:"#34d399", b:"#2dd4bf", g:"rgba(52,211,153,.4)",   t:"#0f2a22", tt:"#9ff0cf" },
+  Amber:   { a:"#fbbf24", b:"#f97316", g:"rgba(251,191,36,.4)",   t:"#2e2208", tt:"#fde39a" }
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isSafeUrl = u => /^https?:\/\//i.test(u || "");
+const isLive = p => isSafeUrl(p.live);
+const buildNo = i => String(i + 1).padStart(2, "0");
+const today = () => new Date().toISOString().slice(0, 10);
+const touch = p => {};
+const slug = p => String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "project";
+const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
+const still = () => reduceMQ.matches || document.body.classList.contains("lite");
+const desk = () => matchMedia("(min-width: 900px)").matches && !edit;
+const frameList = p => [p.thumb || fallbackThumb(p.name), ...p.frames];
+
+// ---------- data layer (same key and schema as before) ----------
+function normalize(d) {
+  d.projects.forEach((p, i) => {
+    p.id = p.id ?? (Date.now() + i + Math.random());
+    p.stack = Array.isArray(p.stack) ? p.stack : [];
+    p.thumb = p.thumb || "";
+    p.arch = p.arch || "";
+    p.highlights = Array.isArray(p.highlights) ? p.highlights : [];
+    p.track = TRACKS[p.track] ? p.track : "tools";
+    p.caption = p.caption || "";
+    p.frames = Array.isArray(p.frames) ? p.frames.filter(isSafeUrl) : [];
+    p.updated = p.updated || "";
+    p.pinned = !!p.pinned;
+    p.why = p.why || "";
+  });
+  return d;
+}
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!d || !Array.isArray(d.projects)) d = JSON.parse(JSON.stringify(DEFAULTS));
+  normalize(d);
+  if (!localStorage.getItem(MIG_KEY)) {
+    d.projects.forEach(p => { const t = TRACK_BY_NAME[String(p.name).trim().toLowerCase()]; if (t) p.track = t; });
+    localStorage.setItem(MIG_KEY, "1");
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+  }
+  if (!localStorage.getItem(DATES_KEY)) {
+    d.projects.forEach(p => { p.updated = DEV_DATES[String(p.name).trim().toLowerCase()] || "2026-12-19"; });
+    localStorage.setItem(DATES_KEY, "1");
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+  }
+  return d;
+}
+function save(msg = "Saved") {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); if (msg) toast(msg); }
+  catch (e) { toast("Storage is full. Use a smaller image or an image URL."); }
+}
+
+let data = load();
+let edit = false, openId = null, drawerId = null, selId = null;
+let track = "all", status = "all", stackF = null, query = "";
+let undoStack = [], redoStack = [], focusSnap = null;
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1900);
+}
+async function copyText(txt, label = "Link copied") {
+  try { await navigator.clipboard.writeText(txt); toast(label); }
+  catch (e) { toast(txt); }
+}
+
+// ---------- undo / redo (in-session, 5 steps) ----------
+function pushUndo(snap) {
+  if (!snap) return;
+  undoStack.push(snap);
+  if (undoStack.length > 5) undoStack.shift();
+  redoStack = [];
+}
+function undo() {
+  if (!undoStack.length) return toast("Nothing to undo");
+  redoStack.push(JSON.stringify(data));
+  data = normalize(JSON.parse(undoStack.pop()));
+  save("Undone"); render();
+}
+function redo() {
+  if (!redoStack.length) return toast("Nothing to redo");
+  undoStack.push(JSON.stringify(data));
+  data = normalize(JSON.parse(redoStack.pop()));
+  save("Redone"); render();
+}
+$("#undoBtn").onclick = undo;
+$("#redoBtn").onclick = redo;
+
+// ---------- ripple and magnetic buttons ----------
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest(".btn, .tab");
+  if (!b || still() || b.disabled) return;
+  const r = b.getBoundingClientRect(), s = document.createElement("span"), size = Math.max(r.width, r.height);
+  s.className = "ripple";
+  s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 700);
+});
+document.addEventListener("pointermove", e => {
+  document.documentElement.style.setProperty("--ax", e.clientX + "px");
+  document.documentElement.style.setProperty("--ay", e.clientY + "px");
+  if (still()) return;
+  const b = e.target.closest(".btn:not(:disabled)");
+  document.querySelectorAll(".btn.mag").forEach(x => { if (x !== b) { x.style.translate = ""; x.classList.remove("mag"); } });
+  if (!b) return;
+  b.classList.add("mag");
+  const r = b.getBoundingClientRect();
+  b.style.translate = `${((e.clientX - (r.left + r.width / 2)) / r.width) * 6}px ${((e.clientY - (r.top + r.height / 2)) / r.height) * 6}px`;
+});
+window.addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $("#progress").style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+}, { passive: true });
+
+// ---------- in-page dialog (native confirm and prompt are blocked in published pages) ----------
+function dialog({ title, input = false, type = "text", okLabel = "OK", danger = false, placeholder = "" }) {
+  return new Promise(res => {
+    const o = document.createElement("div");
+    o.className = "overlay";
+    o.innerHTML = `<div class="dlg"><strong>${esc(title)}</strong>${input ? `<input class="dlg-in" type="${type}" placeholder="${esc(placeholder)}" autocomplete="off">` : ""}<div class="dlg-row"><button class="btn" data-r="cancel">Cancel</button><button class="btn ${danger ? "danger" : "on"}" data-r="ok">${esc(okLabel)}</button></div></div>`;
+    document.body.appendChild(o);
+    const inp = o.querySelector(".dlg-in");
+    if (inp) setTimeout(() => inp.focus(), 0);
+    const done = v => { o.remove(); document.removeEventListener("keydown", key); res(v); };
+    const key = e => { if (e.key === "Escape") done(null); if (e.key === "Enter" && inp) done(inp.value); };
+    document.addEventListener("keydown", key);
+    o.addEventListener("click", e => {
+      const r = e.target.dataset.r;
+      if (r === "ok") done(inp ? inp.value : true);
+      else if (r === "cancel" || e.target === o) done(null);
+    });
+  });
+}
+
+function fallbackThumb(name) {
+  const hue = [...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  const init = (String(name).split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).replace(/[^A-Za-z0-9]/g, "") || "?").toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% 58%)"/><stop offset="1" stop-color="hsl(${(hue + 60) % 360} 70% 36%)"/></linearGradient></defs><rect width="1200" height="675" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="220" font-weight="700" fill="rgba(255,255,255,.92)">${init}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+// ---------- cards ----------
+function card(p, n, i) {
+  const ce = edit ? ' contenteditable="true"' : "";
+  const live = isLive(p);
+  const open = p.id === openId;
+  const frames = frameList(p);
+  const tagsHTML = edit
+    ? `<div class="tags"><span class="tag" data-f="stack"${ce}>${esc(p.stack.join(", "))}</span></div>`
+    : (p.stack.length
+        ? `<div class="tags"><button class="tag" data-act="stack" data-s="${esc(p.stack[0])}">${esc(p.stack[0])}</button>${p.stack.length > 1 ? `<span class="more-badge" data-act="more" title="Hover or tap to see all">+${p.stack.length - 1}</span><div class="tags-more">${p.stack.slice(1).map(s => `<button class="tag" data-act="stack" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}</div>`
+        : "");
+  const hl = edit
+    ? `<p data-f="highlights"${ce}>${esc(p.highlights.join("; "))}</p>`
+    : `<ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
+  const repo = isSafeUrl(p.repo) ? `<a href="${esc(p.repo)}" target="_blank" rel="noopener">Repo ↗</a>` : "";
+  const trackOpts = Object.entries(TRACKS).map(([k, v]) => `<option value="${k}"${p.track === k ? " selected" : ""}>${v}</option>`).join("");
+  return `
+  <article class="card${open ? " open" : ""}${p.pinned ? " pinned" : ""}${selId === p.id ? " sel" : ""}" style="--i:${n}" data-i="${i}" data-id="${esc(p.id)}" id="project-${slug(p)}">
+    <div class="inner"><div class="flipper"><div class="face front">
+      <span class="reg tl"></span><span class="reg tr"></span><span class="reg bl"></span><span class="reg br"></span>
+      <div class="thumb${live ? "" : " nolive"}" data-act="thumb">
+        <img src="${esc(frames[0])}" alt="">
+        ${live ? `<span class="play">Open live <span class="arr">↗</span></span>` : ""}
+        ${frames.length > 1 ? `<div class="dots">${frames.map((_, k) => `<i class="${k === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}
+        <div class="cap">${esc(p.caption)}</div>
+      </div>
+      <div class="body" data-act="toggle">
+        <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}${p.pinned ? ` <span class="pinb">· Pinned</span>` : ""}</span><span>Developed ${fmtDate(p.updated)}</span></div>
+        <div class="title-row">
+          <h3 data-f="name"${ce}>${esc(p.name)}</h3>
+          <span class="chip${live ? "" : " src"}">${live ? "Live" : "Source"}</span>
+        </div>
+        <p class="why" data-f="why"${ce}>${esc(p.why)}</p>
+        <p class="desc" data-f="desc"${ce}>${esc(p.desc)}</p>
+        ${tagsHTML}
+        <div class="bottom">
+          <span>${repo}</span>
+          <span class="chev" aria-hidden="true">↓</span>
+        </div>
+      </div>
+      <div class="more"><div>
+        <div class="detail">
+          <h4 class="lbl2">Architecture</h4>
+          <p data-f="arch"${ce}>${p.arch ? esc(p.arch) : (edit ? "" : "No notes yet.")}</p>
+          <h4 class="lbl2">Highlights</h4>
+          ${hl}
+          <div class="actions">
+            ${isSafeUrl(p.repo) ? `<a class="btn small" href="${esc(p.repo)}" target="_blank" rel="noopener">Open repo</a>` : ""}
+            ${live ? `<a class="btn small live" href="${esc(p.live)}" target="_blank" rel="noopener">Live demo <span class="arr">↗</span></a>` : ""}
+            <button class="btn small" data-act="link">Copy card link</button>
+            ${isSafeUrl(p.repo) ? `<button class="btn small" data-act="copy">Copy repo link</button>` : ""}
+          </div>
+          <div class="editor">
+            <div class="form">
+              <label>Track<select data-f="track">${trackOpts}</select></label>
+              <label>Why (one line, shown with Why lines on)<input data-f="why" value="${esc(p.why)}"></label>
+              <label>Developed (date)<input type="date" data-f="updated" value="${esc(p.updated)}"></label>
+              <label>Caption (shown on hover)<input data-f="caption" value="${esc(p.caption)}"></label>
+              <label>Repo URL<input data-f="repo" value="${esc(p.repo)}"></label>
+              <label>Live URL<input data-f="live" value="${esc(p.live)}"></label>
+              <label>Thumbnail URL (or upload below)<input data-f="thumb" value="${esc(p.thumb.startsWith("data:") ? "" : p.thumb)}" placeholder="https://..."></label>
+              <label>Extra hover frames (one image URL per line)<textarea rows="3" data-f="frames">${esc(p.frames.join("\n"))}</textarea></label>
+              <label>Upload photo<input type="file" accept="image/*" data-act="upload"></label>
+              <div class="row">
+                <button class="btn small" data-act="pin">${p.pinned ? "Unpin" : "Pin to featured"}</button>
+                <button class="btn small" data-act="up">↑ Move up</button>
+                <button class="btn small" data-act="down">↓ Move down</button>
+                <button class="btn small danger" data-act="del">Delete</button>
+              </div>
+            </div>
+            <div class="preview-wrap">
+              <span class="lbl2">Live preview</span>
+              <div class="mini" data-prev>${miniHTML(p.name, p.desc, p.stack, frames[0], live)}</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="face back" data-act="toggle">
+      <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}</span><span>Tap to flip back</span></div>
+      <h3>${esc(p.name)}</h3>
+      ${p.why ? `<p class="why-b">${esc(p.why)}</p>` : ""}
+      <dl class="spec">
+        <dt>What it does</dt><dd>${esc(p.desc)}</dd>
+        <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
+        <dt>Status</dt><dd>${live ? "Live" : "Source only"} · Developed ${fmtDate(p.updated)}</dd>
+      </dl>
+      <div class="actions">
+        <button class="btn small" data-act="link">Copy card link</button>
+        ${isSafeUrl(p.repo) ? `<a class="btn small" href="${esc(p.repo)}" target="_blank" rel="noopener">Open repo ↗</a>` : ""}
+        ${live ? `<a class="btn small live" href="${esc(p.live)}" target="_blank" rel="noopener">Live demo <span class="arr">↗</span></a>` : ""}
+      </div>
+    </div>
+    </div></div>
+  </article>`;
+}
+
+function miniHTML(name, desc, stack, img, live) {
+  return `<div class="mthumb"><img src="${esc(img)}" alt=""></div><div class="mbody"><span class="mn">${esc(name)}</span><p class="md">${esc(desc)}</p><div class="mtags">${(stack || []).map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div><span class="chip${live ? "" : " src"}" style="align-self:flex-start">${live ? "Live" : "Source"}</span></div>`;
+}
+function refreshPreview(c) {
+  const p = data.projects[+c.dataset.i];
+  const q = s => c.querySelector(`[data-f="${s}"]`);
+  const name = c.querySelector('h3[data-f="name"]').textContent.trim() || p.name;
+  const desc = c.querySelector('p[data-f="desc"]').textContent.trim();
+  const stack = (c.querySelector('[data-f="stack"]')?.textContent || "").split(",").map(s => s.trim()).filter(Boolean);
+  const thumbUrl = q("thumb").value.trim();
+  const img = isSafeUrl(thumbUrl) ? thumbUrl : (p.thumb || fallbackThumb(name));
+  const live = isSafeUrl(q("live").value.trim());
+  c.querySelector("[data-prev]").innerHTML = miniHTML(name, desc, stack, img, live);
+}
+
+// ---------- filtering ----------
+function visible() {
+  const q = query.trim().toLowerCase();
+  let list = data.projects.map((p, i) => ({ p, i })).filter(({ p }) => {
+    if (track !== "all" && p.track !== track) return false;
+    if (status === "live" && !isLive(p)) return false;
+    if (status === "source" && isLive(p)) return false;
+    if (stackF && !p.stack.includes(stackF)) return false;
+    if (!q) return true;
+    return [p.name, p.desc, p.stack.join(" "), TRACKS[p.track]].join(" ").toLowerCase().includes(q);
+  });
+  list.sort((a, b) => (b.p.pinned - a.p.pinned));
+  return list;
+}
+
+function splitTitle() {
+  const t = $("#title");
+  if (t.dataset.split === data.title) return;
+  t.dataset.split = data.title;
+  t.innerHTML = [...data.title].map((c, i) => `<span class="ch" style="--d:${i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+}
+
+function moveInd(seg) {
+  const a = seg.querySelector(".tab.on"), ind = seg.querySelector(".ind");
+  if (!a || !ind) return;
+  ind.style.width = a.offsetWidth + "px";
+  ind.style.transform = `translateX(${a.offsetLeft}px)`;
+}
+function setSeg(seg, key, val) {
+  seg.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset[key] === val));
+  moveInd(seg);
+}
+
+function renderTable(list) {
+  $("#tableBody").innerHTML = list.map(({ p, i }) => `
+    <tr data-id="${esc(p.id)}" class="${selId === p.id ? "sel" : ""}">
+      <td class="num">${buildNo(i)}</td>
+      <td>${esc(p.name)}</td>
+      <td>${esc(TRACKS[p.track])}</td>
+      <td>${esc(p.stack.join(", ") || "—")}</td>
+      <td>${isLive(p) ? "Live" : "Source only"}</td>
+      <td class="num">${fmtDate(p.updated)}</td>
+    </tr>`).join("") || `<tr><td colspan="6" class="empty">Nothing matches those filters.</td></tr>`;
+}
+
+function render() {
+  const list = visible();
+  $("#grid").innerHTML = list.length
+    ? list.map(({ p, i }, n) => card(p, n, i)).join("")
+    : `<div class="empty">Nothing matches those filters.</div>`;
+  renderTable(list);
+  const live = data.projects.filter(isLive).length, src = data.projects.length - live;
+  document.querySelectorAll("[data-c]").forEach(el => {
+    const k = el.dataset.c;
+    el.textContent = k === "all" ? data.projects.length : data.projects.filter(p => p.track === k).length;
+    if (k !== "all") el.closest(".tab").disabled = el.textContent === "0";
+  });
+  $("#srcTab").disabled = src === 0;
+  if (src === 0 && status === "source") { status = "all"; setSeg($("#statusSeg"), "status", "all"); }
+  $("#statTotal").textContent = data.projects.length;
+  $("#statLive").textContent = live;
+  $("#matchCount").textContent = list.length;
+  $("#matchTotal").textContent = data.projects.length;
+  $("#clearAll").hidden = !(track !== "all" || status !== "all" || stackF || query.trim());
+  splitTitle();
+  document.querySelectorAll("[data-root]:not(#title)").forEach(el => { el.textContent = data[el.dataset.root]; });
+  document.querySelectorAll("[data-root]").forEach(el => { el.contentEditable = edit; });
+  const tink = $("#tink");
+  tink.contentEditable = edit;
+  if (document.activeElement !== tink) tink.textContent = localStorage.getItem(TINK_KEY) || "Add what you're tinkering with";
+  moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg"));
+  if (drawerId !== null) fillDrawer();
+}
+
+// Cards cycle through their frames while hovered
+setInterval(() => {
+  if (still()) return;
+  document.querySelectorAll(".card:hover").forEach(c => {
+    const frames = frameList(data.projects[+c.dataset.i]);
+    if (frames.length < 2) return;
+    const k = ((+c.dataset.f || 0) + 1) % frames.length;
+    c.dataset.f = k;
+    c.querySelector(".thumb img").src = frames[k];
+    c.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === k));
+  });
+}, 1500);
+function resetFrame(c) {
+  if (!c || !c.dataset.f) return;
+  c.dataset.f = 0;
+  c.querySelector(".thumb img").src = frameList(data.projects[+c.dataset.i])[0];
+  c.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === 0));
+}
+
+function readImage(file, cb) {
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 1600 / img.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
+
+// ---------- title (entrance once, then hover hop only) ----------
+const titleEl = $("#title");
+titleEl.classList.add("boot");
+setTimeout(() => titleEl.classList.remove("boot"), 2600);
+titleEl.addEventListener("mouseover", e => {
+  const ch = e.target.closest(".ch");
+  if (!ch || still()) return;
+  ch.classList.remove("hop", "hop2");
+  void ch.offsetWidth;
+  ch.classList.add(Math.random() > .5 ? "hop" : "hop2");
+});
+titleEl.addEventListener("animationend", e => { if (e.target.classList && !e.target.matches("h1")) e.target.classList.remove("hop", "hop2"); });
+
+// ---------- role cycle ----------
+let roleIdx = 0;
+setInterval(() => {
+  if (still()) return;
+  const el = $("#role");
+  el.classList.add("out");
+  setTimeout(() => { roleIdx = (roleIdx + 1) % ROLES.length; el.textContent = ROLES[roleIdx]; el.classList.remove("out"); }, 320);
+}, 2600);
+
+// ---------- editing ----------
+function applyEdit(el) {
+  if (el.id === "title") { data.title = el.textContent.trim(); return; }
+  if (el.id === "tink") { localStorage.setItem(TINK_KEY, el.textContent.trim()); return; }
+  if (el.dataset && el.dataset.root) { data[el.dataset.root] = el.textContent.trim(); return; }
+  if (el.dataset && el.dataset.f && el.isContentEditable) {
+    const c = el.closest(".card"), p = data.projects[+c.dataset.i];
+    const text = el.textContent.trim(), f = el.dataset.f;
+    if (f === "stack") p.stack = text.split(",").map(s => s.trim()).filter(Boolean);
+    else if (f === "highlights") p.highlights = text.split(";").map(s => s.trim()).filter(Boolean);
+    else p[f] = text;
+    touch(p);
+    refreshPreview(c);
+  }
+}
+document.addEventListener("focusin", e => {
+  if (!edit) return;
+  if (e.target.isContentEditable || e.target.matches(".editor input, .editor textarea, .editor select")) focusSnap = JSON.stringify(data);
+});
+document.addEventListener("blur", e => {
+  const el = e.target;
+  if (!(el.isContentEditable || (el.dataset && (el.dataset.f || el.dataset.root)) || el.id === "tink" || el.id === "title")) return;
+  const before = focusSnap; focusSnap = null;
+  applyEdit(el);
+  if (before && before !== JSON.stringify(data)) pushUndo(before);
+  if (el.id === "tink") localStorage.setItem(TINK_KEY, el.textContent.trim());
+  else save(null);
+}, true);
+
+const grid = $("#grid");
+grid.addEventListener("input", e => {
+  const c = e.target.closest(".card");
+  if (!c || !e.target.closest(".editor .form")) return;
+  refreshPreview(c);
+});
+grid.addEventListener("change", e => {
+  const el = e.target, c = el.closest(".card");
+  if (!c) return;
+  const p = data.projects[+c.dataset.i];
+  const before = focusSnap; focusSnap = null;
+  if (el.dataset.act === "upload") {
+    const f = el.files[0]; if (!f) return;
+    readImage(f, url => { pushUndo(before || JSON.stringify(data)); p.thumb = url; touch(p); save("Photo saved"); render(); });
+    return;
+  }
+  const f = el.dataset.f;
+  if (!f) return;
+  pushUndo(before);
+  if (f === "frames") p.frames = el.value.split("\n").map(s => s.trim()).filter(isSafeUrl);
+  else p[f] = el.value.trim();
+  touch(p); save();
+  if (["live", "repo", "track", "frames"].includes(f)) render();
+});
+
+// ---------- selection, expansion, drawer, deep links ----------
+function setHash(p) {
+  try { history.replaceState(null, "", "#project-" + slug(p)); } catch (e) {}
+}
+function clearHash() {
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+}
+function select(id) {
+  selId = id;
+  document.querySelectorAll(".card.sel").forEach(x => x.classList.remove("sel"));
+  const p = data.projects.find(x => x.id === id);
+  const c = document.querySelector(`.card[data-id="${CSS.escape(String(id))}"]`);
+  if (c) { c.classList.add("sel"); c.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "nearest" }); }
+  if (p) setHash(p);
+}
+function flipCard(c) {
+  const on = !c.classList.contains("flipped");
+  document.querySelectorAll(".card.flipped").forEach(x => x.classList.remove("flipped"));
+  if (on) c.classList.add("flipped");
+}
+function openCard(c) {
+  const id = c.dataset.id;
+  openId = openId === id ? null : id;
+  document.querySelectorAll(".card.open").forEach(x => x.classList.remove("open"));
+  if (openId !== null) {
+    c.classList.add("open");
+    setTimeout(() => c.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "center" }), 80);
+  }
+}
+function openDrawer(id) {
+  drawerId = id;
+  $("#drawer").classList.add("open");
+  select(id);
+  fillDrawer();
+}
+function closeDrawer() {
+  drawerId = null;
+  $("#drawer").classList.remove("open");
+}
+function cardLink(p) {
+  return location.href.split("#")[0] + "#project-" + slug(p);
+}
+function fillDrawer() {
+  const i = data.projects.findIndex(p => p.id === drawerId);
+  if (i < 0) { closeDrawer(); return; }
+  const p = data.projects[i], live = isLive(p);
+  $("#drBuild").textContent = `Build ${buildNo(i)} · ${TRACKS[p.track]}`;
+  $("#drBody").innerHTML = `
+    <h2>${esc(p.name)}</h2>
+    <dl class="spec">
+      <dt>What it does</dt><dd>${esc(p.desc)}</dd>
+      <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
+      <dt>Status</dt><dd>${live ? "Live" : "Source only"} · Developed ${fmtDate(p.updated)}</dd>
+    </dl>
+    ${p.arch ? `<h4 class="lbl2">Architecture</h4><p>${esc(p.arch)}</p>` : ""}
+    ${p.highlights.length ? `<h4 class="lbl2">Highlights</h4><ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+    <div class="actions">
+      <button class="btn small" data-dr="link">Copy card link</button>
+      ${isSafeUrl(p.repo) ? `<button class="btn small" data-dr="repo">Copy repo link</button><a class="btn small" href="${esc(p.repo)}" target="_blank" rel="noopener">Open repo ↗</a>` : ""}
+      ${live ? `<button class="btn small" data-dr="live">Copy live link</button><a class="btn small live" href="${esc(p.live)}" target="_blank" rel="noopener">Live demo <span class="arr">↗</span></a>` : ""}
+    </div>`;
+}
+function stepSel(d) {
+  const ids = [...document.querySelectorAll("#grid .card")].map(c => c.dataset.id);
+  if (!ids.length) return;
+  const idx = ids.indexOf(String(selId));
+  const next = ids[(idx + d + ids.length) % ids.length];
+  const id = data.projects.find(p => String(p.id) === next).id;
+  if (drawerId !== null) openDrawer(id); else select(id);
+}
+$("#drClose").onclick = closeDrawer;
+$("#drPrev").onclick = () => stepSel(-1);
+$("#drNext").onclick = () => stepSel(1);
+$("#drBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-dr]");
+  if (!b) return;
+  const p = data.projects.find(x => x.id === drawerId);
+  if (!p) return;
+  copyText(b.dataset.dr === "repo" ? p.repo : b.dataset.dr === "live" ? p.live : cardLink(p), b.dataset.dr === "link" ? "Card link copied" : "Copied");
+});
+
+grid.addEventListener("click", async e => {
+  const c = e.target.closest(".card");
+  const btn = e.target.closest("[data-act]");
+  const act = btn && btn.dataset.act;
+  if (act === "more") { btn.closest(".tags").classList.toggle("expanded"); return; }
+  if (act === "stack") { stackF = stackF === btn.dataset.s ? null : btn.dataset.s; render(); return; }
+  if (!c) return;
+  const p = data.projects[+c.dataset.i];
+  if (act === "thumb") { if (isLive(p)) window.open(p.live, "_blank", "noopener"); return; }
+  if (act === "copy") { copyText(p.repo); return; }
+  if (act === "link") { copyText(cardLink(p), "Card link copied"); return; }
+  if (act === "pin") { pushUndo(JSON.stringify(data)); p.pinned = !p.pinned; save(p.pinned ? "Pinned to featured" : "Unpinned"); render(); return; }
+  if (act === "up" || act === "down" || act === "del") {
+    const i = +c.dataset.i, list = data.projects;
+    if ((act === "up" && i === 0) || (act === "down" && i === list.length - 1)) return;
+    if (act === "del") {
+      const ok = await dialog({ title: `Delete "${p.name}"?`, okLabel: "Delete", danger: true });
+      if (!ok) return;
+    }
+    pushUndo(JSON.stringify(data));
+    if (act === "up") [list[i - 1], list[i]] = [list[i], list[i - 1]];
+    else if (act === "down") [list[i + 1], list[i]] = [list[i], list[i + 1]];
+    else list.splice(i, 1);
+    save(); render(); return;
+  }
+  if (e.target.closest('a,button,input,textarea,label,select,[contenteditable="true"],.editor')) return;
+  select(p.id);
+  if (act === "toggle" || edit) {
+    if (act === "toggle" && !edit) flipCard(c);
+    else openCard(c);
+  }
+});
+
+// Table rows select and open the drawer
+$("#tableBody").addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-id]");
+  if (!tr) return;
+  const id = data.projects.find(p => String(p.id) === tr.dataset.id).id;
+  if (desk()) openDrawer(id); else select(id);
+  render();
+});
+
+// Hover: tilt, spotlight, and thumbnail parallax (capped), with frame reset on leave
+grid.addEventListener("mousemove", e => {
+  const c = e.target.closest(".card");
+  if (!c || still()) return;
+  const r = c.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  c.style.setProperty("--mx", (x * 100) + "%");
+  c.style.setProperty("--my", (y * 100) + "%");
+  c.style.setProperty("--px", ((x - 0.5) * -10).toFixed(1) + "px");
+  c.style.setProperty("--py", ((y - 0.5) * -10).toFixed(1) + "px");
+  if (c.classList.contains("open") || c.classList.contains("flipped")) return;
+  const rx = Math.max(-3.5, Math.min(3.5, (0.5 - y) * 7));
+  const ry = Math.max(-3.5, Math.min(3.5, (x - 0.5) * 7));
+  c.querySelector(".inner").style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+});
+grid.addEventListener("mouseout", e => {
+  const c = e.target.closest(".card");
+  if (!c || c.contains(e.relatedTarget)) return;
+  c.querySelector(".inner").style.transform = "";
+  c.style.removeProperty("--px"); c.style.removeProperty("--py");
+  resetFrame(c);
+});
+
+// ---------- rail controls ----------
+$("#trackSeg").addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (!b || b.disabled) return;
+  track = b.dataset.track; setSeg($("#trackSeg"), "track", track); render();
+});
+$("#statusSeg").addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (!b || b.disabled) return;
+  status = b.dataset.status; setSeg($("#statusSeg"), "status", status); render();
+});
+function setView(v) {
+  document.body.classList.toggle("tableview", v === "table");
+  localStorage.setItem(VIEW_KEY, v);
+  setSeg($("#viewSeg"), "view", v);
+  render();
+}
+$("#viewSeg").addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (b) setView(b.dataset.view);
+});
+
+function setWhy(on) {
+  document.body.classList.toggle("showwhy", on);
+  $("#whyToggle").checked = on;
+  localStorage.setItem(WHY_KEY, on ? "1" : "0");
+}
+$("#search").addEventListener("input", e => { query = e.target.value; render(); });
+$("#clearAll").onclick = () => {
+  track = "all"; status = "all"; stackF = null; query = ""; $("#search").value = "";
+  setSeg($("#trackSeg"), "track", "all"); setSeg($("#statusSeg"), "status", "all"); render();
+};
+window.addEventListener("resize", () => { moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg")); });
+
+// ---------- accent, motion, theme ----------
+let accentName = localStorage.getItem(ACCENT_KEY) || "Cobalt";
+if (!ACCENTS[accentName]) accentName = "Cobalt";
+function applyAccent(name) {
+  const a = ACCENTS[name];
+  const root = document.documentElement.style;
+  root.setProperty("--accent", a.a);
+  root.setProperty("--accent2", a.b);
+  root.setProperty("--glow", a.g);
+  root.setProperty("--tag", a.t);
+  root.setProperty("--tag-text", a.tt);
+  $("#accentName").textContent = name;
+  $("#accentBtn .dot-swatch").style.background = a.a;
+  accentName = name;
+  localStorage.setItem(ACCENT_KEY, name);
+}
+$("#accentBtn").onclick = () => {
+  const names = Object.keys(ACCENTS);
+  applyAccent(names[(names.indexOf(accentName) + 1) % names.length]);
+};
+function applyTheme(t) { document.documentElement.dataset.theme = t; applyAccent(accentName); }
+applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+$("#themeBtn").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next); localStorage.setItem(THEME_KEY, next);
+};
+function setLite(on) {
+  document.body.classList.toggle("lite", on);
+  localStorage.setItem(LITE_KEY, on ? "1" : "0");
+  toast(on ? "Lite motion on" : "Full motion on");
+}
+$("#liteBtn").onclick = () => setLite(!document.body.classList.contains("lite"));
+
+// ---------- command palette (projects and actions) ----------
+const pal = $("#pal"), palIn = $("#palIn"), palList = $("#palList");
+let palSel = 0, palItems = [];
+function palEntries() {
+  const q = palIn.value.trim().toLowerCase();
+  const owner = document.body.classList.contains("owner");
+  const projects = data.projects.map((p, i) => ({
+    label: p.name, meta: `Build ${buildNo(i)} · ${isLive(p) ? "Live" : "Source"}`,
+    run: rep => { const u = !rep && isLive(p) ? p.live : p.repo; if (isSafeUrl(u)) window.open(u, "_blank", "noopener"); }
+  }));
+  const actions = [
+    { label: "Cycle accent color", meta: "Action", run: () => $("#accentBtn").click() },
+    { label: "Toggle theme", meta: "Action", run: () => $("#themeBtn").click() },
+    { label: "Toggle lite motion", meta: "Action", run: () => $("#liteBtn").click() },
+    
+    { label: "Switch to table view", meta: "Action", run: () => setView("table") },
+    { label: "Switch to card view", meta: "Action", run: () => setView("cards") },
+  ];
+  if (owner) actions.push(
+    { label: "Toggle Edit Mode", meta: "Owner", run: () => $("#editBtn").click() },
+    { label: "Copy JSON (export)", meta: "Owner", run: () => $("#exportBtn").click() },
+    { label: "Undo", meta: "Owner", run: undo },
+    { label: "Redo", meta: "Owner", run: redo }
+  );
+  return [...projects, ...actions].filter(x => !q || (x.label + " " + x.meta).toLowerCase().includes(q));
+}
+function renderPal() {
+  palItems = palEntries();
+  if (palSel >= palItems.length) palSel = 0;
+  palList.innerHTML = palItems.length
+    ? palItems.map((it, n) => `<li class="${n === palSel ? "sel" : ""}" data-n="${n}"><span>${esc(it.label)}</span><span class="k">${esc(it.meta)}</span></li>`).join("")
+    : `<li class="none">No match</li>`;
+}
+function openPal() { pal.classList.add("open"); palIn.value = ""; palSel = 0; renderPal(); setTimeout(() => palIn.focus(), 0); }
+function closePal() { pal.classList.remove("open"); }
+function palRun(rep) {
+  const it = palItems[palSel];
+  if (!it) return;
+  closePal();
+  it.run(rep);
+}
+palIn.addEventListener("input", () => { palSel = 0; renderPal(); });
+palIn.addEventListener("keydown", e => {
+  if (!palItems.length) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); palSel = (palSel + 1) % palItems.length; renderPal(); }
+  if (e.key === "ArrowUp") { e.preventDefault(); palSel = (palSel - 1 + palItems.length) % palItems.length; renderPal(); }
+  if (e.key === "Enter") { e.preventDefault(); palRun(e.shiftKey); }
+});
+palList.addEventListener("click", e => {
+  const li = e.target.closest("li[data-n]");
+  if (!li) return;
+  palSel = +li.dataset.n; palRun(false);
+});
+pal.addEventListener("click", e => { if (e.target === pal) closePal(); });
+$("#palBtn").onclick = openPal;
+
+// ---------- keyboard ----------
+document.addEventListener("keydown", e => {
+  if (document.querySelector(".overlay")) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.classList.contains("open") ? closePal() : openPal(); return; }
+  if (pal.classList.contains("open")) { if (e.key === "Escape") closePal(); return; }
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && edit && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (e.key === "Escape") {
+    if (document.querySelector(".card.flipped")) { document.querySelectorAll(".card.flipped").forEach(x => x.classList.remove("flipped")); return; }
+    if (drawerId !== null) { closeDrawer(); return; }
+    if (openId !== null) { openId = null; document.querySelectorAll(".card.open").forEach(x => x.classList.remove("open")); return; }
+    if (selId !== null) { selId = null; document.querySelectorAll(".card.sel").forEach(x => x.classList.remove("sel")); clearHash(); }
+    return;
+  }
+  if (typing) return;
+  if (e.key === "/") { e.preventDefault(); openPal(); }
+  if (e.key === "t") $("#themeBtn").click();
+  if (e.key === "ArrowRight") { e.preventDefault(); stepSel(1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); stepSel(-1); }
+  if (e.key === "Enter" && selId !== null) {
+    const p = data.projects.find(x => x.id === selId);
+    if (p) { const url = isLive(p) ? p.live : p.repo; if (isSafeUrl(url)) window.open(url, "_blank", "noopener"); }
+  }
+});
+
+// ---------- owner gate: passcode stored as a hash in this browser ----------
+async function sha(s) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function unlock() {
+  const stored = localStorage.getItem(OWNER_KEY);
+  const pass = await dialog({ title: stored ? "Owner passcode" : "Create an owner passcode (saved in this browser)", input: true, type: "password", okLabel: "Unlock" });
+  if (!pass) return;
+  const h = await sha(pass);
+  if (!stored) localStorage.setItem(OWNER_KEY, h);
+  else if (stored !== h) { toast("Wrong passcode."); return; }
+  sessionStorage.setItem(UNLOCK_KEY, "1");
+  setOwner(true);
+  toast(stored ? "Unlocked" : "Passcode saved. You're in.");
+}
+function setOwner(on) {
+  document.body.classList.toggle("owner", on);
+  if (!on) {
+    edit = false;
+    document.body.classList.remove("editing");
+    sessionStorage.removeItem(UNLOCK_KEY);
+    $("#editBtn").classList.remove("on");
+    undoStack = []; redoStack = [];
+  }
+  $("#lockBtn").textContent = on ? "Lock" : "Owner";
+  render();
+}
+$("#lockBtn").onclick = () => document.body.classList.contains("owner") ? setOwner(false) : unlock();
+$("#editBtn").onclick = () => {
+  edit = !edit;
+  if (edit) closeDrawer();
+  document.body.classList.toggle("editing", edit);
+  $("#editBtn").classList.toggle("on", edit);
+  render();
+};
+$("#addBtn").onclick = () => {
+  pushUndo(JSON.stringify(data));
+  data.projects.push({ id: Date.now(), name: "New project", desc: "Describe what it does.", stack: [], repo: "", live: "", thumb: "", arch: "", highlights: [], track: "tools", caption: "", frames: [], updated: today(), pinned: false, why: "" });
+  openId = data.projects[data.projects.length - 1].id;
+  save("Project added"); render();
+};
+
+// ---------- backup box (copy and paste; file downloads are blocked in this preview) ----------
+function markdownTable() {
+  const head = "| Build | Name | Track | Stack | Status | Repo | Live |\n|---|---|---|---|---|---|---|";
+  const rows = data.projects.map((p, i) => `| ${buildNo(i)} | ${p.name} | ${TRACKS[p.track]} | ${p.stack.join(", ") || "—"} | ${isLive(p) ? "Live" : "Source"} | ${isSafeUrl(p.repo) ? p.repo : "—"} | ${isLive(p) ? p.live : "—"} |`);
+  return [head, ...rows].join("\n");
+}
+function showBox(title, text, onAction, actionLabel, extra) {
+  document.querySelector("#boxModal")?.remove();
+  const m = document.createElement("div");
+  m.id = "boxModal";
+  m.className = "overlay";
+  m.innerHTML = `<div class="dlg" style="width:min(640px,100%)"><strong>${esc(title)}</strong><textarea id="boxText" style="width:100%;height:260px;font:12px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.6rem"></textarea><div class="dlg-row"><button class="btn" id="boxCopy">Copy JSON</button>${extra ? `<button class="btn" id="boxExtra">${esc(extra.label)}</button>` : ""}${onAction ? `<button class="btn on" id="boxAct">${esc(actionLabel)}</button>` : ""}<button class="btn" id="boxClose">Close</button></div></div>`;
+  document.body.appendChild(m);
+  const ta = m.querySelector("#boxText");
+  ta.value = text;
+  const copy = async (val, label) => {
+    ta.value = val; ta.select();
+    try { await navigator.clipboard.writeText(val); toast(label); }
+    catch (e) {
+      try { document.execCommand("copy"); toast(label); }
+      catch (err) { toast("Press Cmd+C or Ctrl+C to copy."); }
+    }
+  };
+  m.querySelector("#boxClose").onclick = () => m.remove();
+  m.addEventListener("click", e => { if (e.target === m) m.remove(); });
+  m.querySelector("#boxCopy").onclick = () => copy(text, "Copied JSON");
+  if (extra) m.querySelector("#boxExtra").onclick = () => copy(extra.value(), extra.toast);
+  if (onAction) m.querySelector("#boxAct").onclick = () => onAction(ta.value, m);
+}
+$("#exportBtn").onclick = () => showBox("Export: copy this and save it somewhere safe", JSON.stringify(data, null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied" });
+$("#importBtn").onclick = () => showBox("Import: paste a backup here", "", (txt, m) => {
+  try {
+    const d = JSON.parse(txt);
+    if (!d || !Array.isArray(d.projects)) throw new Error("bad");
+    pushUndo(JSON.stringify(data));
+    data = normalize(d); save("Imported"); render(); m.remove();
+  } catch (err) { toast("That isn't a valid backup."); }
+}, "Import this");
+$("#resetBtn").onclick = async () => {
+  const first = await dialog({ title: "Reset to the default projects? Your current content is kept in a backup first.", okLabel: "Continue", danger: true });
+  if (!first) return;
+  const typed = await dialog({ title: "Type RESET to confirm", input: true, placeholder: "RESET", okLabel: "Reset", danger: true });
+  if (typed !== "RESET") { toast("Reset cancelled."); return; }
+  localStorage.setItem("ncstemlabs-hub-backup", JSON.stringify(data));
+  data = normalize(JSON.parse(JSON.stringify(DEFAULTS)));
+  save(null); closeDrawer(); render();
+  toast("Reset. Your old content is in the backup.");
+};
+
+// ---------- About: cross-section ----------
+const DOM_TRACK = { "01": "games", "02": "math", "03": "tools", "04": "all" };
+document.querySelectorAll(".xsec [data-dom]").forEach(el => {
+  const on = () => { $("#xsec").dataset.hl = el.dataset.dom; };
+  const off = () => { $("#xsec").dataset.hl = ""; };
+  el.addEventListener("pointerenter", on);
+  el.addEventListener("pointerleave", off);
+  el.addEventListener("focus", on);
+  el.addEventListener("blur", off);
+  el.addEventListener("click", () => {
+    track = DOM_TRACK[el.dataset.dom];
+    setSeg($("#trackSeg"), "track", track);
+    render();
+    $("#grid").scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "start" });
+  });
+});
+
+// ---------- Process: timeline expand ----------
+document.querySelectorAll(".tl-btn").forEach(btn => btn.addEventListener("click", () => {
+  const li = btn.closest(".tl-step");
+  const open = !li.classList.contains("open");
+  li.classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", String(open));
+}));
+
+// ---------- start ----------
+if (!OWNER_GATE || sessionStorage.getItem(UNLOCK_KEY)) document.body.classList.add("owner");
+if (!OWNER_GATE) $("#lockBtn").hidden = true;
+$("#lockBtn").textContent = document.body.classList.contains("owner") ? "Lock" : "Owner";
+if (localStorage.getItem(LITE_KEY) === "1") document.body.classList.add("lite");
+
+if (localStorage.getItem(VIEW_KEY) === "table") document.body.classList.add("tableview");
+applyAccent(accentName);
+render();
+setSeg($("#viewSeg"), "view", localStorage.getItem(VIEW_KEY) === "table" ? "table" : "cards");
+
+// Deep link: #project-<slug> opens that card
+(() => {
+  const m = location.hash.match(/^#project-(.+)$/);
+  if (!m) return;
+  const p = data.projects.find(x => slug(x) === m[1]);
+  if (!p) return;
+  setTimeout(() => {
+    if (desk()) openDrawer(p.id); else { select(p.id); }
+  }, 400);
+})();
+</script>
+<script>
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const unlocked = q.get("edit") === "1" || sessionStorage.getItem("ncstem_edit") === "1";
+    if (unlocked) sessionStorage.setItem("ncstem_edit", "1");
+
+    const hideOwnerUI = () => {
+      document.body.classList.remove("owner", "editing");
+      document.querySelectorAll(".owner-only, .edit-only").forEach((el) => {
+        el.style.display = unlocked ? "" : "none";
+      });
+    };
+
+    hideOwnerUI();
+    new MutationObserver(hideOwnerUI).observe(document.documentElement, { childList: true, subtree: true });
+
+    addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "e") {
+        sessionStorage.setItem("ncstem_edit", unlocked ? "0" : "1");
+        location.reload();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
