@@ -32,6 +32,9 @@
   .ripple { position:absolute; border-radius:50%; background:currentColor; opacity:.22; transform:scale(0); animation:rip .65s ease-out forwards; pointer-events:none; }
   @keyframes rip { to { transform:scale(4); opacity:0; } }
   .owner-only { display:none; } body.owner .owner-only { display:inline-block; }
+  .pair { position:fixed; right:1rem; bottom:1rem; z-index:44; display:none; gap:.5rem; padding:.45rem; border-radius:999px; background:var(--surface); border:1px solid var(--border); box-shadow:0 10px 30px -10px var(--glow); }
+  body.owner .pair { display:flex; }
+  .pair .btn { white-space:nowrap; }
   .edit-only { display:none; } body.editing .edit-only { display:inline-block; }
   main { max-width:1100px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
   /* hero */
@@ -418,6 +421,11 @@
   <button class="btn owner-only" id="restoreBtn">Restore</button>
   <button class="btn owner-only danger" id="resetBtn">Reset</button>
   <div id="progress"></div>
+</div>
+
+<div class="pair" role="toolbar" aria-label="Editing">
+  <button class="btn" id="editBtn2">Edit cards</button>
+  <button class="btn" id="publish2">Publish</button>
 </div>
 
 <main>
@@ -1204,7 +1212,7 @@ grid.addEventListener("click", async e => {
     save(); return;
   }
   if (e.target.closest('a,button,input,textarea,label,select,[contenteditable="true"],.editor')) return;
-  if (edit) return; // in Edit Mode, only the edit buttons act on the card
+  if (edit) { openCard(c); return; } // in Edit Mode, a click on the card opens its editor
   select(p.id);
   if (act === "toggle" || edit) {
     if (act === "toggle" && !edit) flipCard(c);
@@ -1415,20 +1423,22 @@ function setOwner(on) {
   } else {
     edit = false;
     document.body.classList.remove("editing");
-    $("#editBtn").classList.remove("on");
+    document.querySelectorAll("#editBtn, #editBtn2").forEach(b => b.classList.remove("on"));
     undoStack = []; redoStack = [];
     data = published();
   }
   render();
 }
-$("#editBtn").onclick = () => {
-  edit = !edit;
+function setEdit(on) {
+  edit = on;
   if (edit) closeDrawer();
   document.body.classList.toggle("editing", edit);
-  $("#editBtn").classList.toggle("on", edit);
+  document.querySelectorAll("#editBtn, #editBtn2").forEach(b => b.classList.toggle("on", edit));
   if (!edit) { openId = null; closeDrawer(); }
   render();
-};
+}
+$("#editBtn").onclick = () => setEdit(!edit);
+$("#editBtn2").onclick = () => setEdit(!edit);
 $("#addBtn").onclick = () => {
   pushUndo(JSON.stringify(data));
   data.projects.push({ id: Date.now(), name: "New project", desc: "Describe what it does.", stack: [], repo: "", live: "", thumb: "", arch: "", highlights: [], track: "tools", caption: "", frames: [], updated: today(), pinned: false, why: "" });
@@ -1482,6 +1492,7 @@ function publishNote() {
   return s;
 }
 // Make a zip of the uploaded images so they can be added to the site on GitHub.
+$("#publish2").onclick = () => $("#exportBtn").click();
 $("#exportBtn").onclick = () => showBox("Publish your data to the live site", JSON.stringify(orderStacks(clone(data)), null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied", note: publishNote(), zip: true });
 $("#importBtn").onclick = () => showBox("Paste a backup here (a JSON you copied before)", "", (txt, m) => {
   try {
