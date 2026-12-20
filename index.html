@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ncstemlabs | Coding Hub</title>
-<meta name="claude:search" content="Coding hub for the ncstemlabs GitHub organization. Build index with a role-cycling hero, About tiles, process strip, track filters, pinned featured builds, table view, spec-sheet drawer, command palette, and repo and live links. Dark editorial design with accent colors and a light theme option. Also called a project portfolio or dev showcase.">
+<meta name="description" content="Projects, experiments, and tools from ncstemlabs. Every project links to its code and live demo.">
 <style>
   :root { --bg:#0a0a0c; --surface:#141418; --surface2:#1b1b21; --text:#f2f2f5; --muted:#8e8e99; --border:rgba(255,255,255,.09); --accent:#5b8cff; --accent2:#9b7bff; --tag:#1a2540; --tag-text:#a9c3ff; --danger:#ff5d52; --glow:rgba(91,140,255,.45); --green:#38d67a; color-scheme:dark;
     --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1); }
@@ -318,6 +318,8 @@
   }
   @media (max-width:899px) { .shortcuts { display:none; } }
   body.lite *, body.lite *::before, body.lite *::after { animation:none !important; transition:none !important; }
+  .card:focus-visible, .xnode:focus-visible, .xleg:focus-visible, .tab:focus-visible, .btn:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .kebab { padding:.3rem .6rem; letter-spacing:.05em; }
   body.lite .card { opacity:1; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
@@ -330,19 +332,20 @@
 <div id="aurora"></div>
 
 <div class="top">
-  <span class="brand">ncstemlabs</span>
+    <span class="brand">ncstemlabs</span>
+
   <a class="btn" href="https://github.com/ncstemlabs" target="_blank" rel="noopener">GitHub</a>
   <button class="btn" id="palBtn">Jump ⌘K</button>
   <button class="btn" id="accentBtn"><span class="dot-swatch"></span><span id="accentName">Cobalt</span></button>
   <button class="btn" id="themeBtn">Theme</button>
   <button class="btn" id="liteBtn">Motion</button>
-  <button class="btn" id="lockBtn">Owner</button>
   <button class="btn owner-only" id="editBtn">Edit Mode</button>
   <button class="btn owner-only edit-only" id="addBtn">+ Add Project</button>
   <button class="btn owner-only edit-only" id="undoBtn">Undo</button>
   <button class="btn owner-only edit-only" id="redoBtn">Redo</button>
-  <button class="btn owner-only" id="exportBtn">Export JSON</button>
-  <button class="btn owner-only" id="importBtn">Import JSON</button>
+  <button class="btn owner-only" id="exportBtn">Publish (save data)</button>
+  <button class="btn owner-only" id="importBtn">Paste backup</button>
+  <button class="btn owner-only" id="restoreBtn">Restore</button>
   <button class="btn owner-only danger" id="resetBtn">Reset</button>
   <div id="progress"></div>
 </div>
@@ -350,7 +353,6 @@
 <main>
   <div class="heroline">
     <div class="rolepill"><span class="live-dot"></span><span id="role">Simulation Builder</span></div>
-    <div class="tink"><span class="tdot"></span><span>Tinkering with</span><span id="tink" data-tink></span></div>
   </div>
   <h1 data-root="title" id="title"></h1>
   <p class="tagline" data-root="tagline"></p>
@@ -383,16 +385,16 @@
         <circle class="x-node" data-d="04" cx="400" cy="70" r="5"/>
       </svg>
       <div class="xcore"><span>NCSTEMLABS</span></div>
-      <button class="xnode" data-dom="04" style="left:50%;top:13.5%"><span class="xn-idx">04</span><span class="xn-name">Systems Thinking</span><span class="xn-proj">Overarching</span></button>
-      <button class="xnode" data-dom="01" style="left:29.4%;top:31.7%"><span class="xn-idx">01</span><span class="xn-name">Computation</span><span class="xn-proj">Starfall · Riftline</span></button>
-      <button class="xnode" data-dom="02" style="left:70.6%;top:31.7%"><span class="xn-idx">02</span><span class="xn-name">Simulation</span><span class="xn-proj">PhysLab</span></button>
-      <button class="xnode" data-dom="03" style="left:50%;top:86.5%"><span class="xn-idx">03</span><span class="xn-name">Tools &amp; Interfaces</span><span class="xn-proj">6 projects</span></button>
+      <button class="xnode" data-dom="04" style="left:50%;top:13.5%"><span class="xn-idx">04</span>          <span class="xn-name">Systems Thinking</span><span class="xn-proj" data-xp="04">Overarching</span></button>
+      <button class="xnode" data-dom="01" style="left:29.4%;top:31.7%"><span class="xn-idx">01</span><span class="xn-name">Computation</span><span class="xn-proj" data-xp="01">Starfall · Riftline</span></button>
+      <button class="xnode" data-dom="02" style="left:70.6%;top:31.7%"><span class="xn-idx">02</span><span class="xn-name">Simulation</span><span class="xn-proj" data-xp="02">PhysLab</span></button>
+      <button class="xnode" data-dom="03" style="left:50%;top:86.5%"><span class="xn-idx">03</span><span class="xn-name">Tools &amp; Interfaces</span><span class="xn-proj" data-xp="03">6 projects</span></button>
     </div>
     <div class="xlegend">
-      <button class="xleg" data-dom="01"><span class="xn-idx">01 — COMPUTATION</span><span class="xl-title">Computation</span><span class="xl-proj">Starfall, Riftline</span><span class="xl-desc">Interactive systems, computational logic, and programmed behavior.</span></button>
-      <button class="xleg" data-dom="02"><span class="xn-idx">02 — SIMULATION</span><span class="xl-title">Simulation</span><span class="xl-proj">PhysLab</span><span class="xl-desc">Exploring physical principles through models and interactive simulations.</span></button>
-      <button class="xleg" data-dom="03"><span class="xn-idx">03 — TOOLS &amp; INTERFACES</span><span class="xl-title">Tools &amp; Interfaces</span><span class="xl-proj">GradePoint, SplitLab, util., TypeFlow, FocusFlow, CostLens</span><span class="xl-desc">Practical software tools shaped by usability, structure, and interaction.</span></button>
-      <button class="xleg" data-dom="04"><span class="xn-idx">04 — SYSTEMS THINKING</span><span class="xl-title">Systems Thinking</span><span class="xl-proj">Connects the other three domains</span><span class="xl-desc">Understanding how individual components interact to produce larger systems.</span></button>
+      <button class="xleg" data-dom="01"><span class="xn-idx">01 — COMPUTATION</span><span class="xl-title">Computation</span><span class="xl-proj" data-dp="01">Starfall, Riftline</span><span class="xl-desc">Games and interactive systems: computational logic and programmed behavior.</span></button>
+      <button class="xleg" data-dom="02"><span class="xn-idx">02 — SIMULATION</span><span class="xl-title">Simulation</span><span class="xl-proj" data-dp="02">PhysLab</span><span class="xl-desc">STEM tools: exploring physical principles through models and interactive simulations.</span></button>
+      <button class="xleg" data-dom="03"><span class="xn-idx">03 — TOOLS &amp; INTERFACES</span><span class="xl-title">Tools &amp; Interfaces</span><span class="xl-proj" data-dp="03">GradePoint, SplitLab, util., TypeFlow, FocusFlow, CostLens</span><span class="xl-desc">Practical software tools shaped by usability, structure, and interaction.</span></button>
+      <button class="xleg" data-dom="04"><span class="xn-idx">04 — SYSTEMS THINKING</span><span class="xl-title">Systems Thinking</span><span class="xl-proj" data-dp="04">Across every project</span><span class="xl-desc">Understanding how individual components interact to produce larger systems.</span></button>
     </div>
   </section>
 
@@ -449,7 +451,7 @@
     </div>
   </div>
 
-  <div class="banner">Edit Mode is on. Click a card to open its editor. Changes save as you type. Each editor has a live preview on the right.</div>
+  <div class="banner">Edit Mode is on. Click a card to open its editor. Changes save in this browser only. When you are done, press <b>Publish (save data)</b>, copy the JSON, and put it in the published site (see the steps in the Publish window).</div>
   <div class="grid" id="grid"></div>
   <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Status</th><th>Developed</th></tr></thead><tbody id="tableBody"></tbody></table></div>
   <footer>ncstemlabs · built in public</footer>
@@ -474,36 +476,21 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="data.js"></script>
 <script>
 // ---------- constants and helpers (declared before any call to load()) ----------
-const KEY = "ncstemlabs-hub-v1";
-const MIG_KEY = "ncstemlabs-migrated-tracks-v6";
+const KEY = "ncstemlabs-hub-v1"; // owner draft, saved in your browser only
 const THEME_KEY = "ncstemlabs-theme";
 const ACCENT_KEY = "ncstemlabs-accent";
 const LITE_KEY = "ncstemlabs-lite";
-const WHY_KEY = "ncstemlabs-why";
 const VIEW_KEY = "ncstemlabs-view";
-const TINK_KEY = "ncstemlabs-tinkering";
-const OWNER_KEY = "ncstemlabs-owner-hash";
-const UNLOCK_KEY = "ncstemlabs-owner-unlocked";
-const OWNER_GATE = false; // set to true to require the Owner passcode again
-const DATES_KEY = "ncstemlabs-dev-dates-v1";
-const DEV_DATES = { typeflow: "2026-11-29", focusflow: "2026-12-02", starfall: "2026-12-10", riftline: "2026-12-13", physlab: "2026-12-15", gradepoint: "2026-12-16", splitlab: "2026-12-17", "util.": "2026-12-17" };
 const fmtDate = s => (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s.slice(5).replace("-", "/") : "—";
 const TRACKS = { games: "Games", tools: "Tools", math: "STEM" };
-const TRACK_BY_NAME = { starfall: "games", riftline: "games", gradepoint: "tools", splitlab: "tools", "util.": "tools", typeflow: "tools", focusflow: "tools", costlens: "tools", physlab: "math" };
 const ROLES = ["Simulation Builder", "Browser Toolmaker", "UI Tinkerer"];
-const DEFAULTS = {
-  title: "ncstemlabs",
-  tagline: "Coding projects, experiments, and things that actually run.",
-  projects: [
-    { id: 1, name: "Project One", desc: "One or two sentences on what it does and why it matters.", stack: ["JavaScript", "Vercel"], repo: "https://github.com/ncstemlabs/project-one", live: "https://project-one.vercel.app", thumb: "", arch: "Describe the architecture: frontend, backend, and data flow.", highlights: ["Shipped to Vercel"], track: "tools", caption: "", frames: [], updated: "", pinned: false, why: "" },
-    { id: 2, name: "Project Two", desc: "Describe the problem it solves, not just the stack.", stack: ["Python", "API"], repo: "https://github.com/ncstemlabs/project-two", live: "", thumb: "", arch: "", highlights: [], track: "math", caption: "", frames: [], updated: "", pinned: false, why: "" },
-    { id: 3, name: "Project Three", desc: "Keep descriptions short and concrete.", stack: ["React"], repo: "https://github.com/ncstemlabs/project-three", live: "", thumb: "", arch: "", highlights: [], track: "games", caption: "", frames: [], updated: "", pinned: false, why: "" }
-  ]
-};
+const DEFAULTS = window.SITE_DATA || { title: "ncstemlabs", tagline: "", projects: [] };
+if (!DEFAULTS.projects.length) DEFAULTS.projects = [{ id: "error", name: "data.js did not load", desc: "The site shows this when data.js is missing or has a syntax error. Open data.js on GitHub, undo the last change, and commit again.", stack: [], repo: "", live: "", thumb: "", arch: "", highlights: [], track: "tools", caption: "", frames: [], updated: "", pinned: false, why: "" }];
 const ACCENTS = {
   Zinc:    { a:"#b4b4bf", b:"#7d7d8a", g:"rgba(180,180,191,.35)", t:"#2a2a31", tt:"#e4e4ea" },
   Cobalt:  { a:"#5b8cff", b:"#9b7bff", g:"rgba(91,140,255,.45)",  t:"#1a2540", tt:"#a9c3ff" },
@@ -521,7 +508,8 @@ const slug = p => String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
 const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
 const still = () => reduceMQ.matches || document.body.classList.contains("lite");
 const desk = () => matchMedia("(min-width: 900px)").matches && !edit;
-const frameList = p => [p.thumb || fallbackThumb(p.name), ...p.frames];
+const thumbOf = p => isSafeUrl(p.thumb) ? p.thumb : fallbackThumb(p.name);
+const frameList = p => [thumbOf(p), ...p.frames];
 
 // ---------- data layer (same key and schema as before) ----------
 function normalize(d) {
@@ -540,32 +528,22 @@ function normalize(d) {
   });
   return d;
 }
-function load() {
-  let d = null;
-  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (!d || !Array.isArray(d.projects)) d = JSON.parse(JSON.stringify(DEFAULTS));
-  normalize(d);
-  if (!localStorage.getItem(MIG_KEY)) {
-    d.projects.forEach(p => { const t = TRACK_BY_NAME[String(p.name).trim().toLowerCase()]; if (t) p.track = t; });
-    localStorage.setItem(MIG_KEY, "1");
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
-  }
-  if (!localStorage.getItem(DATES_KEY)) {
-    d.projects.forEach(p => { p.updated = DEV_DATES[String(p.name).trim().toLowerCase()] || "2026-12-19"; });
-    localStorage.setItem(DATES_KEY, "1");
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
-  }
-  return d;
-}
-function save(msg = "Saved") {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); if (msg) toast(msg); }
-  catch (e) { toast("Storage is full. Use a smaller image or an image URL."); }
-}
-
-let data = load();
+// The published data (DEFAULTS) is what every visitor sees.
+// Owner edits are kept in this browser only, until you publish them.
+const clone = o => JSON.parse(JSON.stringify(o));
+const published = () => normalize(clone(DEFAULTS));
+let data = published();
 let edit = false, openId = null, drawerId = null, selId = null;
 let track = "all", status = "all", stackF = null, query = "";
 let undoStack = [], redoStack = [], focusSnap = null;
+// Called after every change. Owner mode saves to this browser; visitors keep nothing.
+function save(msg = "Saved") {
+  if (document.body.classList.contains("owner")) {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); if (msg) toast(msg); }
+    catch (e) { toast("Storage is full. Use a smaller image or an image URL."); }
+  }
+  render();
+}
 
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -587,13 +565,13 @@ function undo() {
   if (!undoStack.length) return toast("Nothing to undo");
   redoStack.push(JSON.stringify(data));
   data = normalize(JSON.parse(undoStack.pop()));
-  save("Undone"); render();
+  save("Undone");
 }
 function redo() {
   if (!redoStack.length) return toast("Nothing to redo");
   undoStack.push(JSON.stringify(data));
   data = normalize(JSON.parse(redoStack.pop()));
-  save("Redone"); render();
+  save("Redone");
 }
 $("#undoBtn").onclick = undo;
 $("#redoBtn").onclick = redo;
@@ -653,6 +631,7 @@ function fallbackThumb(name) {
 // ---------- cards ----------
 function card(p, n, i) {
   const ce = edit ? ' contenteditable="true"' : "";
+  const tab = edit ? "" : ' tabindex="0" role="button"';
   const live = isLive(p);
   const open = p.id === openId;
   const frames = frameList(p);
@@ -667,11 +646,11 @@ function card(p, n, i) {
   const repo = isSafeUrl(p.repo) ? `<a href="${esc(p.repo)}" target="_blank" rel="noopener">Repo ↗</a>` : "";
   const trackOpts = Object.entries(TRACKS).map(([k, v]) => `<option value="${k}"${p.track === k ? " selected" : ""}>${v}</option>`).join("");
   return `
-  <article class="card${open ? " open" : ""}${p.pinned ? " pinned" : ""}${selId === p.id ? " sel" : ""}" style="--i:${n}" data-i="${i}" data-id="${esc(p.id)}" id="project-${slug(p)}">
+  <article class="card${open ? " open" : ""}${p.pinned ? " pinned" : ""}${selId === p.id ? " sel" : ""}" style="--i:${n}" data-i="${i}" data-id="${esc(p.id)}" id="project-${slug(p)}"${tab} aria-label="${esc(p.name)}">
     <div class="inner"><div class="flipper"><div class="face front">
       <span class="reg tl"></span><span class="reg tr"></span><span class="reg bl"></span><span class="reg br"></span>
       <div class="thumb${live ? "" : " nolive"}" data-act="thumb">
-        <img src="${esc(frames[0])}" alt="">
+        <img src="${esc(thumbOf(p))}" alt="" loading="lazy">
         ${live ? `<span class="play">Open live <span class="arr">↗</span></span>` : ""}
         ${frames.length > 1 ? `<div class="dots">${frames.map((_, k) => `<i class="${k === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}
         <div class="cap">${esc(p.caption)}</div>
@@ -682,7 +661,6 @@ function card(p, n, i) {
           <h3 data-f="name"${ce}>${esc(p.name)}</h3>
           <span class="chip${live ? "" : " src"}">${live ? "Live" : "Source"}</span>
         </div>
-        <p class="why" data-f="why"${ce}>${esc(p.why)}</p>
         <p class="desc" data-f="desc"${ce}>${esc(p.desc)}</p>
         ${tagsHTML}
         <div class="bottom">
@@ -705,14 +683,14 @@ function card(p, n, i) {
           <div class="editor">
             <div class="form">
               <label>Track<select data-f="track">${trackOpts}</select></label>
-              <label>Why (one line, shown with Why lines on)<input data-f="why" value="${esc(p.why)}"></label>
               <label>Developed (date)<input type="date" data-f="updated" value="${esc(p.updated)}"></label>
               <label>Caption (shown on hover)<input data-f="caption" value="${esc(p.caption)}"></label>
               <label>Repo URL<input data-f="repo" value="${esc(p.repo)}"></label>
               <label>Live URL<input data-f="live" value="${esc(p.live)}"></label>
               <label>Thumbnail URL (or upload below)<input data-f="thumb" value="${esc(p.thumb.startsWith("data:") ? "" : p.thumb)}" placeholder="https://..."></label>
+              <label>Why (optional one line, shown in Edit Mode only)<input data-f="why" value="${esc(p.why)}"></label>
               <label>Extra hover frames (one image URL per line)<textarea rows="3" data-f="frames">${esc(p.frames.join("\n"))}</textarea></label>
-              <label>Upload photo<input type="file" accept="image/*" data-act="upload"></label>
+              <label>Upload photo (for this browser only. A published site needs an image URL.)<input type="file" accept="image/*" data-act="upload"></label>
               <div class="row">
                 <button class="btn small" data-act="pin">${p.pinned ? "Unpin" : "Pin to featured"}</button>
                 <button class="btn small" data-act="up">↑ Move up</button>
@@ -731,7 +709,6 @@ function card(p, n, i) {
     <div class="face back" data-act="toggle">
       <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}</span><span>Tap to flip back</span></div>
       <h3>${esc(p.name)}</h3>
-      ${p.why ? `<p class="why-b">${esc(p.why)}</p>` : ""}
       <dl class="spec">
         <dt>What it does</dt><dd>${esc(p.desc)}</dd>
         <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
@@ -757,7 +734,7 @@ function refreshPreview(c) {
   const desc = c.querySelector('p[data-f="desc"]').textContent.trim();
   const stack = (c.querySelector('[data-f="stack"]')?.textContent || "").split(",").map(s => s.trim()).filter(Boolean);
   const thumbUrl = q("thumb").value.trim();
-  const img = isSafeUrl(thumbUrl) ? thumbUrl : (p.thumb || fallbackThumb(name));
+  const img = isSafeUrl(thumbUrl) ? thumbUrl : thumbOf(p);
   const live = isSafeUrl(q("live").value.trim());
   c.querySelector("[data-prev]").innerHTML = miniHTML(name, desc, stack, img, live);
 }
@@ -827,13 +804,25 @@ function render() {
   $("#matchTotal").textContent = data.projects.length;
   $("#clearAll").hidden = !(track !== "all" || status !== "all" || stackF || query.trim());
   splitTitle();
+  moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg"));
+  fillDom();
+  if (drawerId !== null) fillDrawer();
+}
+
+// Titles, and the About diagram text, come from the project list so they never go stale.
+function domainText() {
+  const by = k => data.projects.filter(p => p.track === k).map(p => p.name);
+  const names = { "01": by("games"), "02": by("math"), "03": by("tools") };
+  const dp = { "01": names["01"].join(", "), "02": names["02"].join(", "), "03": names["03"].join(", "), "04": "Across every project" };
+  const xp = { ...dp, "01": names["01"].slice(0, 2).join(" · ") || "—", "02": names["02"].join(" · ") || "—", "03": names["03"].length + (names["03"].length === 1 ? " project" : " projects"), "04": "Overarching" };
+  return { dp, xp };
+}
+function fillDom() {
   document.querySelectorAll("[data-root]:not(#title)").forEach(el => { el.textContent = data[el.dataset.root]; });
   document.querySelectorAll("[data-root]").forEach(el => { el.contentEditable = edit; });
-  const tink = $("#tink");
-  tink.contentEditable = edit;
-  if (document.activeElement !== tink) tink.textContent = localStorage.getItem(TINK_KEY) || "Add what you're tinkering with";
-  moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg"));
-  if (drawerId !== null) fillDrawer();
+  const t = domainText();
+  document.querySelectorAll("[data-dp]").forEach(el => { el.textContent = t.dp[el.dataset.dp] || ""; });
+  document.querySelectorAll("[data-xp]").forEach(el => { el.textContent = t.xp[el.dataset.xp] || ""; });
 }
 
 // Cards cycle through their frames while hovered
@@ -896,14 +885,13 @@ setInterval(() => {
 // ---------- editing ----------
 function applyEdit(el) {
   if (el.id === "title") { data.title = el.textContent.trim(); return; }
-  if (el.id === "tink") { localStorage.setItem(TINK_KEY, el.textContent.trim()); return; }
   if (el.dataset && el.dataset.root) { data[el.dataset.root] = el.textContent.trim(); return; }
-  if (el.dataset && el.dataset.f && el.isContentEditable) {
+  if (el.dataset && el.dataset.f && edit && el.getAttribute("contenteditable") === "true") {
     const c = el.closest(".card"), p = data.projects[+c.dataset.i];
     const text = el.textContent.trim(), f = el.dataset.f;
     if (f === "stack") p.stack = text.split(",").map(s => s.trim()).filter(Boolean);
     else if (f === "highlights") p.highlights = text.split(";").map(s => s.trim()).filter(Boolean);
-    else p[f] = text;
+    else if (f !== "why") p[f] = text; // Why is edited only in the editor form
     touch(p);
     refreshPreview(c);
   }
@@ -914,12 +902,11 @@ document.addEventListener("focusin", e => {
 });
 document.addEventListener("blur", e => {
   const el = e.target;
-  if (!(el.isContentEditable || (el.dataset && (el.dataset.f || el.dataset.root)) || el.id === "tink" || el.id === "title")) return;
+  if (!(el.getAttribute("contenteditable") === "true" || (el.dataset && (el.dataset.f || el.dataset.root)) || el.id === "title")) return;
   const before = focusSnap; focusSnap = null;
   applyEdit(el);
   if (before && before !== JSON.stringify(data)) pushUndo(before);
-  if (el.id === "tink") localStorage.setItem(TINK_KEY, el.textContent.trim());
-  else save(null);
+  save(null);
 }, true);
 
 const grid = $("#grid");
@@ -935,17 +922,28 @@ grid.addEventListener("change", e => {
   const before = focusSnap; focusSnap = null;
   if (el.dataset.act === "upload") {
     const f = el.files[0]; if (!f) return;
-    readImage(f, url => { pushUndo(before || JSON.stringify(data)); p.thumb = url; touch(p); save("Photo saved"); render(); });
+    readImage(f, url => { pushUndo(before || JSON.stringify(data)); p.thumb = url; touch(p); save("Photo saved"); });
     return;
   }
+  if (el.dataset.act === "del") { deleteProject(c); return; }
   const f = el.dataset.f;
   if (!f) return;
   pushUndo(before);
   if (f === "frames") p.frames = el.value.split("\n").map(s => s.trim()).filter(isSafeUrl);
   else p[f] = el.value.trim();
   touch(p); save();
-  if (["live", "repo", "track", "frames"].includes(f)) render();
 });
+async function deleteProject(c) {
+  const i = +c.dataset.i, p = data.projects[i];
+  if (!p) return;
+  const ok = await dialog({ title: `Delete "${p.name}"?`, okLabel: "Delete", danger: true });
+  if (!ok) return;
+  pushUndo(JSON.stringify(data));
+  data.projects.splice(i, 1);
+  if (openId === p.id) openId = null;
+  if (drawerId === p.id) closeDrawer();
+  save("Project deleted");
+}
 
 // ---------- selection, expansion, drawer, deep links ----------
 function setHash(p) {
@@ -1039,21 +1037,17 @@ grid.addEventListener("click", async e => {
   if (act === "thumb") { if (isLive(p)) window.open(p.live, "_blank", "noopener"); return; }
   if (act === "copy") { copyText(p.repo); return; }
   if (act === "link") { copyText(cardLink(p), "Card link copied"); return; }
-  if (act === "pin") { pushUndo(JSON.stringify(data)); p.pinned = !p.pinned; save(p.pinned ? "Pinned to featured" : "Unpinned"); render(); return; }
-  if (act === "up" || act === "down" || act === "del") {
+  if (act === "pin") { pushUndo(JSON.stringify(data)); p.pinned = !p.pinned; save(p.pinned ? "Pinned to featured" : "Unpinned"); return; }
+  if (act === "up" || act === "down") {
     const i = +c.dataset.i, list = data.projects;
     if ((act === "up" && i === 0) || (act === "down" && i === list.length - 1)) return;
-    if (act === "del") {
-      const ok = await dialog({ title: `Delete "${p.name}"?`, okLabel: "Delete", danger: true });
-      if (!ok) return;
-    }
-    pushUndo(JSON.stringify(data));
+      pushUndo(JSON.stringify(data));
     if (act === "up") [list[i - 1], list[i]] = [list[i], list[i - 1]];
     else if (act === "down") [list[i + 1], list[i]] = [list[i], list[i + 1]];
-    else list.splice(i, 1);
-    save(); render(); return;
+    save(); return;
   }
   if (e.target.closest('a,button,input,textarea,label,select,[contenteditable="true"],.editor')) return;
+  if (edit) return; // in Edit Mode, only the edit buttons act on the card
   select(p.id);
   if (act === "toggle" || edit) {
     if (act === "toggle" && !edit) flipCard(c);
@@ -1106,7 +1100,7 @@ $("#statusSeg").addEventListener("click", e => {
 });
 function setView(v) {
   document.body.classList.toggle("tableview", v === "table");
-  localStorage.setItem(VIEW_KEY, v);
+  pref(VIEW_KEY, v);
   setSeg($("#viewSeg"), "view", v);
   render();
 }
@@ -1115,11 +1109,6 @@ $("#viewSeg").addEventListener("click", e => {
   if (b) setView(b.dataset.view);
 });
 
-function setWhy(on) {
-  document.body.classList.toggle("showwhy", on);
-  $("#whyToggle").checked = on;
-  localStorage.setItem(WHY_KEY, on ? "1" : "0");
-}
 $("#search").addEventListener("input", e => { query = e.target.value; render(); });
 $("#clearAll").onclick = () => {
   track = "all"; status = "all"; stackF = null; query = ""; $("#search").value = "";
@@ -1128,7 +1117,8 @@ $("#clearAll").onclick = () => {
 window.addEventListener("resize", () => { moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg")); });
 
 // ---------- accent, motion, theme ----------
-let accentName = localStorage.getItem(ACCENT_KEY) || "Cobalt";
+const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+let accentName = pref(ACCENT_KEY) || "Cobalt";
 if (!ACCENTS[accentName]) accentName = "Cobalt";
 function applyAccent(name) {
   const a = ACCENTS[name];
@@ -1141,21 +1131,21 @@ function applyAccent(name) {
   $("#accentName").textContent = name;
   $("#accentBtn .dot-swatch").style.background = a.a;
   accentName = name;
-  localStorage.setItem(ACCENT_KEY, name);
+  pref(ACCENT_KEY, name);
 }
 $("#accentBtn").onclick = () => {
   const names = Object.keys(ACCENTS);
   applyAccent(names[(names.indexOf(accentName) + 1) % names.length]);
 };
 function applyTheme(t) { document.documentElement.dataset.theme = t; applyAccent(accentName); }
-applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+applyTheme(pref(THEME_KEY) || "dark");
 $("#themeBtn").onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  applyTheme(next); localStorage.setItem(THEME_KEY, next);
+  applyTheme(next); pref(THEME_KEY, next);
 };
 function setLite(on) {
   document.body.classList.toggle("lite", on);
-  localStorage.setItem(LITE_KEY, on ? "1" : "0");
+  pref(LITE_KEY, on ? "1" : "0");
   toast(on ? "Lite motion on" : "Full motion on");
 }
 $("#liteBtn").onclick = () => setLite(!document.body.classList.contains("lite"));
@@ -1180,7 +1170,7 @@ function palEntries() {
   ];
   if (owner) actions.push(
     { label: "Toggle Edit Mode", meta: "Owner", run: () => $("#editBtn").click() },
-    { label: "Copy JSON (export)", meta: "Owner", run: () => $("#exportBtn").click() },
+    { label: "Publish (save data)", meta: "Owner", run: () => $("#exportBtn").click() },
     { label: "Undo", meta: "Owner", run: undo },
     { label: "Redo", meta: "Owner", run: redo }
   );
@@ -1217,6 +1207,11 @@ pal.addEventListener("click", e => { if (e.target === pal) closePal(); });
 $("#palBtn").onclick = openPal;
 
 // ---------- keyboard ----------
+grid.addEventListener("keydown", e => {
+  const c = e.target.closest(".card");
+  if (!c || e.target !== c || edit) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(data.projects[+c.dataset.i].id); flipCard(c); }
+});
 document.addEventListener("keydown", e => {
   if (document.querySelector(".overlay")) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.classList.contains("open") ? closePal() : openPal(); return; }
@@ -1241,35 +1236,22 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// ---------- owner gate: passcode stored as a hash in this browser ----------
-async function sha(s) {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-async function unlock() {
-  const stored = localStorage.getItem(OWNER_KEY);
-  const pass = await dialog({ title: stored ? "Owner passcode" : "Create an owner passcode (saved in this browser)", input: true, type: "password", okLabel: "Unlock" });
-  if (!pass) return;
-  const h = await sha(pass);
-  if (!stored) localStorage.setItem(OWNER_KEY, h);
-  else if (stored !== h) { toast("Wrong passcode."); return; }
-  sessionStorage.setItem(UNLOCK_KEY, "1");
-  setOwner(true);
-  toast(stored ? "Unlocked" : "Passcode saved. You're in.");
-}
+// ---------- owner mode ----------
+// Owner mode turns on when the URL has ?edit=1. It loads your saved draft from this browser.
+// It is not a password. Anyone who adds ?edit=1 can edit a draft, but only in their own browser.
 function setOwner(on) {
   document.body.classList.toggle("owner", on);
-  if (!on) {
+  if (on) {
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.projects)) data = normalize(d); } catch (e) {}
+  } else {
     edit = false;
     document.body.classList.remove("editing");
-    sessionStorage.removeItem(UNLOCK_KEY);
     $("#editBtn").classList.remove("on");
     undoStack = []; redoStack = [];
+    data = published();
   }
-  $("#lockBtn").textContent = on ? "Lock" : "Owner";
   render();
 }
-$("#lockBtn").onclick = () => document.body.classList.contains("owner") ? setOwner(false) : unlock();
 $("#editBtn").onclick = () => {
   edit = !edit;
   if (edit) closeDrawer();
@@ -1281,7 +1263,7 @@ $("#addBtn").onclick = () => {
   pushUndo(JSON.stringify(data));
   data.projects.push({ id: Date.now(), name: "New project", desc: "Describe what it does.", stack: [], repo: "", live: "", thumb: "", arch: "", highlights: [], track: "tools", caption: "", frames: [], updated: today(), pinned: false, why: "" });
   openId = data.projects[data.projects.length - 1].id;
-  save("Project added"); render();
+  save("Project added");
 };
 
 // ---------- backup box (copy and paste; file downloads are blocked in this preview) ----------
@@ -1295,7 +1277,7 @@ function showBox(title, text, onAction, actionLabel, extra) {
   const m = document.createElement("div");
   m.id = "boxModal";
   m.className = "overlay";
-  m.innerHTML = `<div class="dlg" style="width:min(640px,100%)"><strong>${esc(title)}</strong><textarea id="boxText" style="width:100%;height:260px;font:12px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.6rem"></textarea><div class="dlg-row"><button class="btn" id="boxCopy">Copy JSON</button>${extra ? `<button class="btn" id="boxExtra">${esc(extra.label)}</button>` : ""}${onAction ? `<button class="btn on" id="boxAct">${esc(actionLabel)}</button>` : ""}<button class="btn" id="boxClose">Close</button></div></div>`;
+  m.innerHTML = `<div class="dlg" style="width:min(640px,100%)"><strong>${esc(title)}</strong>${extra && extra.note ? `<p style="margin:0;font-size:.85rem;color:var(--muted)">${esc(extra.note)}</p>` : ""}<textarea id="boxText" style="width:100%;height:260px;font:12px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.6rem"></textarea><div class="dlg-row"><button class="btn" id="boxCopy">Copy JSON</button>${extra ? `<button class="btn" id="boxExtra">${esc(extra.label)}</button>` : ""}${onAction ? `<button class="btn on" id="boxAct">${esc(actionLabel)}</button>` : ""}<button class="btn" id="boxClose">Close</button></div></div>`;
   document.body.appendChild(m);
   const ta = m.querySelector("#boxText");
   ta.value = text;
@@ -1313,24 +1295,37 @@ function showBox(title, text, onAction, actionLabel, extra) {
   if (extra) m.querySelector("#boxExtra").onclick = () => copy(extra.value(), extra.toast);
   if (onAction) m.querySelector("#boxAct").onclick = () => onAction(ta.value, m);
 }
-$("#exportBtn").onclick = () => showBox("Export: copy this and save it somewhere safe", JSON.stringify(data, null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied" });
-$("#importBtn").onclick = () => showBox("Import: paste a backup here", "", (txt, m) => {
+function publishNote() {
+  const big = JSON.stringify(data).length > 40000 || data.projects.some(p => String(p.thumb).startsWith("data:"));
+  let s = "Visitors only see what is in the site's data.js file. To publish: 1) Copy the JSON below. 2) On GitHub, open data.js in this repo and press the pencil to edit it. 3) Delete everything inside it and paste this JSON. Keep the first line and the last “;”. 4) Commit the change. Wait 1-2 minutes, then reload the site.";
+  if (big) s += " Note: this includes an uploaded photo. Uploaded photos only work in this browser. Use an image URL for the card image instead.";
+  return s;
+}
+$("#exportBtn").onclick = () => showBox("Publish your data to the live site", JSON.stringify(data, null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied", note: publishNote() });
+$("#importBtn").onclick = () => showBox("Paste a backup here (a JSON you copied before)", "", (txt, m) => {
   try {
     const d = JSON.parse(txt);
     if (!d || !Array.isArray(d.projects)) throw new Error("bad");
     pushUndo(JSON.stringify(data));
-    data = normalize(d); save("Imported"); render(); m.remove();
+    data = normalize(d); save("Backup loaded. Press Publish to make it live."); m.remove();
   } catch (err) { toast("That isn't a valid backup."); }
-}, "Import this");
+}, "Load backup");
 $("#resetBtn").onclick = async () => {
   const first = await dialog({ title: "Reset to the default projects? Your current content is kept in a backup first.", okLabel: "Continue", danger: true });
   if (!first) return;
   const typed = await dialog({ title: "Type RESET to confirm", input: true, placeholder: "RESET", okLabel: "Reset", danger: true });
   if (typed !== "RESET") { toast("Reset cancelled."); return; }
   localStorage.setItem("ncstemlabs-hub-backup", JSON.stringify(data));
-  data = normalize(JSON.parse(JSON.stringify(DEFAULTS)));
-  save(null); closeDrawer(); render();
-  toast("Reset. Your old content is in the backup.");
+  data = published();
+  closeDrawer(); save(null);
+  toast("Reset to the live data.");
+};
+$("#restoreBtn").onclick = () => {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem("ncstemlabs-hub-backup")); } catch (e) {}
+  if (!d || !Array.isArray(d.projects)) return toast("No backup to restore.");
+  pushUndo(JSON.stringify(data));
+  data = normalize(d); save("Backup restored. Press Publish to make it live.");
 };
 
 // ---------- About: cross-section ----------
@@ -1359,50 +1354,34 @@ document.querySelectorAll(".tl-btn").forEach(btn => btn.addEventListener("click"
 }));
 
 // ---------- start ----------
-if (!OWNER_GATE || sessionStorage.getItem(UNLOCK_KEY)) document.body.classList.add("owner");
-if (!OWNER_GATE) $("#lockBtn").hidden = true;
-$("#lockBtn").textContent = document.body.classList.contains("owner") ? "Lock" : "Owner";
-if (localStorage.getItem(LITE_KEY) === "1") document.body.classList.add("lite");
-
-if (localStorage.getItem(VIEW_KEY) === "table") document.body.classList.add("tableview");
+// pref() is safe: a visitor can lose localStorage (private mode, storage full). It must never break the page.
+if (pref(LITE_KEY) === "1") document.body.classList.add("lite");
+if (pref(VIEW_KEY) === "table") document.body.classList.add("tableview");
 applyAccent(accentName);
+const siteHost = ["ncstemlabs.github.io", "localhost", "127.0.0.1"].includes(location.hostname) || location.protocol === "file:";
+const ownerParam = siteHost && (new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit");
+if (ownerParam) {
+  setOwner(true);
+  if (!localStorage.getItem(KEY)) toast("Owner mode. You are editing your live data. Changes save in this browser until you press Publish.");
+} else {
+  data = published();
+}
 render();
-setSeg($("#viewSeg"), "view", localStorage.getItem(VIEW_KEY) === "table" ? "table" : "cards");
+setSeg($("#viewSeg"), "view", document.body.classList.contains("tableview") ? "table" : "cards");
 
 // Deep link: #project-<slug> opens that card
-(() => {
+function openFromHash() {
   const m = location.hash.match(/^#project-(.+)$/);
   if (!m) return;
   const p = data.projects.find(x => slug(x) === m[1]);
   if (!p) return;
   setTimeout(() => {
-    if (desk()) openDrawer(p.id); else { select(p.id); }
-  }, 400);
-})();
-</script>
-<script>
-  (() => {
-    const q = new URLSearchParams(location.search);
-    const unlocked = q.get("edit") === "1" || sessionStorage.getItem("ncstem_edit") === "1";
-    if (unlocked) sessionStorage.setItem("ncstem_edit", "1");
-
-    const hideOwnerUI = () => {
-      document.body.classList.remove("owner", "editing");
-      document.querySelectorAll(".owner-only, .edit-only").forEach((el) => {
-        el.style.display = unlocked ? "" : "none";
-      });
-    };
-
-    hideOwnerUI();
-    new MutationObserver(hideOwnerUI).observe(document.documentElement, { childList: true, subtree: true });
-
-    addEventListener("keydown", (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "e") {
-        sessionStorage.setItem("ncstem_edit", unlocked ? "0" : "1");
-        location.reload();
-      }
-    });
-  })();
+    if (document.body.classList.contains("tableview")) setView("cards");
+    if (desk()) openDrawer(p.id); else { select(p.id); flipCard(document.querySelector(`.card[data-id="${CSS.escape(String(p.id))}"]`)); }
+  }, 0);
+}
+openFromHash();
+addEventListener("hashchange", openFromHash);
 </script>
 </body>
 </html>
