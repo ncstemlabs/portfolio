@@ -41,6 +41,11 @@
   @keyframes ping { 0% { box-shadow:0 0 0 0 rgba(56,214,122,.55); } 70% { box-shadow:0 0 0 8px rgba(56,214,122,0); } 100% { box-shadow:0 0 0 0 rgba(56,214,122,0); } }
   #role { color:var(--text); font-weight:600; display:inline-block; transition:opacity .3s, transform .35s var(--ease); }
   #role.out { opacity:0; transform:translateY(-8px); }
+  #rolePill { cursor:pointer; transition:border-color .3s, box-shadow .35s, transform .35s var(--spring); }
+  #rolePill:hover { border-color:var(--accent); box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent), 0 8px 26px -10px var(--glow); transform:translateY(-1px); }
+  #rolePill:active { transform:scale(.97); }
+  #role.cool { animation:roleIn .55s var(--spring) both; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  @keyframes roleIn { from { opacity:0; transform:translateY(12px) scale(.9) rotate(1.5deg); } to { opacity:1; transform:none; } }
   #tink { color:var(--text); min-width:4ch; outline:none; }
   .tdot { width:6px; height:6px; border-radius:50%; background:var(--accent2); box-shadow:0 0 10px var(--accent2); }
   h1 { font-size:clamp(2.6rem,6.5vw,4.2rem); font-weight:800; margin:1.1rem 0 0; letter-spacing:-.055em; line-height:1; display:inline-block; }
@@ -121,6 +126,15 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
   .card:hover::before { opacity:1; }
   .card.sel { outline:2px solid var(--accent); outline-offset:3px; }
+  .pin { position:absolute; top:14px; left:14px; z-index:6; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; border:1px solid rgba(255,255,255,.22); background:rgba(8,10,16,.62); color:#e8e8f0; cursor:pointer; opacity:.55; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:opacity .3s, transform .4s var(--spring), background .3s, color .3s, box-shadow .3s; }
+  .pin svg { display:block; transform:rotate(35deg); transition:transform .45s var(--spring); }
+  .card:hover .pin, .pin:focus-visible { opacity:1; }
+  .pin:hover { transform:scale(1.12); background:rgba(8,10,16,.85); border-color:var(--accent); }
+  .pin:active { transform:scale(.9); }
+  .pin.on { opacity:1; background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 0 18px -3px var(--glow); }
+  .pin.on svg { transform:rotate(0deg); }
+  body.tableview .pin { display:none; }
+  @media (hover:none) { .card .pin { opacity:.9; } }
   .inner { position:relative; height:100%; border-radius:inherit; perspective:1200px; transition:transform .4s var(--ease); }
   .flipper { position:relative; height:100%; transform-style:preserve-3d; transition:transform .8s var(--ease); }
   .card.flipped .flipper { transform:rotateY(180deg); }
@@ -168,15 +182,19 @@
   .why { display:none; margin:0; font-size:.8rem; color:var(--accent2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   body.editing .why { display:block; }
   /* Stack tags: the first tag and +N sit in one row. On hover the rest slide out inline next to +N, then slide back on leave. */
-  .tags { display:flex; flex-wrap:nowrap; align-items:center; gap:.35rem; min-height:24px; }
+  .tags { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:.35rem; min-height:24px; position:relative; z-index:2; }
   .tag { background:var(--tag); color:var(--tag-text); font-size:.74rem; padding:.15rem .55rem; border-radius:999px; white-space:nowrap; }
   button.tag { border:0; cursor:pointer; transition:transform .25s var(--spring), box-shadow .25s, background .25s; }
   button.tag:hover { transform:translateY(-1px); box-shadow:0 0 12px -2px var(--glow); }
-  .tags-more { display:inline-flex; align-items:center; gap:.35rem; overflow:hidden; max-width:0; opacity:0; transform:translateX(-8px); margin-left:-.35rem; pointer-events:none; transition:max-width .45s var(--ease), opacity .25s ease, transform .4s var(--ease), margin-left .45s var(--ease); }
+  .tags-more { display:inline-flex; align-items:center; gap:.35rem; overflow:hidden; max-width:0; opacity:0; transform:translateX(-8px); margin-left:-.35rem; pointer-events:none; position:absolute; left:100%; top:0; padding-left:.35rem; transition:max-width .45s var(--ease), opacity .25s ease, transform .4s var(--ease), margin-left .45s var(--ease); }
   .tags:hover .tags-more, .tags:focus-within .tags-more { max-width:320px; opacity:1; transform:none; margin-left:0; pointer-events:auto; }
+  .tags:hover .more-badge, .tags:focus-within .more-badge { display:none; }
+  .tags-more { max-width:min(70vw,340px); }
   .tags:hover .tags-more .tag, .tags:focus-within .tags-more .tag { animation:tagIn .4s var(--ease) both; }
   .tags:hover .tags-more .tag:nth-child(2), .tags:focus-within .tags-more .tag:nth-child(2) { animation-delay:.05s; }
   .tags:hover .tags-more .tag:nth-child(3), .tags:focus-within .tags-more .tag:nth-child(3) { animation-delay:.1s; }
+  .tags:hover .tags-more .tag:nth-child(4), .tags:focus-within .tags-more .tag:nth-child(4) { animation-delay:.15s; }
+  .tags:hover .tags-more .tag:nth-child(5), .tags:focus-within .tags-more .tag:nth-child(5) { animation-delay:.2s; }
   @keyframes tagIn { from { opacity:0; transform:translateX(-8px) scale(.92); } to { opacity:1; transform:none; } }
   .more-badge { font-size:.72rem; padding:.15rem .5rem; border:1px dashed var(--muted); border-radius:999px; color:var(--muted); white-space:nowrap; transition:border-color .25s, color .25s, transform .3s var(--spring); }
   .tags:hover .more-badge, .tags:focus-within .more-badge { border-color:var(--accent); color:var(--accent); transform:scale(1.04); }
@@ -340,6 +358,25 @@
   .xleg:hover { transform:translateY(-3px); }
   .xnode:hover { transform:translate(-50%,-54%); }
   @media (max-width:640px) { .xnode:hover { transform:none; } }
+  /* shine sweep on buttons, headings, footer and section labels when you hover them */
+  .btn { background-image:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--accent) 34%,transparent) 50%,transparent 70%); background-size:220% 100%; background-repeat:no-repeat; background-position:120% 0; transition:transform .25s var(--spring), box-shadow .3s, border-color .2s, background-color .2s, color .2s, background-position .7s var(--ease); }
+  .btn:hover { background-position:-120% 0; }
+  .btn.on { background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%); }
+  .xsec-head h2, .tl-release, footer { display:inline-block; background-image:linear-gradient(90deg,var(--text),var(--accent),var(--accent2)); background-repeat:no-repeat; background-position:0 100%; background-size:0% 2px; transition:background-size .55s var(--ease), letter-spacing .5s var(--ease), color .3s; }
+  .xsec-head h2:hover { background-size:100% 2px; letter-spacing:-.02em; }
+  .tl-release:hover, footer:hover { background-size:100% 1.5px; color:var(--text); }
+  .sec-label { display:inline-block; transition:letter-spacing .5s var(--ease), color .3s; }
+  .sec-label:hover { letter-spacing:.24em; color:var(--accent); }
+  h1:hover .ch { animation:hop .6s var(--spring); animation-delay:calc(var(--d) * 32ms); }
+  .step .no { transition:transform .35s var(--spring), color .3s; }
+  .step:hover .no { transform:scale(1.25); }
+  .xl-proj { display:inline-block; transition:transform .35s var(--spring), color .3s; }
+  .xleg:hover .xl-proj { transform:translateX(4px); color:var(--accent); }
+  .tag { transition:background .25s, color .25s, transform .3s var(--spring); }
+  button.tag:hover { background:var(--accent); color:#fff; }
+  .proof { transition:border-color .3s, color .3s, transform .35s var(--spring); }
+  .proof:hover { border-color:var(--accent); color:var(--text); transform:translateY(-2px); }
+  #palList li:not(.sel):hover { background:color-mix(in srgb,var(--accent) 12%,transparent); }
   @media (max-width:599px) {
     .top { padding:.6rem .8rem; gap:.4rem; }
     .top .btn { font-size:.78rem; padding:.34rem .65rem; }
@@ -385,7 +422,7 @@
 
 <main>
   <div class="heroline">
-    <div class="rolepill"><span class="live-dot"></span><span id="role">Simulation Builder</span></div>
+    <div class="rolepill" id="rolePill" title="Tap to see the next role"><span class="live-dot"></span><span id="role">Game dev</span></div>
   </div>
   <h1 data-root="title" id="title"></h1>
   <p class="tagline" data-root="tagline"></p>
@@ -526,9 +563,10 @@ const ACCENT_KEY = "ncstemlabs-accent";
 const LITE_KEY = "ncstemlabs-lite";
 const VIEW_KEY = "ncstemlabs-view";
 const SORT_KEY = "ncstemlabs-sort";
+const PIN_KEY = "ncstemlabs-pins";
 const fmtDate = s => (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s.slice(5).replace("-", "/") : "—";
 const TRACKS = { games: "Games", tools: "Tools", math: "STEM" };
-const ROLES = ["Simulation Builder", "Browser Toolmaker", "UI Tinkerer"];
+const ROLES = ["Game dev", "Sim builder", "Toolmaker", "Frontend tinkerer", "Engineer", "STEM lover", "Curious", "Physics nerd", "UI architect", "Interface builder", "Problem solver"];
 const DEFAULTS = window.SITE_DATA || { title: "ncstemlabs", tagline: "", projects: [] };
 if (!DEFAULTS.projects.length) DEFAULTS.projects = [{ id: "error", name: "data.js did not load", desc: "The site shows this when data.js is missing or has a syntax error. Open data.js on GitHub, undo the last change, and commit again.", stack: [], repo: "", live: "", thumb: "", arch: "", highlights: [], track: "tools", caption: "", frames: [], updated: "", pinned: false, why: "" }];
 const ACCENTS = {
@@ -709,9 +747,9 @@ function card(p, n, i) {
   const open = p.id === openId;
   const frames = frameList(p);
   const tagsHTML = edit
-    ? `<div class="tags"><span class="tag" data-f="stack"${ce}>${esc(p.stack.join(", "))}</span></div>`
+    ? `<div class="tags"><span class="tag" data-f="stack"${ce} title="The tools this was built with. Type them, separated by commas.">${esc(p.stack.join(", "))}</span></div>`
     : (p.stack.length
-        ? `<div class="tags"><button class="tag" data-act="stack" data-s="${esc(p.stack[0])}" title="Filter by ${esc(p.stack[0])}">${esc(p.stack[0])}</button>${p.stack.length > 1 ? `<span class="more-badge" aria-hidden="true">+${p.stack.length - 1}</span><span class="tags-more">${p.stack.slice(1).map(s => `<button class="tag" data-act="stack" data-s="${esc(s)}" title="Filter by ${esc(s)}">${esc(s)}</button>`).join("")}</span>` : ""}</div>`
+        ? `<div class="tags"><button class="tag" data-act="stack" data-s="${esc(p.stack[0])}" title="Filter by ${esc(p.stack[0])}">${esc(p.stack[0])}</button><span class="more-badge" aria-hidden="true">+${p.stack.length - 1}</span><span class="tags-more">${p.stack.slice(1).map(s => `<button class="tag" data-act="stack" data-s="${esc(s)}" title="Filter by ${esc(s)}">${esc(s)}</button>`).join("")}</span></div>`
         : "");
   const hl = edit
     ? `<p data-f="highlights"${ce}>${esc(p.highlights.join("; "))}</p>`
@@ -722,6 +760,7 @@ function card(p, n, i) {
   <article class="card${open ? " open" : ""}${p.pinned ? " pinned" : ""}${selId === p.id ? " sel" : ""}" style="--i:${n}" data-i="${i}" data-id="${esc(p.id)}" id="project-${slug(p)}"${tab} aria-label="${esc(p.name)}">
     <div class="inner"><div class="flipper"><div class="face front">
       <span class="reg tl"></span><span class="reg tr"></span><span class="reg bl"></span><span class="reg br"></span>
+      ${edit ? "" : `<button class="pin${p.pinned ? " on" : ""}" data-act="pin" aria-pressed="${p.pinned ? "true" : "false"}" title="${p.pinned ? "Unpin from featured" : "Pin to featured"}" aria-label="${p.pinned ? "Unpin from featured" : "Pin to featured"}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 3h6l-1 6 4 3v2h-5v7l-1 1-1-1v-7H6v-2l4-3z" fill="currentColor"/></svg></button>`}
       <div class="thumb${live ? "" : " nolive"}" data-act="thumb">
         <img src="${esc(thumbOf(p))}" alt="" loading="lazy">
         ${live ? `<span class="play">Open live <span class="arr">↗</span></span>` : ""}
@@ -951,14 +990,28 @@ titleEl.addEventListener("mouseover", e => {
 });
 titleEl.addEventListener("animationend", e => { if (e.target.classList && !e.target.matches("h1")) e.target.classList.remove("hop", "hop2"); });
 
-// ---------- role cycle ----------
-let roleIdx = 0;
-setInterval(() => {
-  if (still()) return;
+// ---------- role cycle (auto every 2.6s, or tap the pill for the next one) ----------
+let roleIdx = 0, roleTimer = null;
+function nextRole() {
   const el = $("#role");
+  if (!el) return;
+  el.classList.remove("cool");
   el.classList.add("out");
-  setTimeout(() => { roleIdx = (roleIdx + 1) % ROLES.length; el.textContent = ROLES[roleIdx]; el.classList.remove("out"); }, 320);
-}, 2600);
+  setTimeout(() => {
+    roleIdx = (roleIdx + 1) % ROLES.length;
+    el.textContent = ROLES[roleIdx];
+    el.classList.remove("out");
+    el.classList.add("cool");
+    setTimeout(() => el.classList.remove("cool"), 650);
+  }, 300);
+}
+function startRoles() {
+  clearInterval(roleTimer);
+  if (still()) return;
+  roleTimer = setInterval(nextRole, 2600);
+}
+startRoles();
+$("#rolePill").addEventListener("click", () => { nextRole(); startRoles(); });
 
 // ---------- editing ----------
 function applyEdit(el) {
@@ -1085,6 +1138,7 @@ function fillDrawer() {
     ${p.highlights.length ? `<h4 class="lbl2">Highlights</h4><ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
     <div class="actions">
       <button class="btn small" data-dr="link">Copy card link</button>
+      <button class="btn small${p.pinned ? " on" : ""}" data-dr="pin">${p.pinned ? "Unpin from featured" : "Pin to featured"}</button>
       ${isSafeUrl(p.repo) ? `<button class="btn small" data-dr="repo">Copy repo link</button><a class="btn small" href="${esc(p.repo)}" target="_blank" rel="noopener">Open repo ↗</a>` : ""}
       ${live ? `<button class="btn small" data-dr="live">Copy live link</button><a class="btn small live" href="${esc(p.live)}" target="_blank" rel="noopener">Live demo <span class="arr">↗</span></a>` : ""}
     </div>`;
@@ -1105,6 +1159,7 @@ $("#drBody").addEventListener("click", e => {
   if (!b) return;
   const p = data.projects.find(x => x.id === drawerId);
   if (!p) return;
+  if (b.dataset.dr === "pin") { pushUndo(JSON.stringify(data)); p.pinned = !p.pinned; save(p.pinned ? "Pinned to featured" : "Unpinned"); fillDrawer(); return; }
   copyText(b.dataset.dr === "repo" ? p.repo : b.dataset.dr === "live" ? p.live : cardLink(p), b.dataset.dr === "link" ? "Card link copied" : "Copied");
 });
 
@@ -1129,7 +1184,17 @@ grid.addEventListener("click", async e => {
   if (act === "thumb") { if (isLive(p)) window.open(p.live, "_blank", "noopener"); return; }
   if (act === "copy") { copyText(p.repo); return; }
   if (act === "link") { copyText(cardLink(p), "Card link copied"); return; }
-  if (act === "pin") { pushUndo(JSON.stringify(data)); p.pinned = !p.pinned; save(p.pinned ? "Pinned to featured" : "Unpinned"); return; }
+  if (act === "pin") {
+    // Owner mode: the pin saves as a draft (press Publish to make it live for everyone).
+    // Visitors: the pin changes only in this browser.
+    pushUndo(JSON.stringify(data)); p.pinned = !p.pinned;
+    if (document.body.classList.contains("owner")) save(p.pinned ? "Pinned to featured" : "Unpinned");
+    else {
+      try { localStorage.setItem(PIN_KEY, JSON.stringify(data.projects.map(x => [x.id, !!x.pinned]))); } catch (e) {}
+      save(p.pinned ? "Pinned for you in this browser" : "Unpinned for you in this browser");
+    }
+    return;
+  }
   if (act === "up" || act === "down") {
     const i = +c.dataset.i, list = data.projects;
     if ((act === "up" && i === 0) || (act === "down" && i === list.length - 1)) return;
@@ -1345,6 +1410,8 @@ function setOwner(on) {
   document.body.classList.toggle("owner", on);
   if (on) {
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.projects)) data = normalize(d); } catch (e) {}
+    // pins made in view mode are saved per browser; bring them into the draft
+    try { const pins = JSON.parse(localStorage.getItem(PIN_KEY)); if (Array.isArray(pins)) for (const [id, pn] of pins) { const q = data.projects.find(x => x.id === id); if (q) q.pinned = !!pn; } } catch (e) {}
   } else {
     edit = false;
     document.body.classList.remove("editing");
@@ -1396,11 +1463,17 @@ function showBox(title, text, onAction, actionLabel, extra) {
   m.addEventListener("click", e => { if (e.target === m) m.remove(); });
   m.querySelector("#boxCopy").onclick = () => copy(text, "Copied JSON");
   if (extra) m.querySelector("#boxExtra").onclick = () => copy(extra.value(), extra.toast);
-  const zb = m.querySelector("#boxZip"); if (zb) zb.onclick = () => { downloadImages(); ta.value = JSON.stringify(data, null, 2); if (!hasUploads() || !data.projects.some(p => String(p.thumb).startsWith("data:"))) zb.hidden = true; m.querySelector("p") && (m.querySelector("p").textContent = publishNote()); };
+  const zb = m.querySelector("#boxZip"); if (zb) zb.onclick = () => { downloadImages(); ta.value = JSON.stringify(orderStacks(clone(data)), null, 2); if (!hasUploads() || !data.projects.some(p => String(p.thumb).startsWith("data:"))) zb.hidden = true; m.querySelector("p") && (m.querySelector("p").textContent = publishNote()); };
   if (onAction) m.querySelector("#boxAct").onclick = () => onAction(ta.value, m);
 }
 // True if the JSON still holds inline images (data URLs) from earlier uploads.
 function bodyHasData() { return JSON.stringify(data).length > 20000 && data.projects.some(p => String(p.thumb).startsWith("data:")); }
+const STACK_ORDER = ["Phaser 3","React","JavaScript","TypeScript","Vite","HTML","CSS","Tailwind CSS","Canvas","SVG","chart.js","Recharts","lucide-react","jsPDF","Node.js","Web Audio"];
+function orderStacks(d) {
+  const rank = t => { const i = STACK_ORDER.findIndex(k => k.toLowerCase() === String(t).toLowerCase()); return i < 0 ? 999 : i; };
+  d.projects.forEach(p => { if (Array.isArray(p.stack)) p.stack = p.stack.slice().sort((a, b) => rank(a) - rank(b)); });
+  return d;
+}
 function hasUploads() { return data.projects.some(p => String(p.thumb).startsWith("data:") || String(p.thumb).startsWith("images/")); }
 function publishNote() {
   let s = "Visitors see what is in data.js and the images folder on GitHub. To publish: 1) Copy the JSON below. 2) On GitHub, open data.js in this repo, press the pencil, replace all the text inside it with this JSON. 3) Commit. 4) Wait 1-2 minutes, then reload the site.";
@@ -1409,7 +1482,7 @@ function publishNote() {
   return s;
 }
 // Make a zip of the uploaded images so they can be added to the site on GitHub.
-$("#exportBtn").onclick = () => showBox("Publish your data to the live site", JSON.stringify(data, null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied", note: publishNote(), zip: true });
+$("#exportBtn").onclick = () => showBox("Publish your data to the live site", JSON.stringify(orderStacks(clone(data)), null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied", note: publishNote(), zip: true });
 $("#importBtn").onclick = () => showBox("Paste a backup here (a JSON you copied before)", "", (txt, m) => {
   try {
     const d = JSON.parse(txt);
@@ -1489,6 +1562,11 @@ if (ownerParam) {
   if (!localStorage.getItem(KEY)) toast("Edit mode. Changes save in this browser until you press Publish.");
 } else {
   data = published();
+  // a visitor's own pin choices are kept in this browser only
+  try {
+    const pins = JSON.parse(localStorage.getItem(PIN_KEY));
+    if (Array.isArray(pins)) for (const [id, on] of pins) { const p = data.projects.find(x => x.id === id); if (p)p.pinned = !!on; }
+  } catch (e) {}
 }
 sortBy = ["newest", "oldest"].includes(pref(SORT_KEY)) ? pref(SORT_KEY) : "default";
 setSeg($("#sortSeg"), "sort", sortBy);
