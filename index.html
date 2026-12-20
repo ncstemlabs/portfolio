@@ -7,7 +7,7 @@
 <meta name="description" content="Projects, experiments, and tools from ncstemlabs. Every project links to its code and live demo.">
 <style>
   :root { --bg:#0a0a0c; --surface:#141418; --surface2:#1b1b21; --text:#f2f2f5; --muted:#8e8e99; --border:rgba(255,255,255,.09); --accent:#5b8cff; --accent2:#9b7bff; --tag:#1a2540; --tag-text:#a9c3ff; --danger:#ff5d52; --glow:rgba(91,140,255,.45); --green:#38d67a; color-scheme:dark;
-    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1); }
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","SF Pro Rounded","Helvetica Neue",sans-serif; --mono:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","SF Pro Rounded","Helvetica Neue",sans-serif; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1); }
   html[data-theme="light"] { --bg:#f5f5f7; --surface:#fff; --surface2:#ededf1; --text:#1d1d1f; --muted:#6e6e73; --border:rgba(0,0,0,.08); --tag:#eaf2fd; --tag-text:#0b4fa8; --danger:#d70015; --green:#1f9d45; color-scheme:light; }
   * { box-sizing:border-box; }
   html { padding-top:env(safe-area-inset-top,0px); scroll-behavior:smooth; }
@@ -107,9 +107,10 @@
   .banner { display:none; margin-top:1rem; padding:.6rem 1rem; border-radius:14px; background:var(--tag); color:var(--tag-text); font-size:.88rem; }
   body.editing .banner { display:block; }
   /* grid and cards */
-  .grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); margin-top:1.2rem; align-items:start; }
-  .card { position:relative; height:380px; border-radius:22px; border:1px solid var(--border); background:var(--surface); opacity:0; animation:reveal .8s var(--ease) both; animation-delay:calc(var(--i,0) * 70ms); transition:box-shadow .4s, height .55s var(--ease), border-color .4s; }
-  @media (min-width:760px) { .card.pinned { grid-column:span 2; } }
+  .grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); margin-top:1.2rem; align-items:stretch; }
+  /* Every card has the same fixed size. The open (edit) card spans the row. */
+  .card { position:relative; height:380px; border-radius:22px; border:1px solid var(--border); background:var(--surface); opacity:0; animation:reveal .55s var(--ease) both; animation-delay:calc(var(--i,0) * 35ms); transition:box-shadow .4s, border-color .4s; }
+  .grid > .card:not(.open) { overflow:hidden; }
   .card:hover { border-color:color-mix(in srgb,var(--accent) 40%,transparent); box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent), 0 0 42px -6px var(--glow), 0 28px 50px -30px var(--glow); }
   .card.open { height:auto; grid-column:1/-1; animation:reveal .8s var(--ease) both, glowPulse 3.2s ease-in-out infinite; box-shadow:0 0 0 1px var(--accent), 0 0 60px -4px var(--glow), 0 40px 80px -40px var(--glow); }
   @keyframes glowPulse { 50% { box-shadow:0 0 0 1px var(--accent), 0 0 90px 0 var(--glow), 0 40px 80px -40px var(--glow); } }
@@ -166,14 +167,19 @@
   .card:not(.open) .desc { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-overflow:ellipsis; }
   .why { display:none; margin:0; font-size:.8rem; color:var(--accent2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   body.editing .why { display:block; }
-  .tags { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
-  .tag { background:var(--tag); color:var(--tag-text); font-size:.74rem; padding:.15rem .55rem; border-radius:999px; }
-  button.tag { border:0; cursor:pointer; transition:transform .25s var(--spring), box-shadow .25s; }
+  /* Stack tags: the first tag and +N sit in one row. On hover the rest slide out inline next to +N, then slide back on leave. */
+  .tags { display:flex; flex-wrap:nowrap; align-items:center; gap:.35rem; min-height:24px; }
+  .tag { background:var(--tag); color:var(--tag-text); font-size:.74rem; padding:.15rem .55rem; border-radius:999px; white-space:nowrap; }
+  button.tag { border:0; cursor:pointer; transition:transform .25s var(--spring), box-shadow .25s, background .25s; }
   button.tag:hover { transform:translateY(-1px); box-shadow:0 0 12px -2px var(--glow); }
-  .tags-more { position:absolute; left:0; top:100%; z-index:6; margin-top:.35rem; max-width:260px; display:flex; flex-wrap:wrap; gap:.3rem; padding:.5rem; background:var(--surface2); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 30px -10px rgba(0,0,0,.5); opacity:0; pointer-events:none; transform:translateY(-4px); transition:opacity .25s, transform .3s var(--ease); }
-  .tags:hover .tags-more, .tags:focus-within .tags-more, .tags.expanded .tags-more { opacity:1; pointer-events:auto; transform:none; }
-  .tags { position:relative; }
-  .more-badge { font-size:.72rem; padding:.15rem .5rem; border:1px dashed var(--muted); border-radius:999px; color:var(--muted); white-space:nowrap; cursor:pointer; }
+  .tags-more { display:inline-flex; align-items:center; gap:.35rem; overflow:hidden; max-width:0; opacity:0; transform:translateX(-8px); margin-left:-.35rem; pointer-events:none; transition:max-width .45s var(--ease), opacity .25s ease, transform .4s var(--ease), margin-left .45s var(--ease); }
+  .tags:hover .tags-more, .tags:focus-within .tags-more { max-width:320px; opacity:1; transform:none; margin-left:0; pointer-events:auto; }
+  .tags:hover .tags-more .tag, .tags:focus-within .tags-more .tag { animation:tagIn .4s var(--ease) both; }
+  .tags:hover .tags-more .tag:nth-child(2), .tags:focus-within .tags-more .tag:nth-child(2) { animation-delay:.05s; }
+  .tags:hover .tags-more .tag:nth-child(3), .tags:focus-within .tags-more .tag:nth-child(3) { animation-delay:.1s; }
+  @keyframes tagIn { from { opacity:0; transform:translateX(-8px) scale(.92); } to { opacity:1; transform:none; } }
+  .more-badge { font-size:.72rem; padding:.15rem .5rem; border:1px dashed var(--muted); border-radius:999px; color:var(--muted); white-space:nowrap; transition:border-color .25s, color .25s, transform .3s var(--spring); }
+  .tags:hover .more-badge, .tags:focus-within .more-badge { border-color:var(--accent); color:var(--accent); transform:scale(1.04); }
   .bottom { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
   .bottom a { font-size:.88rem; font-weight:500; }
   .chev { display:inline-flex; width:30px; height:30px; align-items:center; justify-content:center; border-radius:50%; background:var(--bg); transition:transform .5s var(--spring), background .25s, color .25s; }
@@ -339,6 +345,7 @@
   <button class="btn" id="accentBtn"><span class="dot-swatch"></span><span id="accentName">Cobalt</span></button>
   <button class="btn" id="themeBtn">Theme</button>
   <button class="btn" id="liteBtn">Motion</button>
+  <button class="btn" id="ownerBtn">Edit site</button>
   <button class="btn owner-only" id="editBtn">Edit Mode</button>
   <button class="btn owner-only edit-only" id="addBtn">+ Add Project</button>
   <button class="btn owner-only edit-only" id="undoBtn">Undo</button>
@@ -442,6 +449,12 @@
           <button class="tab" data-status="live">Live</button>
           <button class="tab" data-status="source" id="srcTab">Source only</button>
         </div>
+        <div class="seg" id="sortSeg">
+          <span class="ind"></span>
+          <button class="tab on" data-sort="default" title="Default order">Default</button>
+          <button class="tab" data-sort="newest" title="Last updated first">Newest</button>
+          <button class="tab" data-sort="oldest" title="Oldest update first">Oldest</button>
+        </div>
         <input class="search" id="search" type="search" placeholder="Filter">
       </div>
     </div>
@@ -451,9 +464,9 @@
     </div>
   </div>
 
-  <div class="banner">Edit Mode is on. Click a card to open its editor. Changes save in this browser only. When you are done, press <b>Publish (save data)</b>, copy the JSON, and put it in the published site (see the steps in the Publish window).</div>
+  <div class="banner">Edit Mode is on. Click a card to open its editor. Changes save in this browser only. When you are done, press <b>Publish (save data)</b>, copy the JSON, and put it in the published site (see the steps in the Publish window). Press <b>View site</b> at the top to see the page as a visitor.</div>
   <div class="grid" id="grid"></div>
-  <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Status</th><th>Developed</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+  <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Status</th><th>Last updated</th></tr></thead><tbody id="tableBody"></tbody></table></div>
   <footer>ncstemlabs · built in public</footer>
 </main>
 
@@ -486,6 +499,7 @@ const THEME_KEY = "ncstemlabs-theme";
 const ACCENT_KEY = "ncstemlabs-accent";
 const LITE_KEY = "ncstemlabs-lite";
 const VIEW_KEY = "ncstemlabs-view";
+const SORT_KEY = "ncstemlabs-sort";
 const fmtDate = s => (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s.slice(5).replace("-", "/") : "—";
 const TRACKS = { games: "Games", tools: "Tools", math: "STEM" };
 const ROLES = ["Simulation Builder", "Browser Toolmaker", "UI Tinkerer"];
@@ -535,6 +549,7 @@ const published = () => normalize(clone(DEFAULTS));
 let data = published();
 let edit = false, openId = null, drawerId = null, selId = null;
 let track = "all", status = "all", stackF = null, query = "";
+let sortBy = "default"; // default | newest | oldest
 let undoStack = [], redoStack = [], focusSnap = null;
 // Called after every change. Owner mode saves to this browser; visitors keep nothing.
 function save(msg = "Saved") {
@@ -638,7 +653,7 @@ function card(p, n, i) {
   const tagsHTML = edit
     ? `<div class="tags"><span class="tag" data-f="stack"${ce}>${esc(p.stack.join(", "))}</span></div>`
     : (p.stack.length
-        ? `<div class="tags"><button class="tag" data-act="stack" data-s="${esc(p.stack[0])}">${esc(p.stack[0])}</button>${p.stack.length > 1 ? `<span class="more-badge" data-act="more" title="Hover or tap to see all">+${p.stack.length - 1}</span><div class="tags-more">${p.stack.slice(1).map(s => `<button class="tag" data-act="stack" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}</div>`
+        ? `<div class="tags"><button class="tag" data-act="stack" data-s="${esc(p.stack[0])}" title="Filter by ${esc(p.stack[0])}">${esc(p.stack[0])}</button>${p.stack.length > 1 ? `<span class="more-badge" aria-hidden="true">+${p.stack.length - 1}</span><span class="tags-more">${p.stack.slice(1).map(s => `<button class="tag" data-act="stack" data-s="${esc(s)}" title="Filter by ${esc(s)}">${esc(s)}</button>`).join("")}</span>` : ""}</div>`
         : "");
   const hl = edit
     ? `<p data-f="highlights"${ce}>${esc(p.highlights.join("; "))}</p>`
@@ -656,7 +671,7 @@ function card(p, n, i) {
         <div class="cap">${esc(p.caption)}</div>
       </div>
       <div class="body" data-act="toggle">
-        <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}${p.pinned ? ` <span class="pinb">· Pinned</span>` : ""}</span><span>Developed ${fmtDate(p.updated)}</span></div>
+        <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}${p.pinned ? ` <span class="pinb">· Pinned</span>` : ""}</span><span>Updated ${fmtDate(p.updated)}</span></div>
         <div class="title-row">
           <h3 data-f="name"${ce}>${esc(p.name)}</h3>
           <span class="chip${live ? "" : " src"}">${live ? "Live" : "Source"}</span>
@@ -683,7 +698,7 @@ function card(p, n, i) {
           <div class="editor">
             <div class="form">
               <label>Track<select data-f="track">${trackOpts}</select></label>
-              <label>Developed (date)<input type="date" data-f="updated" value="${esc(p.updated)}"></label>
+              <label>Last updated (date)<input type="date" data-f="updated" value="${esc(p.updated)}"></label>
               <label>Caption (shown on hover)<input data-f="caption" value="${esc(p.caption)}"></label>
               <label>Repo URL<input data-f="repo" value="${esc(p.repo)}"></label>
               <label>Live URL<input data-f="live" value="${esc(p.live)}"></label>
@@ -712,7 +727,7 @@ function card(p, n, i) {
       <dl class="spec">
         <dt>What it does</dt><dd>${esc(p.desc)}</dd>
         <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
-        <dt>Status</dt><dd>${live ? "Live" : "Source only"} · Developed ${fmtDate(p.updated)}</dd>
+        <dt>Status</dt><dd>${live ? "Live" : "Source only"} · Last updated ${fmtDate(p.updated)}</dd>
       </dl>
       <div class="actions">
         <button class="btn small" data-act="link">Copy card link</button>
@@ -750,7 +765,12 @@ function visible() {
     if (!q) return true;
     return [p.name, p.desc, p.stack.join(" "), TRACKS[p.track]].join(" ").toLowerCase().includes(q);
   });
-  list.sort((a, b) => (b.p.pinned - a.p.pinned));
+  if (sortBy === "default") list.sort((a, b) => (b.p.pinned - a.p.pinned));
+  else {
+    const dir = sortBy === "newest" ? -1 : 1;
+    const date = p => /^\d{4}-\d{2}-\d{2}$/.test(p.updated || "") ? p.updated : "0000-00-00";
+    list.sort((a, b) => (date(a.p) < date(b.p) ? -1 : date(a.p) > date(b.p) ? 1 : 0) * dir);
+  }
   return list;
 }
 
@@ -804,7 +824,7 @@ function render() {
   $("#matchTotal").textContent = data.projects.length;
   $("#clearAll").hidden = !(track !== "all" || status !== "all" || stackF || query.trim());
   splitTitle();
-  moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg"));
+  moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg")); moveInd($("#sortSeg"));
   fillDom();
   if (drawerId !== null) fillDrawer();
 }
@@ -997,7 +1017,7 @@ function fillDrawer() {
     <dl class="spec">
       <dt>What it does</dt><dd>${esc(p.desc)}</dd>
       <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
-      <dt>Status</dt><dd>${live ? "Live" : "Source only"} · Developed ${fmtDate(p.updated)}</dd>
+      <dt>Status</dt><dd>${live ? "Live" : "Source only"} · Last updated ${fmtDate(p.updated)}</dd>
     </dl>
     ${p.arch ? `<h4 class="lbl2">Architecture</h4><p>${esc(p.arch)}</p>` : ""}
     ${p.highlights.length ? `<h4 class="lbl2">Highlights</h4><ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
@@ -1030,7 +1050,6 @@ grid.addEventListener("click", async e => {
   const c = e.target.closest(".card");
   const btn = e.target.closest("[data-act]");
   const act = btn && btn.dataset.act;
-  if (act === "more") { btn.closest(".tags").classList.toggle("expanded"); return; }
   if (act === "stack") { stackF = stackF === btn.dataset.s ? null : btn.dataset.s; render(); return; }
   if (!c) return;
   const p = data.projects[+c.dataset.i];
@@ -1108,13 +1127,23 @@ $("#viewSeg").addEventListener("click", e => {
   const b = e.target.closest(".tab");
   if (b) setView(b.dataset.view);
 });
+function setSort(v) {
+  sortBy = ["newest", "oldest"].includes(v) ? v : "default";
+  pref(SORT_KEY, sortBy);
+  setSeg($("#sortSeg"), "sort", sortBy);
+  render();
+}
+$("#sortSeg").addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (b) setSort(b.dataset.sort);
+});
 
 $("#search").addEventListener("input", e => { query = e.target.value; render(); });
 $("#clearAll").onclick = () => {
   track = "all"; status = "all"; stackF = null; query = ""; $("#search").value = "";
   setSeg($("#trackSeg"), "track", "all"); setSeg($("#statusSeg"), "status", "all"); render();
 };
-window.addEventListener("resize", () => { moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg")); });
+window.addEventListener("resize", () => { moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg")); moveInd($("#sortSeg")); });
 
 // ---------- accent, motion, theme ----------
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -1257,6 +1286,7 @@ $("#editBtn").onclick = () => {
   if (edit) closeDrawer();
   document.body.classList.toggle("editing", edit);
   $("#editBtn").classList.toggle("on", edit);
+  if (!edit) { openId = null; closeDrawer(); }
   render();
 };
 $("#addBtn").onclick = () => {
@@ -1277,7 +1307,7 @@ function showBox(title, text, onAction, actionLabel, extra) {
   const m = document.createElement("div");
   m.id = "boxModal";
   m.className = "overlay";
-  m.innerHTML = `<div class="dlg" style="width:min(640px,100%)"><strong>${esc(title)}</strong>${extra && extra.note ? `<p style="margin:0;font-size:.85rem;color:var(--muted)">${esc(extra.note)}</p>` : ""}<textarea id="boxText" style="width:100%;height:260px;font:12px ui-monospace,Menlo,monospace;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.6rem"></textarea><div class="dlg-row"><button class="btn" id="boxCopy">Copy JSON</button>${extra ? `<button class="btn" id="boxExtra">${esc(extra.label)}</button>` : ""}${onAction ? `<button class="btn on" id="boxAct">${esc(actionLabel)}</button>` : ""}<button class="btn" id="boxClose">Close</button></div></div>`;
+  m.innerHTML = `<div class="dlg" style="width:min(640px,100%)"><strong>${esc(title)}</strong>${extra && extra.note ? `<p style="margin:0;font-size:.85rem;color:var(--muted)">${esc(extra.note)}</p>` : ""}<textarea id="boxText" style="width:100%;height:260px;font:12px var(--font);background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.6rem"></textarea><div class="dlg-row"><button class="btn" id="boxCopy">Copy JSON</button>${extra ? `<button class="btn" id="boxExtra">${esc(extra.label)}</button>` : ""}${onAction ? `<button class="btn on" id="boxAct">${esc(actionLabel)}</button>` : ""}<button class="btn" id="boxClose">Close</button></div></div>`;
   document.body.appendChild(m);
   const ta = m.querySelector("#boxText");
   ta.value = text;
@@ -1358,14 +1388,23 @@ document.querySelectorAll(".tl-btn").forEach(btn => btn.addEventListener("click"
 if (pref(LITE_KEY) === "1") document.body.classList.add("lite");
 if (pref(VIEW_KEY) === "table") document.body.classList.add("tableview");
 applyAccent(accentName);
-const siteHost = ["ncstemlabs.github.io", "localhost", "127.0.0.1"].includes(location.hostname) || location.protocol === "file:";
-const ownerParam = siteHost && (new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit");
+// Edit mode works on any copy of the site. Turn it on with the Edit site button, ?edit=1 or #edit.
+const ownerParam = new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit";
+const ownerBtn = $("#ownerBtn");
+ownerBtn.textContent = ownerParam ? "View site" : "Edit site";
+ownerBtn.title = ownerParam ? "Go back to the normal visitor view" : "Open the editor (saves only in this browser)";
+ownerBtn.onclick = () => {
+  const url = ownerParam ? location.pathname : location.pathname + "?edit=1";
+  location.href = url + location.hash.replace(/^#edit$/, "");
+};
 if (ownerParam) {
   setOwner(true);
-  if (!localStorage.getItem(KEY)) toast("Owner mode. You are editing your live data. Changes save in this browser until you press Publish.");
+  if (!localStorage.getItem(KEY)) toast("Edit mode. Changes save in this browser until you press Publish.");
 } else {
   data = published();
 }
+sortBy = ["newest", "oldest"].includes(pref(SORT_KEY)) ? pref(SORT_KEY) : "default";
+setSeg($("#sortSeg"), "sort", sortBy);
 render();
 setSeg($("#viewSeg"), "view", document.body.classList.contains("tableview") ? "table" : "cards");
 
