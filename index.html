@@ -464,6 +464,7 @@
   <button class="btn" id="accentBtn"><span class="dot-swatch"></span><span id="accentName">Cobalt</span></button>
   <button class="btn" id="themeBtn">Theme</button>
   <button class="btn" id="liteBtn">Motion</button>
+  <button class="btn" id="sndBtn" aria-pressed="true" title="Turn interface sounds on or off">Sound</button>
   <div id="progress"></div>
 </div>
 
@@ -608,6 +609,7 @@ const LITE_KEY = "ncstemlabs-lite";
 const VIEW_KEY = "ncstemlabs-view";
 const SORT_KEY = "ncstemlabs-sort";
 const PIN_KEY = "ncstemlabs-pins";
+const SND_KEY = "ncstemlabs-sound";
 const fmtDate = s => (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s.slice(5).replace("-", "/") : "—";
 const TRACKS = { games: "Games", tools: "Tools", math: "STEM" };
 const ROLES = ["Game dev", "Sim builder", "Toolmaker", "Frontend tinkerer", "Engineer", "STEM lover", "Curious", "Physics nerd", "UI architect", "Interface builder", "Problem solver"];
@@ -697,9 +699,64 @@ function save(msg = "Saved") {
   if (msg) toast(msg);
 }
 
+// ---------- interface sounds (made in the browser, no audio files) ----------
+let sndOn = pref(SND_KEY) !== "off", audio = null;
+function tone(delay, freq, dur, type = "sine", vol = 0.08) {
+  if (!sndOn || !audio) return;
+  const t0 = audio.currentTime + delay;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(audio.destination);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+const sfx = {
+  hover: () => tone(0, 1800, 0.03, "sine", 0.022),
+  tap:   () => { tone(0, 1250, 0.05, "sine", 0.045); tone(0.03, 1800, 0.06, "sine", 0.035); },
+  flip:  () => { tone(0, 740, 0.08, "triangle", 0.06); tone(0.06, 1110, 0.1, "sine", 0.05); },
+  open:  () => { tone(0, 523, 0.12, "sine", 0.055); tone(0.07, 784, 0.16, "sine", 0.05); },
+  close: () => { tone(0, 600, 0.07, "sine", 0.04); tone(0.05, 420, 0.1, "sine", 0.04); },
+  copy:  () => { tone(0, 1320, 0.05, "sine", 0.04); tone(0.05, 1760, 0.08, "sine", 0.03); },
+  pin:   () => { [660, 880, 1320].forEach((f, i) => tone(i * 0.05, f, 0.14, "sine", 0.055)); },
+};
+function unlockAudio() {
+  if (!sndOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audio) audio = new AC();
+    if (audio.state === "suspended") audio.resume();
+  } catch (e) {}
+}
+document.addEventListener("pointerdown", unlockAudio, { passive: true });
+document.addEventListener("keydown", unlockAudio);
+function setSnd(on) {
+  sndOn = on;
+  try { localStorage.setItem(SND_KEY, on ? "on" : "off"); } catch (e) {}
+  const b = $("#sndBtn");
+  if (b) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Sound on" : "Sound off"; }
+  if (on) { unlockAudio(); sfx.open(); }
+}
+$("#sndBtn").onclick = () => { setSnd(!sndOn); toast(sndOn ? "Sound on" : "Sound off"); };
+setSnd(sndOn);
+// Soft tick when the pointer moves on to a button or card (not on touch screens)
+if (matchMedia("(hover:hover)").matches) {
+  let lastHit = null;
+  document.addEventListener("pointerover", e => {
+    const hit = e.target.closest("button, .thumb, .tab, .xnode, .xleg, .tl-btn");
+    if (!hit || hit === lastHit) { lastHit = hit; return; }
+    const from = e.relatedTarget;
+    if (from && from.closest && hit.contains(from)) return;
+    sfx.hover();
+  }, { passive: true });
+}
+
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1900);
+  if (msg && /copied/i.test(msg)) sfx.copy();
 }
 async function copyText(txt, label = "Link copied") {
   try { await navigator.clipboard.writeText(txt); toast(label); }
@@ -1171,6 +1228,7 @@ function flipCard(c) {
   const on = !c.classList.contains("flipped");
   document.querySelectorAll(".card.flipped").forEach(x => x.classList.remove("flipped"));
   if (on) c.classList.add("flipped");
+  sfx.flip();
 }
 function openCard(c) {
   const id = c.dataset.id;
@@ -1188,12 +1246,14 @@ function openDrawer(id) {
   document.body.classList.add("drawer-open");
   select(id);
   fillDrawer();
+  sfx.open();
 }
 function closeDrawer() {
   drawerId = null;
   $("#drawer").classList.remove("open");
   $("#drScrim").classList.remove("open");
   document.body.classList.remove("drawer-open");
+  sfx.close();
 }
 function cardLink(p) {
   return location.href.split("#")[0] + "#project-" + slug(p);
@@ -1243,7 +1303,7 @@ $("#drBody").addEventListener("click", e => {
 function togglePin(p, ev) {
   p.pinned = !p.pinned;
   try { localStorage.setItem(PIN_KEY, JSON.stringify(data.projects.map(x => [x.id, !!x.pinned]))); } catch (e) {}
-  if (p.pinned) confetti(ev);
+  if (p.pinned) { confetti(ev); sfx.pin(); } else sfx.close();
   save(p.pinned ? "Pinned for you in this browser" : "Unpinned for you in this browser");
 }
 
@@ -1364,7 +1424,8 @@ grid.addEventListener("click", async e => {
     const tg = btn.closest(".tags"); tg.classList.toggle("expanded"); tg.classList.toggle("justOpened", tg.classList.contains("expanded"));
     return;
   }
-  if (act === "stack") {
+      if (act === "stack") {
+    sfx.tap();
     // On touch screens the first tap on a hidden tag only opens it; the second tap filters.
     const tg = btn.closest(".tags");
     if (tg && tg.classList.contains("expanded") && tg.classList.contains("justOpened") && btn.closest(".tags-more")) {
@@ -1375,7 +1436,7 @@ grid.addEventListener("click", async e => {
   if (!c) return;
   const p = data.projects[+c.dataset.i];
   if (act === "thumb") { if (isLive(p)) window.open(p.live, "_blank", "noopener"); else flipCard(c); return; }
-  if (act === "details") { openDrawer(p.id); return; }
+  if (act === "details") { if (drawerId !== p.id) sfx.tap(); openDrawer(p.id); return; }
   if (act === "copy") { copyText(p.repo); return; }
   if (act === "link") { copyText(cardLink(p), "Card link copied"); return; }
   if (act === "pin") { togglePin(p, e); return; }
@@ -1391,7 +1452,7 @@ grid.addEventListener("click", async e => {
   if (edit) { openCard(c); return; } // in Edit Mode, a click on the card opens its editor
   select(p.id);
   if (act === "toggle" || edit) {
-    if (act === "toggle" && !edit) flipCard(c);
+    if (act === "toggle" && !edit) { sfx.tap(); flipCard(c); }
     else openCard(c);
   }
 });
@@ -1401,6 +1462,7 @@ $("#tableBody").addEventListener("click", e => {
   const tr = e.target.closest("tr[data-id]");
   if (!tr) return;
   const id = data.projects.find(p => String(p.id) === tr.dataset.id).id;
+  sfx.tap();
   openDrawer(id);
   render();
 });
@@ -1509,6 +1571,7 @@ function palEntries() {
     { label: "Cycle accent color", meta: "Action", run: () => $("#accentBtn").click() },
     { label: "Toggle theme", meta: "Action", run: () => $("#themeBtn").click() },
     { label: "Toggle lite motion", meta: "Action", run: () => $("#liteBtn").click() },
+    { label: sndOn ? "Turn sound off" : "Turn sound on", meta: "Action", run: () => $("#sndBtn").click() },
     
     { label: "Switch to table view", meta: "Action", run: () => setView("table") },
     { label: "Switch to card view", meta: "Action", run: () => setView("cards") },
