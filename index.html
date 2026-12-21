@@ -700,7 +700,7 @@ function save(msg = "Saved") {
 }
 
 // ---------- interface sounds (made in the browser, no audio files) ----------
-let sndOn = pref(SND_KEY) !== "off", audio = null;
+var sndOn = pref(SND_KEY) !== "off", audio = null;
 function tone(delay, freq, dur, type = "sine", vol = 0.08) {
   if (!sndOn || !audio) return;
   const t0 = audio.currentTime + delay;
@@ -1113,7 +1113,7 @@ titleEl.addEventListener("mouseover", e => {
 titleEl.addEventListener("animationend", e => { if (e.target.classList && !e.target.matches("h1")) e.target.classList.remove("hop", "hop2"); });
 
 // ---------- role cycle (auto every 2.6s, or tap the pill for the next one) ----------
-let roleIdx = 0, roleTimer = null;
+var roleIdx = 0, roleTimer = null;
 function nextRole() {
   const el = $("#role");
   if (!el) return;
