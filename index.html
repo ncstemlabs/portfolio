@@ -553,11 +553,6 @@
           <button class="tab on" data-view="cards">Cards</button>
           <button class="tab" data-view="table">Table</button>
         </div>
-        <div class="seg" id="statusSeg">
-          <span class="ind"></span>
-          <button class="tab on" data-status="all">All</button>
-          <button class="tab" data-status="live">Live</button>
-        </div>
         <div class="seg" id="sortSeg">
           <span class="ind"></span>
           <button class="tab on" data-sort="default" title="Default order">Default</button>
@@ -574,7 +569,7 @@
   </div>
 
   <div class="grid" id="grid"></div>
-  <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Status</th><th>Last updated</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+  <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Last updated</th></tr></thead><tbody id="tableBody"></tbody></table></div>
   <footer>ncstemlabs · built in public</footer>
 </main>
 
@@ -693,7 +688,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const published = () => normalize(clone(DEFAULTS));
 let data = published();
 let edit = false, openId = null, drawerId = null, selId = null;
-let track = "all", status = "all", stackF = null, query = "";
+let track = "all", stackF = null, query = "";
 let sortBy = "default"; // default | newest | oldest
 let undoStack = [], redoStack = [], focusSnap = null;
 // Called after every change. Visitors keep their content from data.js; pins stay in this browser.
@@ -868,12 +863,12 @@ function card(p, n, i) {
       </div></div>
     </div>
     <div class="face back" data-act="toggle">
-      <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}</span><span>Tap to flip back</span></div>
+      <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}</span><span>Click or tap to flip back</span></div>
       <h3>${esc(p.name)}</h3>
       <dl class="spec">
         <dt>What it does</dt><dd>${esc(p.desc)}</dd>
         <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
-        ${live ? `<dt>Status</dt><dd>Live · Last updated ${fmtDate(p.updated)}</dd>` : `<dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>`}
+        <dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>
       </dl>
       <div class="actions">
         <button class="btn small" data-act="details">Open details</button>
@@ -919,7 +914,6 @@ function visible() {
   const q = query.trim().toLowerCase();
   let list = data.projects.map((p, i) => ({ p, i })).filter(({ p }) => {
     if (track !== "all" && p.track !== track) return false;
-    if (status === "live" && !isLive(p)) return false;
     if (stackF && !p.stack.includes(stackF)) return false;
     if (!q) return true;
     return [p.name, p.desc, p.stack.join(" "), TRACKS[p.track]].join(" ").toLowerCase().includes(q);
@@ -958,9 +952,8 @@ function renderTable(list) {
       <td>${esc(p.name)}</td>
       <td>${esc(TRACKS[p.track])}</td>
       <td>${esc(p.stack.join(", ") || "—")}</td>
-      <td>${isLive(p) ? "Live" : "—"}</td>
       <td class="num">${fmtDate(p.updated)}</td>
-    </tr>`).join("") || `<tr><td colspan="6" class="empty">Nothing matches those filters.</td></tr>`;
+    </tr>`).join("") || `<tr><td colspan="5" class="empty">Nothing matches those filters.</td></tr>`;
 }
 
 function render() {
@@ -980,9 +973,9 @@ function render() {
   setStat($("#statLive"), live);
   $("#matchCount").textContent = list.length;
   $("#matchTotal").textContent = data.projects.length;
-  $("#clearAll").hidden = !(track !== "all" || status !== "all" || stackF || query.trim());
+  $("#clearAll").hidden = !(track !== "all" || stackF || query.trim());
   splitTitle();
-  moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg")); moveInd($("#sortSeg"));
+  moveInd($("#trackSeg")); moveInd($("#viewSeg")); moveInd($("#sortSeg"));
   fillDom();
   if (drawerId !== null) fillDrawer();
 }
@@ -1209,7 +1202,7 @@ function fillDrawer() {
     <dl class="spec">
       <dt>What it does</dt><dd>${esc(p.desc)}</dd>
       <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
-      ${live ? `<dt>Status</dt><dd>Live · Last updated ${fmtDate(p.updated)}</dd>` : `<dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>`}
+      <dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>
     </dl>
     ${p.arch ? `<h4 class="lbl2">Architecture</h4><p>${esc(p.arch)}</p>` : ""}
     ${p.highlights.length ? `<h4 class="lbl2">Highlights</h4><ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
@@ -1435,11 +1428,6 @@ $("#trackSeg").addEventListener("click", e => {
   if (!b || b.disabled) return;
   track = b.dataset.track; setSeg($("#trackSeg"), "track", track); render();
 });
-$("#statusSeg").addEventListener("click", e => {
-  const b = e.target.closest(".tab");
-  if (!b || b.disabled) return;
-  status = b.dataset.status; setSeg($("#statusSeg"), "status", status); render();
-});
 function setView(v) {
   document.body.classList.toggle("tableview", v === "table");
   pref(VIEW_KEY, v);
@@ -1463,10 +1451,10 @@ $("#sortSeg").addEventListener("click", e => {
 
 $("#search").addEventListener("input", e => { query = e.target.value; render(); });
 $("#clearAll").onclick = () => {
-  track = "all"; status = "all"; stackF = null; query = ""; $("#search").value = "";
-  setSeg($("#trackSeg"), "track", "all"); setSeg($("#statusSeg"), "status", "all"); render();
+  track = "all"; stackF = null; query = ""; $("#search").value = "";
+  setSeg($("#trackSeg"), "track", "all"); render();
 };
-window.addEventListener("resize", () => { moveInd($("#trackSeg")); moveInd($("#statusSeg")); moveInd($("#viewSeg")); moveInd($("#sortSeg")); });
+window.addEventListener("resize", () => { moveInd($("#trackSeg")); moveInd($("#viewSeg")); moveInd($("#sortSeg")); });
 
 // ---------- accent, motion, theme ----------
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
