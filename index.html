@@ -610,6 +610,8 @@ const VIEW_KEY = "ncstemlabs-view";
 const SORT_KEY = "ncstemlabs-sort";
 const PIN_KEY = "ncstemlabs-pins";
 const SND_KEY = "ncstemlabs-sound";
+// Read one saved setting. Safe even when storage is off (private mode, storage full).
+function pref(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 const fmtDate = s => (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s.slice(5).replace("-", "/") : "—";
 const TRACKS = { games: "Games", tools: "Tools", math: "STEM" };
 const ROLES = ["Game dev", "Sim builder", "Toolmaker", "Frontend tinkerer", "Engineer", "STEM lover", "Curious", "Physics nerd", "UI architect", "Interface builder", "Problem solver"];
@@ -700,7 +702,7 @@ function save(msg = "Saved") {
 }
 
 // ---------- interface sounds (made in the browser, no audio files) ----------
-var sndOn = pref(SND_KEY) !== "off", audio = null;
+var sndOn = true, audio = null;
 function tone(delay, freq, dur, type = "sine", vol = 0.08) {
   if (!sndOn || !audio) return;
   const t0 = audio.currentTime + delay;
@@ -740,7 +742,6 @@ function setSnd(on) {
   if (on) { unlockAudio(); sfx.open(); }
 }
 $("#sndBtn").onclick = () => { setSnd(!sndOn); toast(sndOn ? "Sound on" : "Sound off"); };
-setSnd(sndOn);
 // Soft tick when the pointer moves on to a button or card (not on touch screens)
 if (matchMedia("(hover:hover)").matches) {
   let lastHit = null;
@@ -1525,7 +1526,6 @@ $("#clearAll").onclick = () => {
 window.addEventListener("resize", () => { moveInd($("#trackSeg")); moveInd($("#viewSeg")); moveInd($("#sortSeg")); });
 
 // ---------- accent, motion, theme ----------
-const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 let accentName = pref(ACCENT_KEY) || "Cobalt";
 if (!ACCENTS[accentName]) accentName = "Cobalt";
 function applyAccent(name) {
@@ -1754,6 +1754,7 @@ document.querySelectorAll(".tl-btn").forEach(btn => btn.addEventListener("click"
 
 // ---------- start ----------
 // pref() is safe: a visitor can lose localStorage (private mode, storage full). It must never break the page.
+setSnd(pref(SND_KEY) !== "off");
 if (pref(LITE_KEY) === "1") document.body.classList.add("lite");
 if (pref(VIEW_KEY) === "table") document.body.classList.add("tableview");
 applyAccent(accentName);
