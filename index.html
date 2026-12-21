@@ -521,7 +521,6 @@
           <span class="ind"></span>
           <button class="tab on" data-status="all">All</button>
           <button class="tab" data-status="live">Live</button>
-          <button class="tab" data-status="source" id="srcTab">Source only</button>
         </div>
         <div class="seg" id="sortSeg">
           <span class="ind"></span>
@@ -782,7 +781,7 @@ function card(p, n, i) {
         <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}${p.pinned ? ` <span class="pinb">· Pinned</span>` : ""}</span><span>Updated ${fmtDate(p.updated)}</span></div>
         <div class="title-row">
           <h3 data-f="name"${ce}>${esc(p.name)}</h3>
-          <span class="chip${live ? "" : " src"}">${live ? "Live" : "Source"}</span>
+          ${live ? `<span class="chip">Live</span>` : ""}
         </div>
         <p class="desc" data-f="desc"${ce}>${esc(p.desc)}</p>
         ${tagsHTML}
@@ -836,7 +835,7 @@ function card(p, n, i) {
       <dl class="spec">
         <dt>What it does</dt><dd>${esc(p.desc)}</dd>
         <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
-        <dt>Status</dt><dd>${live ? "Live" : "Source only"} · Last updated ${fmtDate(p.updated)}</dd>
+        ${live ? `<dt>Status</dt><dd>Live · Last updated ${fmtDate(p.updated)}</dd>` : `<dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>`}
       </dl>
       <div class="actions">
         <button class="btn small" data-act="link">Copy card link</button>
@@ -882,7 +881,6 @@ function visible() {
   let list = data.projects.map((p, i) => ({ p, i })).filter(({ p }) => {
     if (track !== "all" && p.track !== track) return false;
     if (status === "live" && !isLive(p)) return false;
-    if (status === "source" && isLive(p)) return false;
     if (stackF && !p.stack.includes(stackF)) return false;
     if (!q) return true;
     return [p.name, p.desc, p.stack.join(" "), TRACKS[p.track]].join(" ").toLowerCase().includes(q);
@@ -921,7 +919,7 @@ function renderTable(list) {
       <td>${esc(p.name)}</td>
       <td>${esc(TRACKS[p.track])}</td>
       <td>${esc(p.stack.join(", ") || "—")}</td>
-      <td>${isLive(p) ? "Live" : "Source only"}</td>
+      <td>${isLive(p) ? "Live" : "—"}</td>
       <td class="num">${fmtDate(p.updated)}</td>
     </tr>`).join("") || `<tr><td colspan="6" class="empty">Nothing matches those filters.</td></tr>`;
 }
@@ -933,14 +931,12 @@ function render() {
     : `<div class="empty">Nothing matches those filters.</div>`;
 
   renderTable(list);
-  const live = data.projects.filter(isLive).length, src = data.projects.length - live;
+  const live = data.projects.filter(isLive).length;
   document.querySelectorAll("[data-c]").forEach(el => {
     const k = el.dataset.c;
     el.textContent = k === "all" ? data.projects.length : data.projects.filter(p => p.track === k).length;
     if (k !== "all") el.closest(".tab").disabled = el.textContent === "0";
   });
-  $("#srcTab").disabled = src === 0;
-  if (src === 0 && status === "source") { status = "all"; setSeg($("#statusSeg"), "status", "all"); }
   $("#statTotal").textContent = data.projects.length;
   $("#statLive").textContent = live;
   $("#matchCount").textContent = list.length;
@@ -1447,7 +1443,20 @@ document.addEventListener("keydown", e => {
 function setOwner(on) {
   document.body.classList.toggle("owner", on);
   if (on) {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.projects)) data = normalize(d); } catch (e) {}
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d && Array.isArray(d.projects)) {
+        data = normalize(d);
+        // Add projects that were published after this draft was saved.
+        const have = new Set(data.projects.map(p => String(p.id)));
+        const add = DEFAULTS.projects.filter(p => !have.has(String(p.id)));
+        if (add.length) {
+          data.projects.push(...clone(add));
+          data = normalize(data);
+          try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+        }
+      }
+    } catch (e) {}
     // pins made in view mode are saved per browser; bring them into the draft
     try { const pins = JSON.parse(localStorage.getItem(PIN_KEY)); if (Array.isArray(pins)) for (const [id, pn] of pins) { const q = data.projects.find(x => x.id === id); if (q) q.pinned = !!pn; } } catch (e) {}
   } else {
@@ -1479,7 +1488,7 @@ $("#addBtn").onclick = () => {
 // ---------- backup box (copy and paste; file downloads are blocked in this preview) ----------
 function markdownTable() {
   const head = "| Build | Name | Track | Stack | Status | Repo | Live |\n|---|---|---|---|---|---|---|";
-  const rows = data.projects.map((p, i) => `| ${buildNo(i)} | ${p.name} | ${TRACKS[p.track]} | ${p.stack.join(", ") || "—"} | ${isLive(p) ? "Live" : "Source"} | ${isSafeUrl(p.repo) ? p.repo : "—"} | ${isLive(p) ? p.live : "—"} |`);
+  const rows = data.projects.map((p, i) => `| ${buildNo(i)} | ${p.name} | ${TRACKS[p.track]} | ${p.stack.join(", ") || "—"} | ${isLive(p) ? "Live" : "—"} | ${isSafeUrl(p.repo) ? p.repo : "—"} | ${isLive(p) ? p.live : "—"} |`);
   return [head, ...rows].join("\n");
 }
 function showBox(title, text, onAction, actionLabel, extra) {
