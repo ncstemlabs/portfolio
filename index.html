@@ -296,7 +296,15 @@
   .dlg-row { display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
   .toast { position:fixed; bottom:1.25rem; left:50%; transform:translate(-50%,16px) scale(.94); background:var(--text); color:var(--bg); padding:.6rem 1.1rem; border-radius:999px; font-size:.88rem; opacity:0; transition:opacity .3s, transform .5s var(--spring); pointer-events:none; z-index:90; }
   .toast.show { opacity:1; transform:translate(-50%,0); }
-  .shortcuts { position:fixed; right:1rem; bottom:4.8rem; font-size:.72rem; color:var(--muted); z-index:5; font-family:var(--mono); }
+  /* Shortcuts live in the footer as a hint chip, so they never cover page content. */
+  .sc-hint { position:relative; display:inline-block; }
+  .sc-hint > summary { list-style:none; cursor:pointer; padding:.2rem .7rem; border:1px solid var(--border); border-radius:999px; font-size:.72rem; font-family:var(--mono); color:var(--muted); transition:border-color .25s, color .25s; }
+  .sc-hint > summary::-webkit-details-marker { display:none; }
+  .sc-hint > summary:hover, .sc-hint[open] > summary { border-color:var(--accent); color:var(--text); }
+  .sc-pop { position:absolute; left:0; bottom:calc(100% + .5rem); min-width:max-content; max-width:min(92vw,420px); display:flex; flex-direction:column; gap:.4rem; padding:.7rem .85rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 20px 50px -24px rgba(0,0,0,.6); font-size:.74rem; color:var(--muted); z-index:20; animation:scIn .25s var(--ease) both; }
+  .sc-pop span { display:flex; align-items:center; gap:.35rem; white-space:nowrap; }
+  @keyframes scIn { from { opacity:0; transform:translateY(6px) scale(.97); } }
+  body.lite .sc-pop { animation:none; }
   kbd { font:inherit; border:1px solid var(--border); border-radius:5px; padding:0 .3rem; }
   footer { margin-top:3rem; color:var(--muted); font-size:.82rem; font-family:var(--mono); }
   /* cross-section */
@@ -369,7 +377,6 @@
     .xnode:hover, .xnode:focus-visible { transform:none; }
     .xcore { border-radius:16px; padding:1rem; }
   }
-  @media (max-width:899px) { .shortcuts { display:none; } }
   /* touch: captions always show, and tapping the tags row opens the extra tags */
   @media (hover:none) {
     .cap { opacity:1; transform:none; background:linear-gradient(transparent,rgba(0,0,0,.6)); padding-bottom:.4rem; font-size:.72rem; }
@@ -571,10 +578,19 @@
 
   <div class="grid" id="grid"></div>
   <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Last updated</th></tr></thead><tbody id="tableBody"></tbody></table></div>
-  <footer>ncstemlabs · built in public</footer>
+  <footer>ncstemlabs · built in public
+    <details class="sc-hint" id="scHint"><summary>⌨ Shortcuts</summary>
+      <div class="sc-pop">
+        <span><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> jump</span>
+        <span><kbd>←</kbd><kbd>→</kbd> select</span>
+        <span><kbd>↵</kbd> open demo</span>
+        <span><kbd>d</kbd> details</span>
+        <span><kbd>t</kbd> theme</span>
+        <span><kbd>esc</kbd> close</span>
+      </div>
+    </details>
+  </footer>
 </main>
-
-<div class="shortcuts"><kbd>⌘K</kbd> jump · <kbd>←</kbd><kbd>→</kbd> select · <kbd>↵</kbd> open demo · <kbd>d</kbd> details · <kbd>t</kbd> theme · <kbd>esc</kbd> close</div>
 
 <div class="dr-scrim" id="drScrim"></div>
 
@@ -1617,6 +1633,7 @@ grid.addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(data.projects[+c.dataset.i].id); flipCard(c); }
 });
 document.addEventListener("keydown", e => {
+  const sc = $("#scHint"); if (sc && sc.open) sc.open = false;
   if (document.querySelector(".overlay")) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.classList.contains("open") ? closePal() : openPal(); return; }
   if (pal.classList.contains("open")) { if (e.key === "Escape") closePal(); return; }
