@@ -166,7 +166,7 @@
   .reg.bl { bottom:8px; left:8px; border-bottom:1px solid; border-left:1px solid; }
   .reg.br { bottom:8px; right:8px; border-bottom:1px solid; border-right:1px solid; }
   .card:hover .reg { opacity:1; transform:scale(1.25); }
-  .thumb { position:relative; height:160px; flex:none; overflow:hidden; cursor:pointer; background:var(--tag); transition:height .6s var(--ease); }
+  .thumb { position:relative; display:block; height:160px; flex:none; overflow:hidden; cursor:pointer; background:var(--tag); color:inherit; text-decoration:none; transition:height .6s var(--ease); }
   .thumb::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%); transform:translateX(-100%); pointer-events:none; z-index:1; }
   .card:hover .thumb::after { animation:sheen .9s var(--ease); }
   @keyframes sheen { to { transform:translateX(100%); } }
@@ -801,12 +801,18 @@ function card(p, n, i) {
     <div class="inner"><div class="flipper"><div class="face front">
       <span class="reg tl"></span><span class="reg tr"></span><span class="reg bl"></span><span class="reg br"></span>
       ${edit ? "" : `<button class="pin${p.pinned ? " on" : ""}" data-act="pin" aria-pressed="${p.pinned ? "true" : "false"}" title="${p.pinned ? "Unpin from featured" : "Pin to featured"}" aria-label="${p.pinned ? "Unpin from featured" : "Pin to featured"}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 3h6l-1 6 4 3v2h-5v7l-1 1-1-1v-7H6v-2l4-3z" fill="currentColor"/></svg></button>`}
-      <div class="thumb${live ? "" : " nolive"}" data-act="thumb">
+      ${live
+        ? `<a class="thumb" href="${esc(p.live)}" target="_blank" rel="noopener" aria-label="Open ${esc(p.name)} live demo">
         <img src="${esc(thumbOf(p))}" alt="" loading="lazy">
-        ${live ? `<span class="play">Open live <span class="arr">↗</span></span>` : ""}
+        <span class="play">Open live <span class="arr">↗</span></span>
         ${frames.length > 1 ? `<div class="dots">${frames.map((_, k) => `<i class="${k === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}
         <div class="cap">${esc(p.caption)}</div>
-      </div>
+      </a>`
+        : `<div class="thumb nolive" data-act="thumb">
+        <img src="${esc(thumbOf(p))}" alt="" loading="lazy">
+        ${frames.length > 1 ? `<div class="dots">${frames.map((_, k) => `<i class="${k === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}
+        <div class="cap">${esc(p.caption)}</div>
+      </div>`}
       <div class="body" data-act="toggle">
         <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}${p.pinned ? ` <span class="pinb">· Pinned</span>` : ""}</span><span>Updated ${fmtDate(p.updated)}</span></div>
         <div class="title-row">
