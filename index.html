@@ -263,6 +263,11 @@
   /* drawer */
   .drawer { position:fixed; top:0; right:0; bottom:0; width:min(440px,100vw); z-index:45; display:flex; flex-direction:column; background:var(--surface); border-left:1px solid var(--border); transform:translateX(105%); transition:transform .6s var(--ease); box-shadow:-30px 0 70px -30px var(--glow); }
   .drawer.open { transform:none; }
+  .dr-scrim { position:fixed; inset:0; z-index:44; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .4s var(--ease); }
+  .dr-scrim.open { opacity:1; pointer-events:auto; }
+  body.drawer-open { overflow:hidden; }
+  .bottom-right { display:flex; align-items:center; gap:.4rem; }
+  .bottom .btn.details { padding:.22rem .6rem; font-size:.78rem; }
   .dr-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.9rem 1.1rem; border-bottom:1px solid var(--border); font-family:var(--mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
   .dr-body { padding:1.3rem; overflow:auto; display:flex; flex-direction:column; gap:1rem; animation:fadeUp .4s var(--ease); }
   .dr-body h2 { margin:0; font-size:1.7rem; letter-spacing:-.03em; }
@@ -403,6 +408,7 @@
   .proof:hover { border-color:var(--accent); color:var(--text); transform:translateY(-2px); }
   #palList li:not(.sel):hover { background:color-mix(in srgb,var(--accent) 12%,transparent); }
   @media (max-width:599px) {
+    .toast { bottom:4.6rem; max-width:calc(100vw - 2rem); text-align:center; }
     .top { padding:.6rem .8rem; gap:.4rem; }
     .top .btn { font-size:.78rem; padding:.34rem .65rem; }
     .search { flex:1 1 100%; width:100%; }
@@ -455,7 +461,6 @@
 
   <a class="btn" href="https://github.com/ncstemlabs" target="_blank" rel="noopener">GitHub</a>
   <button class="btn" id="palBtn">Jump ⌘K</button>
-  <button class="btn" id="randomBtn">Random</button>
   <button class="btn" id="accentBtn"><span class="dot-swatch"></span><span id="accentName">Cobalt</span></button>
   <button class="btn" id="themeBtn">Theme</button>
   <button class="btn" id="liteBtn">Motion</button>
@@ -573,7 +578,9 @@
   <footer>ncstemlabs · built in public</footer>
 </main>
 
-<div class="shortcuts"><kbd>⌘K</kbd> jump · <kbd>←</kbd><kbd>→</kbd> select · <kbd>↵</kbd> open demo · <kbd>t</kbd> theme · <kbd>esc</kbd> close</div>
+<div class="shortcuts"><kbd>⌘K</kbd> jump · <kbd>←</kbd><kbd>→</kbd> select · <kbd>↵</kbd> open demo · <kbd>d</kbd> details · <kbd>t</kbd> theme · <kbd>esc</kbd> close</div>
+
+<div class="dr-scrim" id="drScrim"></div>
 
 <aside class="drawer" id="drawer" aria-label="Project spec sheet">
   <div class="dr-head"><span id="drBuild"></span><span class="actions">
@@ -815,7 +822,10 @@ function card(p, n, i) {
         ${tagsHTML}
         <div class="bottom">
           <span>${repo}</span>
-          <span class="chev" aria-hidden="true">↓</span>
+          <span class="bottom-right">
+            <button class="btn small details" data-act="details" title="Open the details panel" aria-label="Open details for ${esc(p.name)}">Details</button>
+            <span class="chev" aria-hidden="true">↓</span>
+          </span>
         </div>
       </div>
       <div class="more"><div>
@@ -866,6 +876,7 @@ function card(p, n, i) {
         ${live ? `<dt>Status</dt><dd>Live · Last updated ${fmtDate(p.updated)}</dd>` : `<dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>`}
       </dl>
       <div class="actions">
+        <button class="btn small" data-act="details">Open details</button>
         <button class="btn small" data-act="link">Copy card link</button>
         ${isSafeUrl(p.repo) ? `<a class="btn small" href="${esc(p.repo)}" target="_blank" rel="noopener">Open repo ↗</a>` : ""}
         ${live ? `<a class="btn small live" href="${esc(p.live)}" target="_blank" rel="noopener">Live demo <span class="arr">↗</span></a>` : ""}
@@ -1174,12 +1185,16 @@ function openCard(c) {
 function openDrawer(id) {
   drawerId = id;
   $("#drawer").classList.add("open");
+  $("#drScrim").classList.add("open");
+  document.body.classList.add("drawer-open");
   select(id);
   fillDrawer();
 }
 function closeDrawer() {
   drawerId = null;
   $("#drawer").classList.remove("open");
+  $("#drScrim").classList.remove("open");
+  document.body.classList.remove("drawer-open");
 }
 function cardLink(p) {
   return location.href.split("#")[0] + "#project-" + slug(p);
@@ -1214,6 +1229,7 @@ function stepSel(d) {
   if (drawerId !== null) openDrawer(id); else select(id);
 }
 $("#drClose").onclick = closeDrawer;
+$("#drScrim").onclick = closeDrawer;
 $("#drPrev").onclick = () => stepSel(-1);
 $("#drNext").onclick = () => stepSel(1);
 $("#drBody").addEventListener("click", e => {
@@ -1232,7 +1248,7 @@ function togglePin(p, ev) {
   save(p.pinned ? "Pinned for you in this browser" : "Unpinned for you in this browser");
 }
 
-// ---------- flashy extras: confetti, counters, particles, reveal, to-top, random ----------
+// ---------- flashy extras: confetti, counters, particles, reveal, to-top ----------
 function confetti(ev) {
   if (still()) return;
   const x = ev && ev.clientX ? ev.clientX : innerWidth / 2;
@@ -1263,21 +1279,6 @@ function setStat(el, target) {
   };
   requestAnimationFrame(step);
 }
-function randomProject() {
-  const list = visible();
-  if (!list.length) { toast("No projects to pick from"); return; }
-  const pick = list[Math.floor(Math.random() * list.length)];
-  if (document.body.classList.contains("tableview")) setView("cards");
-  const c = document.querySelector(`.card[data-id="${CSS.escape(String(pick.p.id))}"]`);
-  if (!c) return;
-  select(pick.p.id);
-  if (desk()) openDrawer(pick.p.id);
-  else { c.classList.remove("flipped"); void c.offsetWidth; c.classList.add("flipped"); }
-  c.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "center" });
-  confetti();
-  toast("Picked " + pick.p.name);
-}
-if ($("#randomBtn")) $("#randomBtn").onclick = randomProject;
 (function particles() {
   const cv = $("#fx");
   if (!cv || !cv.getContext) return;
@@ -1375,6 +1376,7 @@ grid.addEventListener("click", async e => {
   if (!c) return;
   const p = data.projects[+c.dataset.i];
   if (act === "thumb") { if (isLive(p)) window.open(p.live, "_blank", "noopener"); else flipCard(c); return; }
+  if (act === "details") { openDrawer(p.id); return; }
   if (act === "copy") { copyText(p.repo); return; }
   if (act === "link") { copyText(cardLink(p), "Card link copied"); return; }
   if (act === "pin") { togglePin(p, e); return; }
@@ -1400,7 +1402,7 @@ $("#tableBody").addEventListener("click", e => {
   const tr = e.target.closest("tr[data-id]");
   if (!tr) return;
   const id = data.projects.find(p => String(p.id) === tr.dataset.id).id;
-  if (desk()) openDrawer(id); else select(id);
+  openDrawer(id);
   render();
 });
 
@@ -1516,7 +1518,7 @@ function palEntries() {
     
     { label: "Switch to table view", meta: "Action", run: () => setView("table") },
     { label: "Switch to card view", meta: "Action", run: () => setView("cards") },
-    { label: "Open a random build", meta: "Action", run: () => randomProject() },
+    { label: "Open details for selected build", meta: "Action", run: () => { if (selId !== null) openDrawer(selId); else toast("Select a build first"); } },
     { label: "Back to top", meta: "Action", run: () => scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" }) },
   ];
   return [...projects, ...actions].filter(x => !q || (x.label + " " + x.meta).toLowerCase().includes(q));
@@ -1564,8 +1566,8 @@ document.addEventListener("keydown", e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && edit && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (e.key === "Escape") {
-    if (document.querySelector(".card.flipped")) { document.querySelectorAll(".card.flipped").forEach(x => x.classList.remove("flipped")); return; }
     if (drawerId !== null) { closeDrawer(); return; }
+    if (document.querySelector(".card.flipped")) { document.querySelectorAll(".card.flipped").forEach(x => x.classList.remove("flipped")); return; }
     if (openId !== null) { openId = null; document.querySelectorAll(".card.open").forEach(x => x.classList.remove("open")); return; }
     if (selId !== null) { selId = null; document.querySelectorAll(".card.sel").forEach(x => x.classList.remove("sel")); clearHash(); }
     return;
@@ -1573,6 +1575,7 @@ document.addEventListener("keydown", e => {
   if (typing) return;
   if (e.key === "/") { e.preventDefault(); openPal(); }
   if (e.key === "t") $("#themeBtn").click();
+  if (e.key === "d" && selId !== null) openDrawer(selId);
   if (e.key === "ArrowRight") { e.preventDefault(); stepSel(1); }
   if (e.key === "ArrowLeft") { e.preventDefault(); stepSel(-1); }
   if (e.key === "Enter" && selId !== null) {
