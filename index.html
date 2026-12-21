@@ -139,12 +139,23 @@
   body.tableview .pin { display:none; }
   @media (hover:none) { .card .pin { opacity:.9; } }
   .inner { position:relative; height:100%; border-radius:inherit; perspective:1200px; transition:transform .4s var(--ease); }
-  .flipper { position:relative; height:100%; transform-style:preserve-3d; transition:transform .8s var(--ease); }
+  .flipper { position:relative; height:100%; transform-style:preserve-3d; -webkit-transform-style:preserve-3d; transition:transform .8s var(--ease); }
   .card.flipped .flipper { transform:rotateY(180deg); }
-  .face { backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:inherit; overflow:hidden; background:var(--surface); }
-  .face.front { position:relative; height:100%; display:flex; flex-direction:column; }
+  .face { backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:inherit; background:var(--surface); }
+  .face.front { position:relative; height:100%; display:flex; flex-direction:column; overflow:hidden; transform:translateZ(0.1px); }
   .card.open .face.front { height:auto; }
-  .face.back { position:absolute; inset:0; transform:rotateY(180deg); display:flex; flex-direction:column; gap:.7rem; padding:1.1rem; overflow:auto; }
+  .face.back { position:absolute; inset:0; transform:rotateY(180deg) translateZ(0.2px); display:flex; flex-direction:column; gap:.7rem; padding:1.1rem; overflow:auto; -webkit-overflow-scrolling:touch; z-index:2; }
+  /* Touch and small screens: flip with a crossfade, not a 3D turn, so text never shows mirrored. */
+  @media (hover:none), (max-width:640px) {
+    .inner { perspective:none; }
+    .flipper { transform-style:flat; -webkit-transform-style:flat; transition:none; }
+    .card.flipped .flipper { transform:none; }
+    .face { backface-visibility:visible; -webkit-backface-visibility:visible; transition:opacity .3s var(--ease), transform .35s var(--ease); }
+    .face.front { transform:none; }
+    .face.back { transform:translateY(12px) scale(.98); opacity:0; pointer-events:none; }
+    .card.flipped .face.front { opacity:0; pointer-events:none; position:absolute; inset:0; height:100%; }
+    .card.flipped .face.back { transform:none; opacity:1; pointer-events:auto; }
+  }
   .face.back .spec { grid-template-columns:96px 1fr; }
   .face.back h3 { font-size:1.3rem; margin:0; }
   .why-b { display:none; margin:0; font-size:.82rem; color:var(--accent2); }
@@ -202,7 +213,7 @@
   .tags:hover .tags-more .tag:nth-child(4), .tags:focus-within .tags-more .tag:nth-child(4) { animation-delay:.15s; }
   .tags:hover .tags-more .tag:nth-child(5), .tags:focus-within .tags-more .tag:nth-child(5) { animation-delay:.2s; }
   @keyframes tagIn { from { opacity:0; transform:translateX(-8px) scale(.92); } to { opacity:1; transform:none; } }
-  .more-badge { font-size:.72rem; padding:.15rem .5rem; border:1px dashed var(--muted); border-radius:999px; color:var(--muted); white-space:nowrap; transition:border-color .25s, color .25s, transform .3s var(--spring); }
+  .more-badge { font-size:.72rem; padding:.15rem .5rem; border:1px dashed var(--muted); border-radius:999px; background:none; color:var(--muted); white-space:nowrap; cursor:pointer; transition:border-color .25s, color .25s, transform .3s var(--spring); }
   .tags:hover .more-badge, .tags:focus-within .more-badge { border-color:var(--accent); color:var(--accent); transform:scale(1.04); }
   .bottom { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
   .bottom a { font-size:.88rem; font-weight:500; }
@@ -277,7 +288,7 @@
   .dlg-row { display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
   .toast { position:fixed; bottom:1.25rem; left:50%; transform:translate(-50%,16px) scale(.94); background:var(--text); color:var(--bg); padding:.6rem 1.1rem; border-radius:999px; font-size:.88rem; opacity:0; transition:opacity .3s, transform .5s var(--spring); pointer-events:none; z-index:90; }
   .toast.show { opacity:1; transform:translate(-50%,0); }
-  .shortcuts { position:fixed; right:1rem; bottom:1rem; font-size:.72rem; color:var(--muted); z-index:5; font-family:var(--mono); }
+  .shortcuts { position:fixed; right:1rem; bottom:4.8rem; font-size:.72rem; color:var(--muted); z-index:5; font-family:var(--mono); }
   kbd { font:inherit; border:1px solid var(--border); border-radius:5px; padding:0 .3rem; }
   footer { margin-top:3rem; color:var(--muted); font-size:.82rem; font-family:var(--mono); }
   /* cross-section */
@@ -294,6 +305,10 @@
   .xsec[data-hl="04"] .x-env { stroke:var(--accent); stroke-opacity:.9; }
   .xsec[data-hl="01"] .x-node[data-d="01"], .xsec[data-hl="02"] .x-node[data-d="02"], .xsec[data-hl="03"] .x-node[data-d="03"], .xsec[data-hl="04"] .x-node[data-d="04"] { fill:var(--accent); }
   .xcore { position:absolute; left:50%; top:50%; width:23%; aspect-ratio:1; transform:translate(-50%,-50%); display:grid; place-items:center; border-radius:50%; font-family:var(--mono); font-size:clamp(.6rem,1.5vw,.8rem); font-weight:600; letter-spacing:.14em; text-align:center; pointer-events:none; }
+  .xcore::before { content:""; position:absolute; inset:-14px; border-radius:50%; border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent); animation:spinSlow 18s linear infinite; }
+  @keyframes spinSlow { to { transform:rotate(360deg); } }
+  .xcore > span { position:relative; z-index:1; }
+  body.lite .xcore::before { animation:none; }
   .xnode { position:absolute; transform:translate(-50%,-50%); min-width:150px; padding:.55rem .8rem; border:1px solid var(--border); border-radius:14px; background:var(--surface); color:var(--text); text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:.15rem; transition:transform .35s var(--ease), border-color .3s; }
   .xnode:hover, .xnode:focus-visible { transform:translate(-50%,-52%); border-color:var(--accent); }
   .xsec[data-hl="01"] [data-dom="01"], .xsec[data-hl="02"] [data-dom="02"], .xsec[data-hl="03"] [data-dom="03"], .xsec[data-hl="04"] [data-dom="04"] { border-color:var(--accent); }
@@ -352,6 +367,7 @@
     .cap { opacity:1; transform:none; background:linear-gradient(transparent,rgba(0,0,0,.6)); padding-bottom:.4rem; font-size:.72rem; }
     .tags.expanded .tags-more { max-width:100%; max-height:5rem; opacity:1; pointer-events:auto; }
     .tags.expanded .tags-more .tag { animation:tagIn .35s var(--ease) both; }
+    .tags.expanded .more-badge { display:none; }
     .tags-more button.tag { pointer-events:auto; }
   }
   /* clean hover animations for text */
@@ -392,7 +408,31 @@
     main { padding:1.6rem .9rem 3rem; }
     .actions .btn, .editor .btn { min-height:34px; }
   }
+  /* --- flashy extras --- */
+  #fx { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.8; }
+  @media (max-width:599px) { #fx { opacity:.45; } }
+  .toTop { position:fixed; right:1rem; bottom:1rem; z-index:40; width:46px; height:46px; border-radius:50%; border:1px solid var(--border); background:color-mix(in srgb,var(--surface) 88%,transparent); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); display:grid; place-items:center; cursor:pointer; opacity:0; transform:translateY(14px) scale(.9); pointer-events:none; transition:opacity .35s, transform .45s var(--spring), border-color .25s, box-shadow .3s; }
+  .toTop.show { opacity:1; transform:none; pointer-events:auto; }
+  .toTop:hover { border-color:var(--accent); box-shadow:0 10px 30px -10px var(--glow); }
+  .toTop svg { position:absolute; inset:-1px; width:48px; height:48px; transform:rotate(-90deg); }
+  .toTop circle { fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-dasharray:138; stroke-dashoffset:138; }
+  .toTop b { display:block; font-size:1rem; line-height:1; transition:transform .35s var(--spring); }
+  .toTop:hover b { transform:translateY(-3px); }
+  .rv { opacity:0; transform:translateY(22px); transition:opacity .75s var(--ease), transform .75s var(--ease); }
+  .rv.in { opacity:1; transform:none; }
+  .proof b { display:inline-block; }
+  .proof.bump b { animation:bump .5s var(--spring); }
+  @keyframes bump { 40% { transform:scale(1.35); color:var(--accent); } }
+  .conf { position:fixed; z-index:95; border-radius:2px; pointer-events:none; animation:confFall var(--dur,900ms) cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes confFall { 0% { transform:translate(0,0) rotate(0); opacity:1; } 100% { transform:translate(var(--dx),var(--dy)) rotate(var(--rot)); opacity:0; } }
+  .card.pinned { border-color:color-mix(in srgb,var(--accent2) 40%,var(--border)); }
+  @property --ang { syntax:"<angle>"; initial-value:0deg; inherits:false; }
+  .card.pinned::after { content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px; pointer-events:none; z-index:3; opacity:.65; background:conic-gradient(from var(--ang,0deg),transparent 0 68%,var(--accent2) 86%,transparent 100%); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; animation:spinB 4s linear infinite; }
+  @keyframes spinB { to { --ang:360deg; } }
+  body.lite .card.pinned::after { animation:none; }
   body.lite *, body.lite *::before, body.lite *::after { animation:none !important; transition:none !important; }
+  body.lite .rv { opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce) { .rv { opacity:1; transform:none; } .xcore::before { display:none; } }
   .card:focus-visible, .xnode:focus-visible, .xleg:focus-visible, .tab:focus-visible, .btn:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   .kebab { padding:.3rem .6rem; letter-spacing:.05em; }
   body.lite .card { opacity:1; }
@@ -405,30 +445,18 @@
 <body>
 
 <div id="aurora"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <div class="top">
     <span class="brand">ncstemlabs</span>
 
   <a class="btn" href="https://github.com/ncstemlabs" target="_blank" rel="noopener">GitHub</a>
   <button class="btn" id="palBtn">Jump ⌘K</button>
+  <button class="btn" id="randomBtn">Random</button>
   <button class="btn" id="accentBtn"><span class="dot-swatch"></span><span id="accentName">Cobalt</span></button>
   <button class="btn" id="themeBtn">Theme</button>
   <button class="btn" id="liteBtn">Motion</button>
-  <button class="btn" id="ownerBtn">Edit site</button>
-  <button class="btn owner-only" id="editBtn">Edit Mode</button>
-  <button class="btn owner-only edit-only" id="addBtn">+ Add Project</button>
-  <button class="btn owner-only edit-only" id="undoBtn">Undo</button>
-  <button class="btn owner-only edit-only" id="redoBtn">Redo</button>
-  <button class="btn owner-only" id="exportBtn">Publish (save data)</button>
-  <button class="btn owner-only" id="importBtn">Paste backup</button>
-  <button class="btn owner-only" id="restoreBtn">Restore</button>
-  <button class="btn owner-only danger" id="resetBtn">Reset</button>
   <div id="progress"></div>
-</div>
-
-<div class="pair" role="toolbar" aria-label="Editing">
-  <button class="btn" id="editBtn2">Edit cards</button>
-  <button class="btn" id="publish2">Publish</button>
 </div>
 
 <main>
@@ -537,7 +565,6 @@
     </div>
   </div>
 
-  <div class="banner">Edit Mode is on. Click a card to open its editor. Changes save in this browser only. When you are done, press <b>Publish (save data)</b>, copy the JSON, and put it in the published site (see the steps in the Publish window). Press <b>View site</b> at the top to see the page as a visitor.</div>
   <div class="grid" id="grid"></div>
   <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Status</th><th>Last updated</th></tr></thead><tbody id="tableBody"></tbody></table></div>
   <footer>ncstemlabs · built in public</footer>
@@ -561,6 +588,8 @@
     <div class="pal-foot">↑↓ move · ↵ open live or run · ⇧↵ open repo · esc close</div>
   </div>
 </div>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/></svg><b aria-hidden="true">↑</b></button>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -657,13 +686,10 @@ let edit = false, openId = null, drawerId = null, selId = null;
 let track = "all", status = "all", stackF = null, query = "";
 let sortBy = "default"; // default | newest | oldest
 let undoStack = [], redoStack = [], focusSnap = null;
-// Called after every change. Owner mode saves to this browser; visitors keep nothing.
+// Called after every change. Visitors keep their content from data.js; pins stay in this browser.
 function save(msg = "Saved") {
-  if (document.body.classList.contains("owner")) {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); if (msg) toast(msg); }
-    catch (e) { toast("Storage is full. Use a smaller image or an image URL."); }
-  }
   render();
+  if (msg) toast(msg);
 }
 
 function toast(msg) {
@@ -694,8 +720,7 @@ function redo() {
   data = normalize(JSON.parse(redoStack.pop()));
   save("Redone");
 }
-$("#undoBtn").onclick = undo;
-$("#redoBtn").onclick = redo;
+
 
 // ---------- ripple and magnetic buttons ----------
 document.addEventListener("pointerdown", e => {
@@ -759,7 +784,7 @@ function card(p, n, i) {
   const tagsHTML = edit
     ? `<div class="tags"><span class="tag" data-f="stack"${ce} title="The tools this was built with. Type them, separated by commas.">${esc(p.stack.join(", "))}</span></div>`
     : (p.stack.length
-        ? `<div class="tags"><button class="tag" data-act="stack" data-s="${esc(p.stack[0])}" title="Filter by ${esc(p.stack[0])}">${esc(p.stack[0])}</button><span class="more-badge" aria-hidden="true">+${p.stack.length - 1}</span><span class="tags-more">${p.stack.slice(1).map(s => `<button class="tag" data-act="stack" data-s="${esc(s)}" title="Filter by ${esc(s)}">${esc(s)}</button>`).join("")}</span></div>`
+        ? `<div class="tags"><button class="tag" data-act="stack" data-s="${esc(p.stack[0])}" title="Filter by ${esc(p.stack[0])}">${esc(p.stack[0])}</button><button class="more-badge" data-act="more" aria-label="Show all ${p.stack.length} tools">+${p.stack.length - 1}</button><span class="tags-more">${p.stack.slice(1).map(s => `<button class="tag" data-act="stack" data-s="${esc(s)}" title="Filter by ${esc(s)}">${esc(s)}</button>`).join("")}</span></div>`
         : "");
   const hl = edit
     ? `<p data-f="highlights"${ce}>${esc(p.highlights.join("; "))}</p>`
@@ -937,8 +962,8 @@ function render() {
     el.textContent = k === "all" ? data.projects.length : data.projects.filter(p => p.track === k).length;
     if (k !== "all") el.closest(".tab").disabled = el.textContent === "0";
   });
-  $("#statTotal").textContent = data.projects.length;
-  $("#statLive").textContent = live;
+  setStat($("#statTotal"), data.projects.length);
+  setStat($("#statLive"), live);
   $("#matchCount").textContent = list.length;
   $("#matchTotal").textContent = data.projects.length;
   $("#clearAll").hidden = !(track !== "all" || status !== "all" || stackF || query.trim());
@@ -958,7 +983,7 @@ function domainText() {
 }
 function fillDom() {
   document.querySelectorAll("[data-root]:not(#title)").forEach(el => { el.textContent = data[el.dataset.root]; });
-  document.querySelectorAll("[data-root]").forEach(el => { el.contentEditable = edit; });
+  document.querySelectorAll("[data-root]").forEach(el => { el.contentEditable = false; });
   const t = domainText();
   document.querySelectorAll("[data-dp]").forEach(el => { el.textContent = t.dp[el.dataset.dp] || ""; });
   document.querySelectorAll("[data-xp]").forEach(el => { el.textContent = t.xp[el.dataset.xp] || ""; });
@@ -1042,6 +1067,7 @@ $("#rolePill").addEventListener("click", () => { nextRole(); startRoles(); });
 
 // ---------- editing ----------
 function applyEdit(el) {
+  if (!edit) return;
   if (el.id === "title") { data.title = el.textContent.trim(); return; }
   if (el.dataset && el.dataset.root) { data[el.dataset.root] = el.textContent.trim(); return; }
   if (el.dataset && el.dataset.f && edit && el.getAttribute("contenteditable") === "true") {
@@ -1059,6 +1085,7 @@ document.addEventListener("focusin", e => {
   if (e.target.isContentEditable || e.target.matches(".editor input, .editor textarea, .editor select")) focusSnap = JSON.stringify(data);
 });
 document.addEventListener("blur", e => {
+  if (!edit) return;
   const el = e.target;
   if (!(el.getAttribute("contenteditable") === "true" || (el.dataset && (el.dataset.f || el.dataset.root)) || el.id === "title")) return;
   const before = focusSnap; focusSnap = null;
@@ -1191,9 +1218,138 @@ $("#drBody").addEventListener("click", e => {
   if (!b) return;
   const p = data.projects.find(x => x.id === drawerId);
   if (!p) return;
-  if (b.dataset.dr === "pin") { pushUndo(JSON.stringify(data)); p.pinned = !p.pinned; save(p.pinned ? "Pinned to featured" : "Unpinned"); fillDrawer(); return; }
+  if (b.dataset.dr === "pin") { togglePin(p, e); return; }
   copyText(b.dataset.dr === "repo" ? p.repo : b.dataset.dr === "live" ? p.live : cardLink(p), b.dataset.dr === "link" ? "Card link copied" : "Copied");
 });
+
+function togglePin(p, ev) {
+  p.pinned = !p.pinned;
+  try { localStorage.setItem(PIN_KEY, JSON.stringify(data.projects.map(x => [x.id, !!x.pinned]))); } catch (e) {}
+  if (p.pinned) confetti(ev);
+  save(p.pinned ? "Pinned for you in this browser" : "Unpinned for you in this browser");
+}
+
+// ---------- flashy extras: confetti, counters, particles, reveal, to-top, random ----------
+function confetti(ev) {
+  if (still()) return;
+  const x = ev && ev.clientX ? ev.clientX : innerWidth / 2;
+  const y = ev && ev.clientY ? ev.clientY : innerHeight / 2;
+  const cs = getComputedStyle(document.documentElement);
+  const colors = [cs.getPropertyValue("--accent").trim(), cs.getPropertyValue("--accent2").trim(), cs.getPropertyValue("--green").trim(), "#fff"];
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("span");
+    s.className = "conf";
+    const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 90;
+    s.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--dx:${Math.cos(ang) * dist}px;--dy:${Math.sin(ang) * dist - 30}px;--rot:${(Math.random() * 540 - 270).toFixed(0)}deg;--dur:${600 + Math.random() * 400}ms;width:${5 + Math.random() * 5}px;height:${5 + Math.random() * 5}px;`;
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1100);
+  }
+}
+function setStat(el, target) {
+  const from = el._v ?? 0;
+  el._v = target;
+  if (still()) { el.textContent = target; return; }
+  const proof = el.closest(".proof");
+  if (from !== target && proof) { proof.classList.remove("bump"); void proof.offsetWidth; proof.classList.add("bump"); }
+  if (from === target) { el.textContent = target; return; }
+  const start = performance.now(), dur = 600;
+  const step = t => {
+    const k = Math.min(1, (t - start) / dur);
+    el.textContent = Math.round(from + (target - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function randomProject() {
+  const list = visible();
+  if (!list.length) { toast("No projects to pick from"); return; }
+  const pick = list[Math.floor(Math.random() * list.length)];
+  if (document.body.classList.contains("tableview")) setView("cards");
+  const c = document.querySelector(`.card[data-id="${CSS.escape(String(pick.p.id))}"]`);
+  if (!c) return;
+  select(pick.p.id);
+  if (desk()) openDrawer(pick.p.id);
+  else { c.classList.remove("flipped"); void c.offsetWidth; c.classList.add("flipped"); }
+  c.scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "center" });
+  confetti();
+  toast("Picked " + pick.p.name);
+}
+if ($("#randomBtn")) $("#randomBtn").onclick = randomProject;
+(function particles() {
+  const cv = $("#fx");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+  let w = 0, h = 0, parts = [], last = 0, mx = -999, my = -999;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  function size() {
+    w = innerWidth; h = innerHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.width = w + "px"; cv.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(w < 600 ? 32 : 68, Math.round(w * h / 24000));
+    parts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.7 + .6, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, a: Math.random() * .45 + .18 }));
+  }
+  function tick(t) {
+    requestAnimationFrame(tick);
+    if (t - last < 33) return;
+    last = t;
+    if (still() || document.hidden) { ctx.clearRect(0, 0, w, h); return; }
+    ctx.clearRect(0, 0, w, h);
+    const cs = getComputedStyle(document.documentElement);
+    const acc = cs.getPropertyValue("--accent").trim() || "#5b8cff";
+    const acc2 = cs.getPropertyValue("--accent2").trim() || "#9b7bff";
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy;
+      const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < 12000 && d2 > 1) { const d = Math.sqrt(d2), f = (12000 - d2) / 12000 * .55; p.x += dx / d * f; p.y += dy / d * f; }
+      if (p.x < -20) p.x = w + 20; else if (p.x > w + 20) p.x = -20;
+      if (p.y < -20) p.y = h + 20; else if (p.y > h + 20) p.y = -20;
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.a > .42 ? acc : acc2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+      const a = parts[i], b = parts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+      if (d2 < 11000) {
+        ctx.globalAlpha = (1 - d2 / 11000) * .14;
+        ctx.strokeStyle = acc;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  addEventListener("resize", size);
+  addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  addEventListener("pointerleave", () => { mx = my = -999; });
+  size();
+  requestAnimationFrame(tick);
+})();
+(function reveal() {
+  if (still() || !("IntersectionObserver" in window)) return;
+  const els = [...document.querySelectorAll("main > .sec-label, main > section")];
+  els.forEach(el => el.classList.add("rv"));
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+  }), { rootMargin: "0px 0px -6% 0px", threshold: .06 });
+  els.forEach(el => io.observe(el));
+  requestAnimationFrame(() => els.forEach(el => { if (el.getBoundingClientRect().top < innerHeight * .92) el.classList.add("in"); }));
+})();
+(function toTop() {
+  const btn = $("#toTop");
+  if (!btn) return;
+  const circ = btn.querySelector("circle");
+  const upd = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const k = max > 0 ? Math.min(1, scrollY / max) : 0;
+    btn.classList.toggle("show", scrollY > 420);
+    if (circ) circ.style.strokeDashoffset = 138 - 138 * k;
+  };
+  addEventListener("scroll", upd, { passive: true });
+  addEventListener("resize", upd);
+  btn.onclick = () => scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" });
+  upd();
+})();
 
 grid.addEventListener("click", async e => {
   const c = e.target.closest(".card");
@@ -1215,20 +1371,10 @@ grid.addEventListener("click", async e => {
   }
   if (!c) return;
   const p = data.projects[+c.dataset.i];
-  if (act === "thumb") { if (isLive(p)) window.open(p.live, "_blank", "noopener"); return; }
+  if (act === "thumb") { if (isLive(p)) window.open(p.live, "_blank", "noopener"); else flipCard(c); return; }
   if (act === "copy") { copyText(p.repo); return; }
   if (act === "link") { copyText(cardLink(p), "Card link copied"); return; }
-  if (act === "pin") {
-    // Owner mode: the pin saves as a draft (press Publish to make it live for everyone).
-    // Visitors: the pin changes only in this browser.
-    pushUndo(JSON.stringify(data)); p.pinned = !p.pinned;
-    if (document.body.classList.contains("owner")) save(p.pinned ? "Pinned to featured" : "Unpinned");
-    else {
-      try { localStorage.setItem(PIN_KEY, JSON.stringify(data.projects.map(x => [x.id, !!x.pinned]))); } catch (e) {}
-      save(p.pinned ? "Pinned for you in this browser" : "Unpinned for you in this browser");
-    }
-    return;
-  }
+  if (act === "pin") { togglePin(p, e); return; }
   if (act === "up" || act === "down") {
     const i = +c.dataset.i, list = data.projects;
     if ((act === "up" && i === 0) || (act === "down" && i === list.length - 1)) return;
@@ -1356,7 +1502,6 @@ const pal = $("#pal"), palIn = $("#palIn"), palList = $("#palList");
 let palSel = 0, palItems = [];
 function palEntries() {
   const q = palIn.value.trim().toLowerCase();
-  const owner = document.body.classList.contains("owner");
   const projects = data.projects.map((p, i) => ({
     label: p.name, meta: `Build ${buildNo(i)} · ${isLive(p) ? "Live" : "Repo"}`,
     run: rep => { const u = !rep && isLive(p) ? p.live : p.repo; if (isSafeUrl(u)) window.open(u, "_blank", "noopener"); }
@@ -1368,13 +1513,9 @@ function palEntries() {
     
     { label: "Switch to table view", meta: "Action", run: () => setView("table") },
     { label: "Switch to card view", meta: "Action", run: () => setView("cards") },
+    { label: "Open a random build", meta: "Action", run: () => randomProject() },
+    { label: "Back to top", meta: "Action", run: () => scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" }) },
   ];
-  if (owner) actions.push(
-    { label: "Toggle Edit Mode", meta: "Owner", run: () => $("#editBtn").click() },
-    { label: "Publish (save data)", meta: "Owner", run: () => $("#exportBtn").click() },
-    { label: "Undo", meta: "Owner", run: undo },
-    { label: "Redo", meta: "Owner", run: redo }
-  );
   return [...projects, ...actions].filter(x => !q || (x.label + " " + x.meta).toLowerCase().includes(q));
 }
 function renderPal() {
@@ -1476,14 +1617,6 @@ function setEdit(on) {
   if (!edit) { openId = null; closeDrawer(); }
   render();
 }
-$("#editBtn").onclick = () => setEdit(!edit);
-$("#editBtn2").onclick = () => setEdit(!edit);
-$("#addBtn").onclick = () => {
-  pushUndo(JSON.stringify(data));
-  data.projects.push({ id: Date.now(), name: "New project", desc: "Describe what it does.", stack: [], repo: "", live: "", thumb: "", arch: "", highlights: [], track: "tools", caption: "", frames: [], updated: today(), pinned: false, why: "" });
-  openId = data.projects[data.projects.length - 1].id;
-  save("Project added");
-};
 
 // ---------- backup box (copy and paste; file downloads are blocked in this preview) ----------
 function markdownTable() {
@@ -1530,34 +1663,6 @@ function publishNote() {
   if (bodyHasData()) s += " The JSON above still has old inline images. Copy the JSON after pressing Download images.";
   return s;
 }
-// Make a zip of the uploaded images so they can be added to the site on GitHub.
-$("#publish2").onclick = () => $("#exportBtn").click();
-$("#exportBtn").onclick = () => showBox("Publish your data to the live site", JSON.stringify(orderStacks(clone(data)), null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied", note: publishNote(), zip: true });
-$("#importBtn").onclick = () => showBox("Paste a backup here (a JSON you copied before)", "", (txt, m) => {
-  try {
-    const d = JSON.parse(txt);
-    if (!d || !Array.isArray(d.projects)) throw new Error("bad");
-    pushUndo(JSON.stringify(data));
-    data = normalize(d); save("Backup loaded. Press Publish to make it live."); m.remove();
-  } catch (err) { toast("That isn't a valid backup."); }
-}, "Load backup");
-$("#resetBtn").onclick = async () => {
-  const first = await dialog({ title: "Reset to the default projects? Your current content is kept in a backup first.", okLabel: "Continue", danger: true });
-  if (!first) return;
-  const typed = await dialog({ title: "Type RESET to confirm", input: true, placeholder: "RESET", okLabel: "Reset", danger: true });
-  if (typed !== "RESET") { toast("Reset cancelled."); return; }
-  localStorage.setItem("ncstemlabs-hub-backup", JSON.stringify(data));
-  data = published();
-  closeDrawer(); save(null);
-  toast("Reset to the live data.");
-};
-$("#restoreBtn").onclick = () => {
-  let d = null;
-  try { d = JSON.parse(localStorage.getItem("ncstemlabs-hub-backup")); } catch (e) {}
-  if (!d || !Array.isArray(d.projects)) return toast("No backup to restore.");
-  pushUndo(JSON.stringify(data));
-  data = normalize(d); save("Backup restored. Press Publish to make it live.");
-};
 
 // ---------- About: cross-section ----------
 const DOM_TRACK = { "01": "games", "02": "math", "03": "tools", "04": "all" };
@@ -1589,35 +1694,12 @@ document.querySelectorAll(".tl-btn").forEach(btn => btn.addEventListener("click"
 if (pref(LITE_KEY) === "1") document.body.classList.add("lite");
 if (pref(VIEW_KEY) === "table") document.body.classList.add("tableview");
 applyAccent(accentName);
-// Edit mode works on any copy of the site. Turn it on with the Edit site button, ?edit=1 or #edit.
-const ownerParam = new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit";
-const ownerBtn = $("#ownerBtn");
-function syncOwnerBtn(on) {
-  ownerBtn.textContent = on ? "View site" : "Edit site";
-  ownerBtn.title = on ? "Leave the editor. Changes stay as a draft in this browser." : "Open the editor. Changes save as a draft in this browser until you press Publish.";
-  ownerBtn.classList.toggle("on", on);
-  ownerBtn.setAttribute("aria-pressed", String(on));
-}
-syncOwnerBtn(ownerParam);
-ownerBtn.onclick = () => {
-  const on = !document.body.classList.contains("owner");
-  if (on) { edit = false; closeDrawer(); }
-  setOwner(on);
-  syncOwnerBtn(on);
-  try { history.replaceState(null, "", on ? "?edit=1" + location.hash : location.pathname + location.hash); } catch (e) {}
-  toast(on ? "Edit mode on. Changes save in this browser until you press Publish." : "Viewing the live site. Your draft is kept in this browser.");
-};
-if (ownerParam) {
-  setOwner(true);
-  if (!localStorage.getItem(KEY)) toast("Edit mode. Changes save in this browser until you press Publish.");
-} else {
-  data = published();
-  // a visitor's own pin choices are kept in this browser only
-  try {
-    const pins = JSON.parse(localStorage.getItem(PIN_KEY));
-    if (Array.isArray(pins)) for (const [id, on] of pins) { const p = data.projects.find(x => x.id === id); if (p)p.pinned = !!on; }
-  } catch (e) {}
-}
+// Edit mode is off on the published site. Visitors see data.js only, plus their own pins in this browser.
+data = published();
+try {
+  const pins = JSON.parse(localStorage.getItem(PIN_KEY));
+  if (Array.isArray(pins)) for (const [id, on] of pins) { const p = data.projects.find(x => x.id === id); if (p) p.pinned = !!on; }
+} catch (e) {}
 sortBy = ["newest", "oldest"].includes(pref(SORT_KEY)) ? pref(SORT_KEY) : "default";
 setSeg($("#sortSeg"), "sort", sortBy);
 render();
