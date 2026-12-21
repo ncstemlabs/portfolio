@@ -848,7 +848,7 @@ function card(p, n, i) {
 }
 
 function miniHTML(name, desc, stack, img, live) {
-  return `<div class="mthumb"><img src="${esc(img)}" alt=""></div><div class="mbody"><span class="mn">${esc(name)}</span><p class="md">${esc(desc)}</p><div class="mtags">${(stack || []).map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div><span class="chip${live ? "" : " src"}" style="align-self:flex-start">${live ? "Live" : "Source"}</span></div>`;
+  return `<div class="mthumb"><img src="${esc(img)}" alt=""></div><div class="mbody"><span class="mn">${esc(name)}</span><p class="md">${esc(desc)}</p><div class="mtags">${(stack || []).map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div><span class="chip${live ? "" : " src"}" style="align-self:flex-start">${live ? "Live" : ""}</span></div>`;
 }
 function refreshPreview(c) {
   const p = data.projects[+c.dataset.i];
@@ -1164,7 +1164,7 @@ function fillDrawer() {
     <dl class="spec">
       <dt>What it does</dt><dd>${esc(p.desc)}</dd>
       <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
-      <dt>Status</dt><dd>${live ? "Live" : "Source only"} · Last updated ${fmtDate(p.updated)}</dd>
+      ${live ? `<dt>Status</dt><dd>Live · Last updated ${fmtDate(p.updated)}</dd>` : `<dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>`}
     </dl>
     ${p.arch ? `<h4 class="lbl2">Architecture</h4><p>${esc(p.arch)}</p>` : ""}
     ${p.highlights.length ? `<h4 class="lbl2">Highlights</h4><ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
@@ -1358,7 +1358,7 @@ function palEntries() {
   const q = palIn.value.trim().toLowerCase();
   const owner = document.body.classList.contains("owner");
   const projects = data.projects.map((p, i) => ({
-    label: p.name, meta: `Build ${buildNo(i)} · ${isLive(p) ? "Live" : "Source"}`,
+    label: p.name, meta: `Build ${buildNo(i)} · ${isLive(p) ? "Live" : "Repo"}`,
     run: rep => { const u = !rep && isLive(p) ? p.live : p.repo; if (isSafeUrl(u)) window.open(u, "_blank", "noopener"); }
   }));
   const actions = [
