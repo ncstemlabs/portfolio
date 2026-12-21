@@ -399,9 +399,10 @@
   .btn { background-image:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--accent) 34%,transparent) 50%,transparent 70%); background-size:220% 100%; background-repeat:no-repeat; background-position:120% 0; transition:transform .25s var(--spring), box-shadow .3s, border-color .2s, background-color .2s, color .2s, background-position .7s var(--ease); }
   .btn:hover { background-position:-120% 0; }
   .btn.on { background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%); }
-  .xsec-head h2, .tl-release, footer { display:inline-block; background-image:linear-gradient(90deg,var(--text),var(--accent),var(--accent2)); background-repeat:no-repeat; background-position:0 100%; background-size:0% 2px; transition:background-size .55s var(--ease), letter-spacing .5s var(--ease), color .3s; }
+  footer { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
+  .xsec-head h2, .tl-release { display:inline-block; background-image:linear-gradient(90deg,var(--text),var(--accent),var(--accent2)); background-repeat:no-repeat; background-position:0 100%; background-size:0% 2px; transition:background-size .55s var(--ease), letter-spacing .5s var(--ease), color .3s; }
   .xsec-head h2:hover { background-size:100% 2px; letter-spacing:-.02em; }
-  .tl-release:hover, footer:hover { background-size:100% 1.5px; color:var(--text); }
+  .tl-release:hover { background-size:100% 1.5px; color:var(--text); }
   .sec-label { display:inline-block; transition:letter-spacing .5s var(--ease), color .3s; }
   .sec-label:hover { letter-spacing:.24em; color:var(--accent); }
   h1:hover .ch { animation:hop .6s var(--spring); animation-delay:calc(var(--d) * 32ms); }
