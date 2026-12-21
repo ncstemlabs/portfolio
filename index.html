@@ -215,6 +215,9 @@
   @keyframes tagIn { from { opacity:0; transform:translateX(-8px) scale(.92); } to { opacity:1; transform:none; } }
   .more-badge { font-size:.72rem; padding:.15rem .5rem; border:1px dashed var(--muted); border-radius:999px; background:none; color:var(--muted); white-space:nowrap; cursor:pointer; transition:border-color .25s, color .25s, transform .3s var(--spring); }
   .tags:hover .more-badge, .tags:focus-within .more-badge { border-color:var(--accent); color:var(--accent); transform:scale(1.04); }
+  .tags.expanded .tags-more { max-width:100%; max-height:5rem; opacity:1; pointer-events:auto; }
+  .tags.expanded .tags-more .tag { animation:tagIn .35s var(--ease) both; }
+  .tags.expanded .more-badge { display:none; }
   .bottom { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
   .bottom a { font-size:.88rem; font-weight:500; }
   .chev { display:inline-flex; width:30px; height:30px; align-items:center; justify-content:center; border-radius:50%; background:var(--bg); transition:transform .5s var(--spring), background .25s, color .25s; }
