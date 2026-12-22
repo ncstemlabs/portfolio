@@ -34,7 +34,7 @@
   /* Temporary Edit Mode: these buttons show only when the site is open with ?edit=1 or #edit. */
   .temp-only { display:none !important; }
   body.tempedit .temp-only { display:inline-block !important; }
-  body.tempedit .pair { display:flex; }
+  body.tempedit .pair.temp-only { display:flex !important; }
   body.tempedit .toTop { bottom:4.9rem; }
   body.tempedit .pair .btn { cursor:pointer; }
   .pair { position:fixed; right:1rem; bottom:1rem; z-index:44; display:none; gap:.5rem; padding:.45rem; border-radius:999px; background:var(--surface); border:1px solid var(--border); box-shadow:0 10px 30px -10px var(--glow); }
@@ -117,7 +117,7 @@
   .switch input:checked { background:var(--accent); }
   .switch input:checked::after { transform:translateX(14px); }
   .banner { display:none; margin-top:1rem; padding:.6rem 1rem; border-radius:14px; background:var(--tag); color:var(--tag-text); font-size:.88rem; }
-  body.tempedit .banner { display:block; }
+  body.tempedit .banner.temp-only { display:block !important; }
   /* grid and cards */
   .grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); margin-top:1.2rem; align-items:stretch; }
   /* Every card has the same fixed size. The open (edit) card spans the row. */
