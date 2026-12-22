@@ -441,6 +441,8 @@
   .rv.in { opacity:1; transform:none; filter:none; }
   /* Grid: cards rise and sharpen one after another when the grid scrolls into view. */
   .rv .card { animation:none; opacity:0; transform:translateY(44px) scale(.9); transition:opacity .6s var(--ease), transform .9s cubic-bezier(.2,.9,.25,1.12); transition-delay:calc(var(--i,0) * 60ms); }
+  /* Edit Mode turns the animation off so the editor card can spread across the row. */
+  body.editing .rv .card { opacity:1; transform:none; transition:none; }
   .rv.in .card { opacity:1; transform:none; }
   body.lite .rv, body.lite .rv .card { animation:none; transform:none; filter:none; opacity:1; transition:none; }
   .card.flipin { animation:cardTurn .75s cubic-bezier(.2,.9,.25,1.15) both; }
@@ -1440,7 +1442,7 @@ function setStat(el, target) {
 })();
 (function reveal() {
   if (still() || !("IntersectionObserver" in window)) return;
-  const els = [...document.querySelectorAll("main > .sec-label, main > section")];
+  const els = [...document.querySelectorAll("main > .sec-label, main > section, .grid")];
   els.forEach(el => el.classList.add("rv"));
   const io = new IntersectionObserver(entries => entries.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
