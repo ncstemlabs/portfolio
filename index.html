@@ -34,6 +34,7 @@
   .owner-only { display:none; } body.owner .owner-only { display:inline-block; }
   .pair { position:fixed; right:1rem; bottom:1rem; z-index:44; display:none; gap:.5rem; padding:.45rem; border-radius:999px; background:var(--surface); border:1px solid var(--border); box-shadow:0 10px 30px -10px var(--glow); }
   body.owner .pair { display:flex; }
+  body.owner .toTop { bottom:4.9rem; }
   .pair .btn { white-space:nowrap; }
   .edit-only { display:none; } body.editing .edit-only { display:inline-block; }
   main { max-width:1100px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
@@ -278,6 +279,7 @@
   .spec dd { margin:0; font-size:.95rem; }
   /* palette */
   .pal { position:fixed; inset:0; z-index:70; display:none; justify-content:center; align-items:flex-start; padding-top:14vh; background:rgba(0,0,0,.4); backdrop-filter:blur(8px); }
+  .pal.open .pal-box { animation:popIn .35s cubic-bezier(.2,.9,.25,1.15) both; }
   .pal.open { display:flex; animation:fade .25s; }
   @keyframes fade { from { opacity:0; } to { opacity:1; } }
   .pal-box { width:min(560px,94vw); background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; box-shadow:0 30px 80px -20px rgba(0,0,0,.6); animation:pop .4s var(--spring); }
@@ -289,8 +291,8 @@
   #palList li.none { cursor:default; color:var(--muted); }
   #palList .k { font-family:var(--mono); font-size:.72rem; opacity:.7; }
   .pal-foot { padding:.55rem 1rem; font-size:.74rem; color:var(--muted); border-top:1px solid var(--border); font-family:var(--mono); }
-  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:80; padding:1rem; animation:fade .3s; }
-  .dlg { background:var(--surface); color:var(--text); border-radius:22px; padding:1.3rem; width:min(380px,100%); display:flex; flex-direction:column; gap:.9rem; animation:pop .45s var(--spring); border:1px solid var(--border); }
+  .overlay { position:fixed; inset:0; animation:fadeIn .25s var(--ease) both; background:rgba(0,0,0,.45); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; z-index:80; padding:1rem; animation:fade .3s; }
+  .dlg { animation:popIn .4s cubic-bezier(.2,.9,.25,1.15) both;background:var(--surface); color:var(--text); border-radius:22px; padding:1.3rem; width:min(380px,100%); display:flex; flex-direction:column; gap:.9rem; animation:pop .45s var(--spring); border:1px solid var(--border); }
   .dlg strong { font-weight:600; letter-spacing:-.01em; }
   .dlg-in { padding:.55rem .75rem; border-radius:10px; border:1px solid var(--border); background:var(--bg); }
   .dlg-row { display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
@@ -435,8 +437,15 @@
   .toTop circle { fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-dasharray:138; stroke-dashoffset:138; }
   .toTop b { display:block; font-size:1rem; line-height:1; transition:transform .35s var(--spring); }
   .toTop:hover b { transform:translateY(-3px); }
-  .rv { opacity:0; transform:translateY(22px); transition:opacity .75s var(--ease), transform .75s var(--ease); }
-  .rv.in { opacity:1; transform:none; }
+  .rv { opacity:0; transform:translateY(22px) scale(.985); filter:blur(8px); transition:opacity .7s var(--ease), transform .8s var(--ease), filter .7s var(--ease); }
+  .rv.in { opacity:1; transform:none; filter:none; }
+  /* Grid: cards rise and sharpen one after another when the grid scrolls into view. */
+  .rv .card { animation:none; opacity:0; transform:translateY(44px) scale(.9); transition:opacity .6s var(--ease), transform .9s cubic-bezier(.2,.9,.25,1.12); transition-delay:calc(var(--i,0) * 60ms); }
+  .rv.in .card { opacity:1; transform:none; }
+  body.lite .rv, body.lite .rv .card { animation:none; transform:none; filter:none; opacity:1; transition:none; }
+  .card.flipin { animation:cardTurn .75s cubic-bezier(.2,.9,.25,1.15) both; }
+  @keyframes cardTurn { 0% { opacity:0; transform:perspective(1100px) rotateX(70deg) translateY(-30px); } 60% { opacity:1; } 100% { opacity:1; transform:none; } }
+  body.lite .card.flipin { animation:none; }
   .proof b { display:inline-block; }
   .proof.bump b { animation:bump .5s var(--spring); }
   @keyframes bump { 40% { transform:scale(1.35); color:var(--accent); } }
@@ -446,10 +455,13 @@
   @property --ang { syntax:"<angle>"; initial-value:0deg; inherits:false; }
   .card.pinned::after { content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px; pointer-events:none; z-index:3; opacity:.65; background:conic-gradient(from var(--ang,0deg),transparent 0 68%,var(--accent2) 86%,transparent 100%); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; animation:spinB 4s linear infinite; }
   @keyframes spinB { to { --ang:360deg; } }
+  @keyframes fadeIn { from { opacity:0; } }
+  @keyframes popIn { from { opacity:0; transform:translateY(14px) scale(.94); } }
+  body.lite .overlay, body.lite .dlg, body.lite .pal.open .pal-box { animation:none; }
   body.lite .card.pinned::after { animation:none; }
   body.lite *, body.lite *::before, body.lite *::after { animation:none !important; transition:none !important; }
   body.lite .rv { opacity:1; transform:none; }
-  @media (prefers-reduced-motion: reduce) { .rv { opacity:1; transform:none; } .xcore::before { display:none; } }
+  @media (prefers-reduced-motion: reduce) { .rv { opacity:1; transform:none; filter:none; } .rv .card { opacity:1 !important; transform:none !important; transition:none !important; } .xcore::before { display:none; } }
   .card:focus-visible, .xnode:focus-visible, .xleg:focus-visible, .tab:focus-visible, .btn:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   .kebab { padding:.3rem .6rem; letter-spacing:.05em; }
   body.lite .card { opacity:1; }
@@ -473,7 +485,21 @@
   <button class="btn" id="themeBtn">Theme</button>
   <button class="btn" id="liteBtn">Motion</button>
   <button class="btn" id="sndBtn" aria-pressed="true" title="Turn interface sounds on or off">Sound</button>
+  <button class="btn" id="ownerBtn">Edit site</button>
+  <button class="btn owner-only" id="editBtn">Edit Mode</button>
+  <button class="btn owner-only edit-only" id="addBtn">+ Add Project</button>
+  <button class="btn owner-only edit-only" id="undoBtn">Undo</button>
+  <button class="btn owner-only edit-only" id="redoBtn">Redo</button>
+  <button class="btn owner-only" id="exportBtn">Publish (save data)</button>
+  <button class="btn owner-only" id="importBtn">Paste backup</button>
+  <button class="btn owner-only" id="restoreBtn">Restore</button>
+  <button class="btn owner-only danger" id="resetBtn">Reset</button>
   <div id="progress"></div>
+</div>
+
+<div class="pair" role="toolbar" aria-label="Editing">
+  <button class="btn" id="editBtn2">Edit cards</button>
+  <button class="btn" id="publish2">Publish</button>
 </div>
 
 <main>
@@ -577,6 +603,7 @@
     </div>
   </div>
 
+  <div class="banner">Edit Mode is on (temporary). Click a card to open its editor. Changes save in this browser only. When you are done, press <b>Publish (save data)</b>, copy the JSON, and put it in the published site (see the steps in the Publish window). Press <b>View site</b> at the top to see the page as a visitor.</div>
   <div class="grid" id="grid"></div>
   <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Last updated</th></tr></thead><tbody id="tableBody"></tbody></table></div>
   <footer>ncstemlabs · built in public
@@ -714,6 +741,9 @@ let sortBy = "default"; // default | newest | oldest
 let undoStack = [], redoStack = [], focusSnap = null;
 // Called after every change. Visitors keep their content from data.js; pins stay in this browser.
 function save(msg = "Saved") {
+  if (document.body.classList.contains("owner")) {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast("Storage is full. Use a smaller image or an image URL."); }
+  }
   render();
   if (msg) toast(msg);
 }
@@ -800,6 +830,8 @@ function redo() {
   data = normalize(JSON.parse(redoStack.pop()));
   save("Redone");
 }
+$("#undoBtn").onclick = undo;
+$("#redoBtn").onclick = redo;
 
 
 // ---------- ripple and magnetic buttons ----------
@@ -1071,7 +1103,7 @@ function domainText() {
 }
 function fillDom() {
   document.querySelectorAll("[data-root]:not(#title)").forEach(el => { el.textContent = data[el.dataset.root]; });
-  document.querySelectorAll("[data-root]").forEach(el => { el.contentEditable = false; });
+  document.querySelectorAll("[data-root]").forEach(el => { el.contentEditable = edit; });
   const t = domainText();
   document.querySelectorAll("[data-dp]").forEach(el => { el.textContent = t.dp[el.dataset.dp] || ""; });
   document.querySelectorAll("[data-xp]").forEach(el => { el.textContent = t.xp[el.dataset.xp] || ""; });
@@ -1321,7 +1353,7 @@ $("#drBody").addEventListener("click", e => {
 function togglePin(p, ev) {
   p.pinned = !p.pinned;
   try { localStorage.setItem(PIN_KEY, JSON.stringify(data.projects.map(x => [x.id, !!x.pinned]))); } catch (e) {}
-  if (p.pinned) { confetti(ev); sfx.pin(); } else sfx.close();
+  if (p.pinned) { sfx.pin(); confetti(ev); } else sfx.close();
   save(p.pinned ? "Pinned for you in this browser" : "Unpinned for you in this browser");
 }
 
@@ -1332,7 +1364,7 @@ function confetti(ev) {
   const y = ev && ev.clientY ? ev.clientY : innerHeight / 2;
   const cs = getComputedStyle(document.documentElement);
   const colors = [cs.getPropertyValue("--accent").trim(), cs.getPropertyValue("--accent2").trim(), cs.getPropertyValue("--green").trim(), "#fff"];
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 22; i++) {
     const s = document.createElement("span");
     s.className = "conf";
     const ang = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 90;
@@ -1584,6 +1616,7 @@ function palEntries() {
     label: p.name, meta: `Build ${buildNo(i)} · ${isLive(p) ? "Live" : "Repo"}`,
     run: rep => { const u = !rep && isLive(p) ? p.live : p.repo; if (isSafeUrl(u)) window.open(u, "_blank", "noopener"); }
   }));
+  const owner = document.body.classList.contains("owner");
   const actions = [
     { label: "Cycle accent color", meta: "Action", run: () => $("#accentBtn").click() },
     { label: "Toggle theme", meta: "Action", run: () => $("#themeBtn").click() },
@@ -1595,6 +1628,12 @@ function palEntries() {
     { label: "Open details for selected build", meta: "Action", run: () => { if (selId !== null) openDrawer(selId); else toast("Select a build first"); } },
     { label: "Back to top", meta: "Action", run: () => scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" }) },
   ];
+  if (owner) actions.push(
+    { label: "Toggle Edit Mode", meta: "Owner", run: () => $("#editBtn").click() },
+    { label: "Publish (save data)", meta: "Owner", run: () => $("#exportBtn").click() },
+    { label: "Undo", meta: "Owner", run: undo },
+    { label: "Redo", meta: "Owner", run: redo }
+  );
   return [...projects, ...actions].filter(x => !q || (x.label + " " + x.meta).toLowerCase().includes(q));
 }
 function renderPal() {
@@ -1697,7 +1736,28 @@ function setEdit(on) {
   document.querySelectorAll("#editBtn, #editBtn2").forEach(b => b.classList.toggle("on", edit));
   if (!edit) { openId = null; closeDrawer(); }
   render();
+  if (!still()) {
+    requestAnimationFrame(() => {
+      const c = document.querySelector('.card.open');
+      if (c) { c.classList.add("flipin"); setTimeout(() => c.classList.remove("flipin"), 800); }
+    });
+  }
 }
+$("#editBtn").onclick = () => setEdit(!edit);
+$("#editBtn2").onclick = () => setEdit(!edit);
+$("#addBtn").onclick = () => {
+  pushUndo(JSON.stringify(data));
+  data.projects.push({ id: Date.now(), name: "New project", desc: "Describe what it does.", stack: [], repo: "", live: "", thumb: "", arch: "", highlights: [], track: "tools", caption: "", frames: [], updated: today(), pinned: false, why: "" });
+  const np = data.projects[data.projects.length - 1];
+  openId = np.id;
+  save("Project added");
+  requestAnimationFrame(() => {
+    const c = document.querySelector('.card[data-id="' + CSS.escape(String(np.id)) + '"]');
+    if (!c || still()) return;
+    c.classList.add("flipin");
+    setTimeout(() => c.classList.remove("flipin"), 900);
+  });
+};
 
 // ---------- backup box (copy and paste; file downloads are blocked in this preview) ----------
 function markdownTable() {
@@ -1744,6 +1804,33 @@ function publishNote() {
   if (bodyHasData()) s += " The JSON above still has old inline images. Copy the JSON after pressing Download images.";
   return s;
 }
+$("#publish2").onclick = () => $("#exportBtn").click();
+$("#exportBtn").onclick = () => showBox("Publish your data to the live site", JSON.stringify(orderStacks(clone(data)), null, 2), null, "", { label: "Copy Markdown table", value: markdownTable, toast: "Markdown copied", note: publishNote(), zip: true });
+$("#importBtn").onclick = () => showBox("Paste a backup here (a JSON you copied before)", "", (txt, m) => {
+  try {
+    const d = JSON.parse(txt);
+    if (!d || !Array.isArray(d.projects)) throw new Error("bad");
+    pushUndo(JSON.stringify(data));
+    data = normalize(d); save("Backup loaded. Press Publish to make it live."); m.remove();
+  } catch (err) { toast("That isn't a valid backup."); }
+}, "Load backup");
+$("#resetBtn").onclick = async () => {
+  const first = await dialog({ title: "Reset to the default projects? Your current content is kept in a backup first.", okLabel: "Continue", danger: true });
+  if (!first) return;
+  const typed = await dialog({ title: "Type RESET to confirm", input: true, placeholder: "RESET", okLabel: "Reset", danger: true });
+  if (typed !== "RESET") { toast("Reset cancelled."); return; }
+  localStorage.setItem("ncstemlabs-hub-backup", JSON.stringify(data));
+  data = published();
+  closeDrawer(); save(null);
+  toast("Reset to the live data.");
+};
+$("#restoreBtn").onclick = () => {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem("ncstemlabs-hub-backup")); } catch (e) {}
+  if (!d || !Array.isArray(d.projects)) return toast("No backup to restore.");
+  pushUndo(JSON.stringify(data));
+  data = normalize(d); save("Backup restored. Press Publish to make it live.");
+};
 
 // ---------- About: cross-section ----------
 const DOM_TRACK = { "01": "games", "02": "math", "03": "tools", "04": "all" };
@@ -1776,12 +1863,35 @@ setSnd(pref(SND_KEY) !== "off");
 if (pref(LITE_KEY) === "1") document.body.classList.add("lite");
 if (pref(VIEW_KEY) === "table") document.body.classList.add("tableview");
 applyAccent(accentName);
-// Edit mode is off on the published site. Visitors see data.js only, plus their own pins in this browser.
-data = published();
-try {
-  const pins = JSON.parse(localStorage.getItem(PIN_KEY));
-  if (Array.isArray(pins)) for (const [id, on] of pins) { const p = data.projects.find(x => x.id === id); if (p) p.pinned = !!on; }
-} catch (e) {}
+// Edit mode works on any copy of the site. Turn it on with the Edit site button, ?edit=1 or #edit.
+const ownerParam = new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit";
+const ownerBtn = $("#ownerBtn");
+function syncOwnerBtn(on) {
+  ownerBtn.textContent = on ? "View site" : "Edit site";
+  ownerBtn.title = on ? "Leave the editor. Changes stay as a draft in this browser." : "Open the editor. Changes save as a draft in this browser until you press Publish.";
+  ownerBtn.classList.toggle("on", on);
+  ownerBtn.setAttribute("aria-pressed", String(on));
+}
+syncOwnerBtn(ownerParam);
+ownerBtn.onclick = () => {
+  const on = !document.body.classList.contains("owner");
+  if (on) { edit = false; closeDrawer(); }
+  setOwner(on);
+  syncOwnerBtn(on);
+  try { history.replaceState(null, "", on ? "?edit=1" + location.hash : location.pathname + location.hash); } catch (e) {}
+  toast(on ? "Edit mode on. Changes save in this browser until you press Publish." : "Viewing the live site. Your draft is kept in this browser.");
+};
+if (ownerParam) {
+  setOwner(true);
+  if (!localStorage.getItem(KEY)) toast("Edit mode. Changes save in this browser until you press Publish.");
+} else {
+  data = published();
+  // a visitor's own pin choices are kept in this browser only
+  try {
+    const pins = JSON.parse(localStorage.getItem(PIN_KEY));
+    if (Array.isArray(pins)) for (const [id, on] of pins) { const p = data.projects.find(x => x.id === id); if (p) p.pinned = !!on; }
+  } catch (e) {}
+}
 sortBy = ["newest", "oldest"].includes(pref(SORT_KEY)) ? pref(SORT_KEY) : "default";
 setSeg($("#sortSeg"), "sort", sortBy);
 render();
