@@ -31,13 +31,15 @@
   .btn.live:hover .arr, .thumb:hover .arr { transform:translate(2px,-2px); }
   .ripple { position:absolute; border-radius:50%; background:currentColor; opacity:.22; transform:scale(0); animation:rip .65s ease-out forwards; pointer-events:none; }
   @keyframes rip { to { transform:scale(4); opacity:0; } }
-  .owner-only { display:none; } body.owner .owner-only { display:inline-block; }
+  /* Temporary Edit Mode: these buttons show only when the site is open with ?edit=1 or #edit. */
+  .temp-only { display:none !important; }
+  body.tempedit .temp-only { display:inline-block !important; }
+  body.tempedit .pair { display:flex; }
+  body.tempedit .toTop { bottom:4.9rem; }
+  body.tempedit .pair .btn { cursor:pointer; }
   .pair { position:fixed; right:1rem; bottom:1rem; z-index:44; display:none; gap:.5rem; padding:.45rem; border-radius:999px; background:var(--surface); border:1px solid var(--border); box-shadow:0 10px 30px -10px var(--glow); }
-  body.owner .pair { display:flex; }
-  body.owner .toTop { bottom:4.9rem; }
-  body.owner .pair .btn { cursor:pointer; }
   .pair .btn { white-space:nowrap; }
-  .edit-only { display:none; } body.editing .edit-only { display:inline-block; }
+  .edit-only { display:none !important; } body.editing .edit-only { display:inline-block !important; }
   main { max-width:1100px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
   /* hero */
   .heroline { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
@@ -115,7 +117,7 @@
   .switch input:checked { background:var(--accent); }
   .switch input:checked::after { transform:translateX(14px); }
   .banner { display:none; margin-top:1rem; padding:.6rem 1rem; border-radius:14px; background:var(--tag); color:var(--tag-text); font-size:.88rem; }
-  body.editing .banner { display:block; }
+  body.tempedit .banner { display:block; }
   /* grid and cards */
   .grid { display:grid; gap:1.1rem; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); margin-top:1.2rem; align-items:stretch; }
   /* Every card has the same fixed size. The open (edit) card spans the row. */
@@ -488,19 +490,19 @@
   <button class="btn" id="themeBtn">Theme</button>
   <button class="btn" id="liteBtn">Motion</button>
   <button class="btn" id="sndBtn" aria-pressed="true" title="Turn interface sounds on or off">Sound</button>
-  <button class="btn" id="ownerBtn">Edit site</button>
-  <button class="btn owner-only" id="editBtn">Edit Mode</button>
-  <button class="btn owner-only edit-only" id="addBtn">+ Add Project</button>
-  <button class="btn owner-only edit-only" id="undoBtn">Undo</button>
-  <button class="btn owner-only edit-only" id="redoBtn">Redo</button>
-  <button class="btn owner-only" id="exportBtn">Publish (save data)</button>
-  <button class="btn owner-only" id="importBtn">Paste backup</button>
-  <button class="btn owner-only" id="restoreBtn">Restore</button>
-  <button class="btn owner-only danger" id="resetBtn">Reset</button>
+  <button class="btn temp-only" id="ownerBtn">Edit site</button>
+  <button class="btn temp-only" id="editBtn">Edit Mode</button>
+  <button class="btn temp-only edit-only" id="addBtn">+ Add Project</button>
+  <button class="btn temp-only edit-only" id="undoBtn">Undo</button>
+  <button class="btn temp-only edit-only" id="redoBtn">Redo</button>
+  <button class="btn temp-only" id="exportBtn">Publish (save data)</button>
+  <button class="btn temp-only" id="importBtn">Paste backup</button>
+  <button class="btn temp-only" id="restoreBtn">Restore</button>
+  <button class="btn temp-only danger" id="resetBtn">Reset</button>
   <div id="progress"></div>
 </div>
 
-<div class="pair" role="toolbar" aria-label="Editing">
+<div class="pair temp-only" role="toolbar" aria-label="Editing">
   <button class="btn" id="editBtn2">Edit cards</button>
   <button class="btn" id="publish2">Publish</button>
 </div>
@@ -606,7 +608,7 @@
     </div>
   </div>
 
-  <div class="banner">Edit Mode is on (temporary). Click a card to open its editor. Changes save in this browser only. When you are done, press <b>Publish (save data)</b>, copy the JSON, and put it in the published site (see the steps in the Publish window). Press <b>View site</b> at the top to see the page as a visitor.</div>
+  <div class="banner temp-only">Edit Mode is on (temporary). Click a card to open its editor. Changes save in this browser only. When you are done, press <b>Publish (save data)</b>, copy the JSON, and put it in the published site (see the steps in the Publish window). To turn Edit Mode off on the live site, remove the <b>?edit=1</b> check from index.html: open the file on GitHub and commit.</div>
   <div class="grid" id="grid"></div>
   <div id="tableWrap"><table><thead><tr><th>Build</th><th>Name</th><th>Track</th><th>Stack</th><th>Last updated</th></tr></thead><tbody id="tableBody"></tbody></table></div>
   <footer>ncstemlabs · built in public
@@ -744,8 +746,8 @@ let sortBy = "default"; // default | newest | oldest
 let undoStack = [], redoStack = [], focusSnap = null;
 // Called after every change. Visitors keep their content from data.js; pins stay in this browser.
 function save(msg = "Saved") {
-  if (document.body.classList.contains("owner")) {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast("Storage is full. Use a smaller image or an image URL."); }
+  if (document.body.classList.contains("tempedit")) {
+    try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast("Storage is full. Use a smaller image or an image URL."); }
   }
   render();
   if (msg) toast(msg);
@@ -1619,7 +1621,6 @@ function palEntries() {
     label: p.name, meta: `Build ${buildNo(i)} · ${isLive(p) ? "Live" : "Repo"}`,
     run: rep => { const u = !rep && isLive(p) ? p.live : p.repo; if (isSafeUrl(u)) window.open(u, "_blank", "noopener"); }
   }));
-  const owner = document.body.classList.contains("owner");
   const actions = [
     { label: "Cycle accent color", meta: "Action", run: () => $("#accentBtn").click() },
     { label: "Toggle theme", meta: "Action", run: () => $("#themeBtn").click() },
@@ -1631,12 +1632,6 @@ function palEntries() {
     { label: "Open details for selected build", meta: "Action", run: () => { if (selId !== null) openDrawer(selId); else toast("Select a build first"); } },
     { label: "Back to top", meta: "Action", run: () => scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" }) },
   ];
-  if (owner) actions.push(
-    { label: "Toggle Edit Mode", meta: "Owner", run: () => $("#editBtn").click() },
-    { label: "Publish (save data)", meta: "Owner", run: () => $("#exportBtn").click() },
-    { label: "Undo", meta: "Owner", run: undo },
-    { label: "Redo", meta: "Owner", run: redo }
-  );
   return [...projects, ...actions].filter(x => !q || (x.label + " " + x.meta).toLowerCase().includes(q));
 }
 function renderPal() {
@@ -1701,35 +1696,35 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// ---------- owner mode ----------
-// Owner mode turns on when the URL has ?edit=1. It loads your saved draft from this browser.
-// It is not a password. Anyone who adds ?edit=1 can edit a draft, but only in their own browser.
-function setOwner(on) {
-  document.body.classList.toggle("owner", on);
-  if (on) {
-    try {
-      const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && Array.isArray(d.projects)) {
-        data = normalize(d);
-        // Add projects that were published after this draft was saved.
-        const have = new Set(data.projects.map(p => String(p.id)));
-        const add = DEFAULTS.projects.filter(p => !have.has(String(p.id)));
-        if (add.length) {
-          data.projects.push(...clone(add));
-          data = normalize(data);
-          try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-        }
-      }
-    } catch (e) {}
-    // pins made in view mode are saved per browser; bring them into the draft
-    try { const pins = JSON.parse(localStorage.getItem(PIN_KEY)); if (Array.isArray(pins)) for (const [id, pn] of pins) { const q = data.projects.find(x => x.id === id); if (q) q.pinned = !!pn; } } catch (e) {}
-  } else {
-    edit = false;
-    document.body.classList.remove("editing");
-    document.querySelectorAll("#editBtn, #editBtn2").forEach(b => b.classList.remove("on"));
-    undoStack = []; redoStack = [];
-    data = published();
+// ---------- temporary editor (off on the live site) ----------
+// The editor shows only when the address has ?edit=1 or #edit. It is not a password.
+// The draft stays in sessionStorage, so it is deleted when the tab closes. Visitors never get a draft.
+function startTempEdit() {
+  document.body.classList.add("tempedit");
+  const ownerBtn = $("#ownerBtn");
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+  if (saved && Array.isArray(saved.projects)) {
+    data = normalize(saved);
+    // Add projects that were published after this draft was saved.
+    const have = new Set(data.projects.map(p => String(p.id)));
+    const add = DEFAULTS.projects.filter(p => !have.has(String(p.id)));
+    if (add.length) { data.projects.push(...clone(add)); data = normalize(data); }
   }
+  // pins made in view mode are saved per browser; bring them into the draft
+  try { const pins = JSON.parse(localStorage.getItem(PIN_KEY)); if (Array.isArray(pins)) for (const [id, pn] of pins) { const q = data.projects.find(x => x.id === id); if (q) q.pinned = !!pn; } } catch (e) {}
+  ownerBtn.onclick = () => {
+    if (edit) setEdit(false);
+    document.body.classList.remove("tempedit");
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+    data = published();
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    ownerBtn.textContent = "Edit site";
+    ownerBtn.classList.remove("on");
+    render();
+    toast("Edit Mode is off. Remove ?edit=1 from the address to hide the editor buttons again.");
+  };
+  ownerBtn.textContent = "Leave Edit Mode";
   render();
 }
 function setEdit(on) {
@@ -1866,35 +1861,15 @@ setSnd(pref(SND_KEY) !== "off");
 if (pref(LITE_KEY) === "1") document.body.classList.add("lite");
 if (pref(VIEW_KEY) === "table") document.body.classList.add("tableview");
 applyAccent(accentName);
-// Edit mode works on any copy of the site. Turn it on with the Edit site button, ?edit=1 or #edit.
-const ownerParam = new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit";
-const ownerBtn = $("#ownerBtn");
-function syncOwnerBtn(on) {
-  ownerBtn.textContent = on ? "View site" : "Edit site";
-  ownerBtn.title = on ? "Leave the editor. Changes stay as a draft in this browser." : "Open the editor. Changes save as a draft in this browser until you press Publish.";
-  ownerBtn.classList.toggle("on", on);
-  ownerBtn.setAttribute("aria-pressed", String(on));
-}
-syncOwnerBtn(ownerParam);
-ownerBtn.onclick = () => {
-  const on = !document.body.classList.contains("owner");
-  if (on) { edit = false; closeDrawer(); }
-  setOwner(on);
-  syncOwnerBtn(on);
-  try { history.replaceState(null, "", on ? "?edit=1" + location.hash : location.pathname + location.hash); } catch (e) {}
-  toast(on ? "Edit mode on. Changes save in this browser until you press Publish." : "Viewing the live site. Your draft is kept in this browser.");
-};
-if (ownerParam) {
-  setOwner(true);
-  if (!localStorage.getItem(KEY)) toast("Edit mode. Changes save in this browser until you press Publish.");
-} else {
-  data = published();
-  // a visitor's own pin choices are kept in this browser only
-  try {
-    const pins = JSON.parse(localStorage.getItem(PIN_KEY));
-    if (Array.isArray(pins)) for (const [id, on] of pins) { const p = data.projects.find(x => x.id === id); if (p) p.pinned = !!on; }
-  } catch (e) {}
-}
+// Edit mode is off on the live site. Visitors see data.js only, plus their own pins in this browser.
+// Temporary editor: add ?edit=1 (or #edit) to the address. Nothing else turns it on.
+const tempParam = new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit";
+data = published();
+try {
+  const pins = JSON.parse(localStorage.getItem(PIN_KEY));
+  if (Array.isArray(pins)) for (const [id, on] of pins) { const p = data.projects.find(x => x.id === id); if (p) p.pinned = !!on; }
+} catch (e) {}
+if (tempParam) startTempEdit();
 sortBy = ["newest", "oldest"].includes(pref(SORT_KEY)) ? pref(SORT_KEY) : "default";
 setSeg($("#sortSeg"), "sort", sortBy);
 render();
