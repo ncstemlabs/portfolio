@@ -926,7 +926,7 @@ function card(p, n, i) {
         <div class="cap">${esc(p.caption)}</div>
       </div>`}
       <div class="body" data-act="toggle">
-        <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}${p.pinned ? ` <span class="pinb">· Pinned</span>` : ""}</span><span>Updated ${fmtDate(p.updated)}</span></div>
+        <div class="meta"><span>Build ${buildNo(i)} · ${esc(TRACKS[p.track])}${p.pinned ? ` <span class="pinb">· Pinned</span>` : ""}</span><span>Last Updated ${fmtDate(p.updated)}</span></div>
         <div class="title-row">
           <h3 data-f="name"${ce}>${esc(p.name)}</h3>
           ${live ? `<span class="chip">Live</span>` : ""}
@@ -986,7 +986,7 @@ function card(p, n, i) {
       <dl class="spec">
         <dt>What it does</dt><dd>${esc(p.desc)}</dd>
         <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
-        <dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>
+        <dt>Last Updated</dt><dd>${fmtDate(p.updated)}</dd>
       </dl>
       <div class="actions">
         <button class="btn small" data-act="details">Open details</button>
@@ -1323,7 +1323,7 @@ function fillDrawer() {
     <dl class="spec">
       <dt>What it does</dt><dd>${esc(p.desc)}</dd>
       <dt>Stack</dt><dd>${p.stack.length ? `<div class="tags">${p.stack.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : "—"}</dd>
-      <dt>Updated</dt><dd>${fmtDate(p.updated)}</dd>
+      <dt>Last Updated</dt><dd>${fmtDate(p.updated)}</dd>
     </dl>
     ${p.arch ? `<h4 class="lbl2">Architecture</h4><p>${esc(p.arch)}</p>` : ""}
     ${p.highlights.length ? `<h4 class="lbl2">Highlights</h4><ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
