@@ -1239,14 +1239,14 @@ function titleWave() {
 let brandWaveAt = 0;
 let brandHand = false;
 function brandWave() {
-  if (still() || brandEl.classList.contains("wave")) return;
+  if (!brandEl || still() || brandEl.classList.contains("wave")) return;
   const now = performance.now();
   if (now - brandWaveAt < 1000) return;
   brandWaveAt = now;
   replay(brandEl, "wave");
 }
 function brandHandOn() {
-  if (!brandEl.classList.contains("hand")) { brandEl.classList.add("hand"); brandHand = true; }
+  if (brandEl && !brandEl.classList.contains("hand")) { brandEl.classList.add("hand"); brandHand = true; }
 }
 if (brandEl) {
   // Desktop with a mouse: one hover plays the wave. Touch: tap plays it.
