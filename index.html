@@ -24,9 +24,7 @@
   #progress { position:absolute; left:0; bottom:-1px; height:2px; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
   .brand { font-weight:700; letter-spacing:-.02em; margin-right:auto; }
   .brand .ch { display:inline-block; transform-origin:50% 100%; }
-  .brand.wave .ch, .brand:not(.hand) .ch { animation:brandWave .62s var(--spring) both; animation-delay:calc(var(--d) * 36ms); }
-  .brand:not(.hand):hover .ch { animation:none; }
-  .brand.hand:hover .ch { animation:brandWave .62s var(--spring) both; animation-delay:calc(var(--d) * 36ms); }
+  .brand:hover .ch, .brand.wave .ch { animation:brandWave .62s var(--spring) both; animation-delay:calc(var(--d) * 36ms); }
   .btn { position:relative; overflow:hidden; padding:.38rem .85rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); cursor:pointer; font-size:.85rem; transition:transform .25s var(--spring), box-shadow .3s, border-color .2s, background .2s, color .2s; }
   .btn:hover { border-color:var(--accent); box-shadow:0 8px 24px -8px var(--glow); }
   .btn:active { transform:scale(.94) !important; }
@@ -1237,7 +1235,6 @@ function titleWave() {
   replay(titleEl, "leap");
 }
 let brandWaveAt = 0;
-let brandHand = false;
 function brandWave() {
   if (!brandEl || still() || brandEl.classList.contains("wave")) return;
   const now = performance.now();
@@ -1245,20 +1242,17 @@ function brandWave() {
   brandWaveAt = now;
   replay(brandEl, "wave");
 }
-function brandHandOn() {
-  if (brandEl && !brandEl.classList.contains("hand")) { brandEl.classList.add("hand"); brandHand = true; }
-}
 if (brandEl) {
-  // Desktop with a mouse: one hover plays the wave. Touch: tap plays it.
-  if (matchMedia("(hover:hover)").matches) { brandEl.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") brandHandOn(); }); }
-  else brandEl.addEventListener("pointerenter", brandHandOn);
+  // Mouse: the :hover rule plays the wave. Touch: a tap plays it.
+  if (!matchMedia("(hover:hover)").matches) brandEl.addEventListener("pointerenter", brandWave);
   brandEl.addEventListener("click", brandWave);
 }
 titleEl.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") titleWave(); });
 titleEl.addEventListener("click", titleWave);
-titleEl.addEventListener("animationend", e => { if (e.target.classList && e.target.classList.contains("ch")) e.target.classList.remove("leap"); });
-const ready = () => { brandHandOn(); };
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready); else ready();
+titleEl.addEventListener("animationend", (e) => {
+  if (!(e.target instanceof Element)) return;
+  if (e.animationName === "hop") e.target.classList.remove("leap");
+});
 
 // ---------- role cycle (auto every 2.6s, or tap the pill for the next one) ----------
 var roleIdx = 0, roleTimer = null;
