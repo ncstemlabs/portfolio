@@ -22,9 +22,9 @@
   main, .top { position:relative; z-index:1; }
   .top { position:sticky; top:env(safe-area-inset-top,0px); z-index:30; display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.7rem 1.25rem; background:color-mix(in srgb,var(--surface) 80%,transparent); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); }
   #progress { position:absolute; left:0; bottom:-1px; height:2px; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
-  .brand { font-weight:700; letter-spacing:-.02em; margin-right:auto; }
+  .brand { font-weight:700; letter-spacing:-.02em; margin-right:auto; cursor:pointer; -webkit-user-select:none; user-select:none; padding:.35rem .2rem .55rem; margin-top:-.35rem; margin-bottom:-.55rem; }
   .brand .ch { display:inline-block; transform-origin:50% 100%; }
-  .brand:hover .ch, .brand.wave .ch { animation:brandWave .62s var(--spring) both; animation-delay:calc(var(--d) * 36ms); }
+  .brand:hover .ch, .brand.wave .ch { animation:brandWave .72s var(--spring) both; animation-delay:calc(var(--d) * 42ms); }
   .btn { position:relative; overflow:hidden; padding:.38rem .85rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); cursor:pointer; font-size:.85rem; transition:transform .25s var(--spring), box-shadow .3s, border-color .2s, background .2s, color .2s; }
   .btn:hover { border-color:var(--accent); box-shadow:0 8px 24px -8px var(--glow); }
   .btn:active { transform:scale(.94) !important; }
@@ -69,7 +69,7 @@
   @keyframes bob { from { opacity:0; transform:translateY(-40px) rotate(-8deg); } 60% { transform:translateY(6px); } to { opacity:1; transform:none; } }
   @keyframes hop { 0% { transform:translateY(0); } 35% { transform:translateY(-16px) scale(1.1); color:var(--accent); } 100% { transform:translateY(0); } }
   @keyframes hop2 { 0% { transform:rotate(0); } 40% { transform:rotate(-12deg) translateY(-8px); } 100% { transform:rotate(0); } }
-  @keyframes brandWave { 0% { transform:none; text-shadow:0 0 0 transparent; } 40% { transform:translateY(-7px) scale(1.14) rotate(-5deg); color:var(--accent2); text-shadow:0 0 14px var(--glow); } 100% { transform:none; text-shadow:0 0 0 transparent; } }
+  @keyframes brandWave { 0% { transform:none; text-shadow:0 0 0 transparent; } 38% { transform:translateY(-10px) scale(1.24) rotate(-8deg); color:var(--accent2); text-shadow:0 0 18px var(--glow), 0 0 4px var(--accent); } 70% { transform:translateY(1px) scale(.97) rotate(1deg); color:var(--accent2); } 100% { transform:none; text-shadow:0 0 0 transparent; } }
   /* Hover bounce: every letter hops in order and plays to the end, even when the pointer leaves. */
   h1 .ch.leap { animation:hop .56s var(--spring) both; animation-delay:calc(var(--d) * 30ms); }
   .tagline { color:var(--muted); margin:.7rem 0 0; font-size:1.1rem; animation:fadeUp .8s .4s both; }
@@ -402,12 +402,12 @@
     .tags-more button.tag { pointer-events:auto; }
   }
   /* clean hover animations for text */
-  .brand, .tab, .chip, .card h3, .xn-name, .xl-title, .tl-title {
+  .tab, .chip, .card h3, .xn-name, .xl-title, .tl-title {
     background-image:linear-gradient(90deg,var(--text),var(--accent),var(--accent2));
     background-size:0% 1.5px; background-repeat:no-repeat; background-position:0 100%;
     transition:background-size .45s var(--ease), color .3s, transform .35s var(--spring), border-color .3s;
   }
-  .brand:hover, .card h3:hover, .xnode:hover .xn-name, .xleg:hover .xl-title, .tl-btn:hover .tl-title { background-size:100% 1.5px; }
+  .card h3:hover, .xnode:hover .xn-name, .xleg:hover .xl-title, .tl-btn:hover .tl-title { background-size:100% 1.5px; }
   .xleg:hover { transform:translateY(-3px); }
   /* shine sweep on buttons, headings, footer and section labels when you hover them */
   .btn { background-image:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--accent) 34%,transparent) 50%,transparent 70%); background-size:220% 100%; background-repeat:no-repeat; background-position:120% 0; transition:transform .25s var(--spring), box-shadow .3s, border-color .2s, background-color .2s, color .2s, background-position .7s var(--ease); }
