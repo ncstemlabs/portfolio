@@ -74,6 +74,11 @@
   h1 .ch.leap { animation:hop .56s var(--spring) both; animation-delay:calc(var(--d) * 30ms); }
   h1 .ch.leap:nth-child(even) { animation-name:hop2; }
   .tagline { color:var(--muted); margin:.7rem 0 0; font-size:1.1rem; animation:fadeUp .8s .4s both; }
+  .contact { margin:.8rem 0 0; font-size:1rem; animation:fadeUp .8s .5s both; }
+  .contact a { color:var(--accent); font-weight:600; text-decoration:none; border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,transparent); transition:border-color .25s, text-shadow .25s; }
+  .contact a:hover, .contact a:focus-visible { border-bottom-color:var(--accent); text-shadow:0 0 14px var(--glow); }
+  .contact .copied { color:var(--muted); font-size:.8rem; margin-left:.5rem; opacity:0; transition:opacity .3s; }
+  .contact .copied.on { opacity:1; }
   .proofs { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; animation:fadeUp .8s .6s both; }
   .proof { font-size:.78rem; padding:.25rem .65rem; border-radius:999px; border:1px solid var(--border); color:var(--muted); font-variant-numeric:tabular-nums; }
   .proof b { color:var(--text); font-weight:600; }
@@ -550,6 +555,7 @@
   </div>
   <h1 data-root="title" id="title"></h1>
   <p class="tagline" data-root="tagline"></p>
+  <p class="contact"><span data-root="name"></span> · <a href="mailto:nikhilnemo@gmail.comc" id="mailLink"></a><span class="copied" id="copied" aria-hidden="true">Copied</span></p>
   <div class="proofs">
     <span class="proof"><b id="statTotal">0</b> builds</span>
     <span class="proof"><b id="statLive">0</b> live</span>
@@ -1169,6 +1175,7 @@ function domainText() {
 }
 function fillDom() {
   document.querySelectorAll("[data-root]:not(#title)").forEach(el => { el.textContent = data[el.dataset.root]; });
+  fillContact();
   document.querySelectorAll("[data-root]").forEach(el => { el.contentEditable = edit; });
   const t = domainText();
   document.querySelectorAll("[data-dp]").forEach(el => { el.textContent = t.dp[el.dataset.dp] || ""; });
@@ -1280,11 +1287,23 @@ function startRoles() {
 startRoles();
 $("#rolePill").addEventListener("click", () => { nextRole(); startRoles(); });
 
+// Mail app did not open: copy the address so the visitor can paste it.
+function fillContact() {
+  const a = $("#mailLink");
+  if (!a) return;
+  a.textContent = data.email || "";
+  a.href = "mailto:" + (data.email || "");
+}
+$("#mailLink").addEventListener("click", () => {
+  const done = () => { const c = $("#copied"); if (!c) return; c.classList.add("on"); setTimeout(() => c.classList.remove("on"), 1600); };
+  try { navigator.clipboard.writeText(data.email || "").then(done, () => {}); } catch (e) {}
+});
+
 // ---------- editing ----------
 function applyEdit(el) {
   if (!edit) return;
   if (el.id === "title") { data.title = el.textContent.trim(); return; }
-  if (el.dataset && el.dataset.root) { data[el.dataset.root] = el.textContent.trim(); return; }
+  if (el.dataset && el.dataset.root) { data[el.dataset.root] = el.textContent.trim(); fillContact(); return; }
   if (el.dataset && el.dataset.f && edit && el.getAttribute("contenteditable") === "true") {
     const c = el.closest(".card"), p = data.projects[+c.dataset.i];
     const text = el.textContent.trim(), f = el.dataset.f;
@@ -1959,7 +1978,10 @@ try {
   const pins = JSON.parse(localStorage.getItem(PIN_KEY));
   if (Array.isArray(pins)) for (const [id, on] of pins) { const p = data.projects.find(x => x.id === id); if (p) p.pinned = !!on; }
 } catch (e) {}
-if (tempParam) startTempEdit();
+// The editor opens only on this computer: localhost, a local file, or the browser that owns the site.
+const localHost = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const owner = (() => { try { return localStorage.getItem("ncstemlabs-owner") === "1"; } catch (e) { return false; } })();
+if (tempParam && (localHost || owner)) startTempEdit();
 sortBy = ["newest", "oldest"].includes(pref(SORT_KEY)) ? pref(SORT_KEY) : "default";
 setSeg($("#sortSeg"), "sort", sortBy);
 render();

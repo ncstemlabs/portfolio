@@ -3,6 +3,8 @@
 (function () {
 const DEFAULTS = {
   title: "ncstemlabs",
+  name: "Hi, I'm Nikhil",
+  email: "nikhilnemo@gmail.comc",
   tagline: "Coding projects, experiments, and things that actually run.",
   projects: [
     { id: "starfall", name: "Starfall", desc: "Galaga-inspired space shooter featuring multiple game modes, enemy variants, and challenging boss battles.", stack: ["Phaser 3", "TypeScript", "HTML", "CSS", "Vite"], repo: "https://github.com/ncstemlabs/starfall", live: "https://starfallv1.vercel.app", thumb: "images/starfall-upload.jpg", arch: "A Phaser 3 game in TypeScript, built with Vite. Saves ships, upgrades and high scores in the browser's local storage.", highlights: ["Infinite waves with boss milestones", "Ship garage with side-by-side stats", "Permanent upgrades and 3 active abilities"], track: "games", caption: "Arcade space shooter", frames: [], updated: "2026-12-15", pinned: false, why: "" },
