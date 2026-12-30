@@ -301,8 +301,8 @@ html.js[data-motion="full"] .reveal.in{animation:rise .65s var(--ease) both;anim
 .tl-release{margin:0;font-size:.78rem;letter-spacing:.12em;font-weight:650;text-transform:uppercase;display:inline-block;background-image:linear-gradient(90deg,var(--text),var(--accent));background-repeat:no-repeat;background-position:0 100%;background-size:0% 2px;transition:background-size .55s var(--ease),letter-spacing .5s var(--ease)}
 .tl-release:hover{background-size:100% 2px;letter-spacing:.16em}
 .tl-cycle{margin:.4rem 0 0;font-size:.74rem;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;line-height:1.7}
-.tl-word{display:inline-block;transform-origin:50% 55%;padding:.02em .12em;border-radius:6px;transition:color .45s var(--ease),transform .55s var(--spring),letter-spacing .5s var(--ease),text-shadow .5s var(--ease)}
-.tl-word.on{color:var(--accent);transform:translateY(-1px) scale(1.18);letter-spacing:.14em;text-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+.tl-word{display:inline-block;transform-origin:50% 55%;padding:.02em .12em;transition:color .45s var(--ease),transform .55s var(--spring),text-shadow .5s var(--ease)}
+.tl-word.on{color:var(--accent);transform:translateY(-1px) scale(1.18);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
 .tl-arr{display:inline-block;opacity:.55;transition:color .4s var(--ease),transform .45s var(--ease),opacity .4s var(--ease)}
 .tl-arr.on{color:var(--accent);opacity:1;transform:translateX(2px)}
 @media (max-width:760px){
@@ -401,7 +401,7 @@ html.js[data-motion="full"] .reveal.in{animation:rise .65s var(--ease) both;anim
 .stack-tags span{padding:.14rem .46rem;border-radius:6px;background:var(--surface2);color:var(--text);font-size:.7rem;font-weight:550;line-height:1.35}
 @media (hover:none),(max-width:640px){
   .tile{height:auto}
-  .inner{display:grid;height:auto;transform-style:flat;-webkit-transform-style:flat;transform:none !important;transition:none}
+  .inner{display:grid;height:100%;transform-style:flat;-webkit-transform-style:flat;transform:none !important;transition:none}
   .face{position:relative;inset:auto;grid-area:1/1;-webkit-backface-visibility:visible;backface-visibility:visible;transition:opacity .25s var(--ease)}
   .face.front{transform:none}
   .face.back{position:absolute;inset:0;transform:none;opacity:0;pointer-events:none}
@@ -1346,6 +1346,8 @@ function setSortOpen(open) {
     syncSortUI();
     var sel = $('.sort-opt[aria-selected="true"]', sortList);
     if (sel) sel.focus({ preventScroll: true });
+  } else {
+    sortList.classList.remove("up");
   }
 }
 function chooseSort(v) {
