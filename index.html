@@ -662,7 +662,7 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
   </section>
 
   <section class="block" id="projects" aria-labelledby="moreTitle">
-    <p class="eyebrow reveal">More builds</p>
+    <p class="eyebrow reveal" id="moreEyebrow">More builds</p>
     <h2 class="reveal" id="moreTitle">Ten more builds.</h2>
     <div class="tools reveal">
       <div class="chips" id="chips" role="group" aria-label="Filter projects by type"></div>
@@ -1146,7 +1146,6 @@ function initXsec() {
 
 /* projects */
 var TRACKS = { games: "Games", stem: "STEM", tools: "Tools" };
-var FILTER_TRACKS = [["all", "All"], ["games", "Games"], ["stem", "STEM"], ["tools", "Tools"]];
 function monthYear(d) {
   var m = /^(\d{4})-(\d{2})/.exec(d || "");
   if (!m) return "";
@@ -1187,15 +1186,29 @@ var NUM_WORDS = { 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"
 function moreList() { return data.projects.filter(function (p) { return !p.flagship; }); }
 function renderFilters() {
   var host = $("#chips"); if (!host) return;
-  var list = moreList(), counts = { all: list.length, games: 0, stem: 0, tools: 0 };
+  var list = moreList(), counts = { all: list.length };
+  Object.keys(TRACKS).forEach(function (k) { counts[k] = 0; });
   list.forEach(function (p) { if (counts[p.track] !== undefined) counts[p.track]++; });
   if (track !== "all" && !counts[track]) track = "all";
-  host.innerHTML = FILTER_TRACKS.filter(function (pair) {
+  var filters = [["all", "All"]].concat(Object.keys(TRACKS).map(function (k) { return [k, TRACKS[k]]; }));
+  host.innerHTML = filters.filter(function (pair) {
     return pair[0] === "all" || counts[pair[0]] > 0;
   }).map(function (pair) {
     var k = pair[0], label = pair[1], n = counts[k], on = track === k;
-    return '<button type="button" class="chip' + (on ? " on" : "") + '" data-track="' + k + '" aria-pressed="' + on + '">' + label + '<span class="n">' + n + '</span></button>';
+    return '<button type="button" class="chip' + (on ? " on" : "") + '" data-track="' + k + '" aria-pressed="' + on + '" aria-label="' + label + ', ' + n + (n === 1 ? " project" : " projects") + '">' + label + '<span class="n" aria-hidden="true">' + n + '</span></button>';
   }).join("");
+}
+/* section heading: "Ten more builds." normally, "Search results." while searching all 13 */
+var moreEyebrowEl = null, moreTitleEl = null;
+function syncMoreHeading() {
+  moreEyebrowEl = moreEyebrowEl || $("#moreEyebrow");
+  moreTitleEl = moreTitleEl || $("#moreTitle");
+  var q = query.trim();
+  if (moreEyebrowEl) moreEyebrowEl.textContent = q ? "Search" : "More builds";
+  if (moreTitleEl) {
+    var mc = moreList().length;
+    moreTitleEl.textContent = q ? "Search results." : (NUM_WORDS[mc] || mc) + " more builds.";
+  }
 }
 function currentList() {
   var q = query.trim().toLowerCase(), list;
@@ -1291,7 +1304,7 @@ var sortWrap = $("#sortWrap"), sortBtn = $("#sortBtn"), sortList = $("#sortList"
 function renderSortList() {
   if (!sortList) return;
   sortList.innerHTML = '<span class="sort-head" aria-hidden="true">Sort by</span>' + SORTS.map(function (o) {
-    return '<button type="button" class="sort-opt" role="option" data-sort="' + o.v + '" aria-selected="' + (o.v === sortBy) + '">' +
+    return '<button type="button" class="sort-opt" role="option" tabindex="-1" data-sort="' + o.v + '" aria-selected="' + (o.v === sortBy) + '">' +
       '<span class="so-dot" aria-hidden="true"></span><span class="so-label">' + esc(o.label) + '</span><span class="so-hint">' + esc(o.hint) + '</span></button>';
   }).join("");
 }
@@ -1627,8 +1640,7 @@ function init() {
   renderFilters();
   renderBuilds();
   initRoles();
-  var moreTitle = $("#moreTitle");
-  if (moreTitle) { var mc = moreList().length; moreTitle.textContent = (NUM_WORDS[mc] || mc) + " more builds."; }
+  syncMoreHeading();
   initSteps();
   setTheme(pref(THEME_KEY) || root.dataset.theme || "dark", false);
   setMotion(pref(MOTION_KEY) || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "full"), false);
@@ -1663,11 +1675,16 @@ function init() {
   if (chips) chips.addEventListener("click", function (e) {
     var b = e.target.closest(".chip"); if (!b || b.disabled) return;
     track = b.dataset.track;
+    if (query) { /* a chip starts a fresh view; search and type filters do not stack */
+      query = "";
+      var s0 = $("#search"); if (s0) s0.value = "";
+    }
     $$(".chip", chips).forEach(function (c) {
       var on = c.dataset.track === track;
       c.classList.toggle("on", on);
       c.setAttribute("aria-pressed", String(on));
     });
+    syncMoreHeading();
     renderBuilds();
     tick(560);
   });
@@ -1675,6 +1692,7 @@ function init() {
   if (search) search.addEventListener("input", function () {
     query = search.value;
     if (query.trim() && track !== "all") { track = "all"; renderFilters(); }
+    syncMoreHeading();
     renderBuilds();
   });
   var clearBtn = $("#clearFilters");
@@ -1682,6 +1700,7 @@ function init() {
     query = ""; track = "all";
     var s = $("#search"); if (s) { s.value = ""; s.focus(); }
     renderFilters();
+    syncMoreHeading();
     renderBuilds();
     tick(540);
   });
@@ -1721,7 +1740,7 @@ function init() {
   var topBar = $("#top"), toTop = $("#toTop");
   var secNav = $("#secnav"), secLinks = secNav ? $$("a", secNav) : [], secIds = ["flagships", "focus", "how", "projects"];
   function updateSecNav() {
-    if (!secLinks.length) return;
+    if (!secLinks.length || !secNav || secNav.offsetParent === null) return;
     var y = window.scrollY + 150, cur = "";
     secIds.forEach(function (id) {
       var el = document.getElementById(id);
