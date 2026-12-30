@@ -1,7 +1,7 @@
 // What visitors see lives here. Edit this file and commit on GitHub to publish.
 // roles: the words that cycle in the hero pill. Start a word with ~ when it is an
 //   adjective, so the line reads "I'm curious" and not "I'm a curious".
-// showcase: the 2x2 square at the top. Each slot names a project and its clip (GIF or image).
+// showcase: the 2x2 square at the top. Each slot names a project and its clip (animated WebP or still image).
 //   Leave "project" empty for a blank slot. Add up to 4 slots.
 //   The clips are real gameplay captures from the live builds.
 //   With Motion set to Reduced, the square shows plain still images instead.
@@ -20,12 +20,13 @@ const DEFAULTS = {
     "STEM lover", "~curious", "Physics nerd", "UI architect", "Interface builder", "Problem solver"
   ],
   showcase: [
-    { project: "starfall", clip: "images/clips/starfall.gif" },
-    { project: "vector", clip: "images/clips/vector.gif" },
-    { project: "riftline", clip: "images/clips/riftline.gif" },
-    { project: "" }
+    { project: "starfall", clip: "images/clips/starfall.webp" },
+    { project: "vector", clip: "images/clips/vector.webp" },
+    { project: "riftline", clip: "images/clips/riftline.webp" },
+    { project: "malform", clip: "images/clips/malform.webp" }
   ],
   projects: [
+    { id: "malform", name: "MALFORM", desc: "Top-down zombie survival shooter with six districts, bosses, auto-fire combat and an upgrade shop.", stack: ["TypeScript", "Canvas 2D", "Vite"], repo: "https://github.com/ncstemlabs/Malform/tree/freebuff/1598eb1f71928efbabec7550", live: "https://malform.vercel.app", thumb: "images/malform-upload.jpg", track: "games", updated: "2026-12-30", flagship: true, why: "I wanted a survival shooter where every run gets loud fast: hordes, bosses and a shop to spend your coins in.", bug: "A boss can outlast its time slot. The schedule now waits for the current boss to go down, so two bosses never stack.", learned: "Pacing beats raw enemy count. A pause to pick an upgrade makes the next horde feel earned." },
     { id: "starfall", name: "Starfall", desc: "Arcade space shooter with bosses, upgrades and a ship garage.", stack: ["Phaser 3", "TypeScript", "Vite"], repo: "https://github.com/ncstemlabs/starfall", live: "https://starfallv1.vercel.app", thumb: "images/starfall-upload.jpg", track: "games", updated: "2026-12-15", flagship: true, why: "I wanted a shooter that feels fast in the first ten seconds.", bug: "Progress vanished on reload. I gathered every save into one state and tested each screen.", learned: "Clear feedback beats big features. A game lives on how it feels." },
     { id: "biosphere", name: "Biosphere", desc: "Grassland simulator. Change sun, rain or heat and watch rabbits and foxes respond.", stack: ["React", "TypeScript", "SVG", "Vite"], repo: "https://github.com/ncstemlabs/Biosphere", live: "https://biosphere-ecosystem.vercel.app", thumb: "images/biosphere-upload.jpg", track: "stem", updated: "2026-12-22" },
     { id: "physlab", name: "PhysLab", desc: "Physics concepts you can play with: live controls, graphs and guided labs.", stack: ["React", "TypeScript", "Canvas", "Vite"], repo: "https://github.com/ncstemlabs/PhysLab", live: "https://physlab-nine.vercel.app", thumb: "images/physlab-upload.jpg", track: "stem", updated: "2026-12-19" },
