@@ -444,6 +444,71 @@ html[data-motion="reduced"] .tile.flipped .face.back{opacity:1;pointer-events:au
 @media (max-width:480px){.totop{right:.85rem;width:40px;height:40px}}
 @media print{.totop{display:none}}
 
+/* quick edit: change the wording in place, copy the result, or save a data.js and publish */
+.qe-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--soft-text)}
+.qe-bar{position:fixed;left:50%;bottom:calc(.9rem + env(safe-area-inset-bottom));z-index:65;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.45rem;width:max-content;max-width:calc(100vw - 1.4rem);padding:.5rem .55rem;border-radius:18px;border:1px solid var(--line);background:var(--surface);box-shadow:0 22px 50px -24px rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.14);transform:translateX(-50%)}
+.qe-title{display:inline-flex;align-items:center;gap:.4rem;padding:0 .35rem;font-size:.8rem;font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}
+.qe-title i{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.qe-bar .btn{padding:.5rem .85rem;font-size:.8rem}
+@media (max-width:480px){.qe-title{flex-basis:100%;justify-content:center;padding:.1rem 0 .15rem}.qe-bar .btn{padding:.55rem .8rem}}
+body.qe-on #toTop{bottom:calc(6.2rem + env(safe-area-inset-bottom))}
+@media (max-width:480px){body.qe-on #toTop{display:none}}
+body.qe-on [data-qe]:not(#tagline){cursor:text}
+body.qe-on #tagline{cursor:text;text-transform:none;-webkit-text-fill-color:currentColor;background:none;color:#f4f4f6}
+body.qe-on #heroName{cursor:text}
+body.qe-on .xnode{height:auto}
+/* edit mode: the nodes open wide, so space them out and keep the core clear */
+@media (min-width:821px){
+  body.qe-on #xsecStage{aspect-ratio:auto;min-height:600px}
+  body.qe-on .xsec-tilt{position:static;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto;align-items:center;justify-items:stretch;gap:.9rem 1.1rem;padding:1.6rem 1rem 2.6rem}
+  body.qe-on .xnode{position:static;transform:none;width:auto;max-width:280px;z-index:auto}
+  body.qe-on .xnode[data-node="0"]{grid-column:1;grid-row:1;justify-self:start}
+  body.qe-on .xnode[data-node="3"]{grid-column:1;grid-row:3;justify-self:end}
+  body.qe-on .xnode[data-node="1"]{grid-column:3;grid-row:1;justify-self:start}
+  body.qe-on .xnode[data-node="2"]{grid-column:3;grid-row:3;justify-self:end}
+  body.qe-on .xcore{position:relative;left:auto;top:auto;transform:none;grid-column:2;grid-row:2;justify-self:center;width:150px;z-index:auto}
+  body.qe-on .xsec-tilt > .xcore{grid-row:2}
+  body.qe-on .xsec-svg{display:none}
+  body.qe-on .xsec .purpose{position:static;transform:none !important;width:auto;max-width:46ch;margin:1rem auto 1.4rem;opacity:1;visibility:visible;pointer-events:auto;font-size:.82rem;color:var(--text);order:1;z-index:auto}
+  body.qe-on #xsecStage{display:block}
+  body.qe-on .xsec .purpose{position:absolute;left:50%;top:100%;transform:translateX(-50%) !important;width:max-content}
+}
+body.qe-on [data-qe]:hover{outline:1.5px dashed color-mix(in srgb,var(--accent) 75%,transparent);outline-offset:3px;border-radius:4px}
+body.qe-on .show-tile[data-qe]:hover,body.qe-on .tile [data-qe]:hover{outline-offset:-4px;border-radius:8px}
+body.qe-on [data-qe]:focus{outline:2px solid var(--accent);outline-offset:3px}
+body.qe-on .tile [data-qe]:focus{outline-offset:-4px}
+body.ncap.qe-on [data-qe]{text-transform:none;letter-spacing:0;background:none;-webkit-text-fill-color:currentColor;background-image:none !important;background-size:auto !important}
+body.ncap.qe-on [data-qe]::before,body.ncap.qe-on [data-qe]::after,body.ncap.qe-on .flag-head h3::after{content:none !important}
+body.qe-on .tile:not(.flipped) .field[data-qe$=":back"]{display:none}
+body.qe-on .face.back .tile-links,body.qe-on .flag-links,body.qe-on .tile-links,body.qe-on .tile-head .tile-track,body.qe-on .plinks{display:none}
+body.qe-on .tile{cursor:default;transition:none}
+body.qe-on .tile:hover{transform:none}
+body.qe-on .tile .inner{transition:none}
+body.qe-on .tile .face{pointer-events:none}
+body.qe-on .tile .field{pointer-events:auto}
+body.qe-on .xnode{pointer-events:none;cursor:text}
+body.qe-on .xnode [data-qe]{pointer-events:auto}
+body.qe-on .xnode:active{transform:translate(-50%,-50%)}
+@media (max-width:820px){body.qe-on .xnode:active{transform:none}}
+body.qe-on .xnode .n-more{grid-template-rows:1fr;opacity:1;visibility:visible;margin-top:.32rem}
+body.qe-on .xcore{pointer-events:none;cursor:text}
+body.qe-on .xcore>span{pointer-events:auto}
+body.qe-on .xcore::before{animation:none}
+body.qe-on .xsec .purpose{opacity:1;visibility:visible;transform:translate(-50%,98px);pointer-events:auto;font-size:.8rem;color:var(--text);z-index:7}
+@media (max-width:820px){body.qe-on .xsec .purpose{position:static;transform:none !important;width:auto;max-width:33ch;order:1}}
+body.qe-on .desc-hide{display:none !important}
+body.qe-on .flag-head h3{background-size:0 0;letter-spacing:-.035em}
+body.qe-on .tile{height:auto;min-height:376px}
+@media (max-width:820px){body.qe-on .tile{min-height:0}}
+body.qe-on .n-name{background-size:0 0}
+body.qe-on #fbTitle,body.qe-on #fbText{background:none;-webkit-text-fill-color:currentColor;color:var(--text);animation:none}
+body.qe-editing{overflow-x:clip}
+[data-qe][contenteditable]::-webkit-scrollbar{width:5px}[data-qe][contenteditable]::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.qe-bar .btn.ghost{background:var(--bg)}
+/* the bar sits at the bottom: keep the footer text clear of it on every screen */
+body.qe-on{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+@media (max-width:480px){body.qe-on{padding-bottom:calc(9rem + env(safe-area-inset-bottom))}}
+
 /* contact */
 .contact .big{font-size:clamp(2rem,4.8vw,3.3rem);font-weight:700;letter-spacing:-.042em;line-height:1.04;margin:0}
 .contact-sub{color:var(--muted);margin:.8rem 0 0;font-size:clamp(.95rem,1.6vw,1.05rem);max-width:44ch}
@@ -497,6 +562,10 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.79 23.38c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.83.58A12 12 0 0 0 12 .5Z"/></svg>
         <span>GitHub</span>
       </a>
+      <button type="button" class="iconbtn qe-btn" id="qeBtn" aria-pressed="false" aria-keyshortcuts="E" title="Quick edit: change the text on this page" aria-label="Quick edit the text">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.5 7.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="lbl">Edit text</span>
+      </button>
       <button type="button" class="cta" id="contactCta">
         Contact
         <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -543,6 +612,7 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
           <div class="key-row"><span>Accessibility menu</span><span><kbd>A</kbd></span></div>
           <div class="key-row"><span>Switch theme</span><span><kbd>T</kbd></span></div>
           <div class="key-row"><span>Search projects</span><span><kbd>⌘</kbd> <kbd>K</kbd> <em>or</em> <kbd>Ctrl</kbd> <kbd>K</kbd> <em>or</em> <kbd>/</kbd></span></div>
+          <div class="key-row"><span>Quick edit text</span><span><kbd>E</kbd></span></div>
           <div class="key-row"><span>Close menu</span><span><kbd>Esc</kbd></span></div>
           <p class="keys-note">On a phone or tablet, just use the buttons. Shortcuts need a keyboard.</p>
         </div>
@@ -554,7 +624,7 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
 <main id="main">
   <section class="hero" id="home" aria-label="Intro">
     <div class="hero-copy">
-      <p class="who reveal">I'm <b id="heroName">ncstemlabs</b> <span id="heroA">and I'm a</span>
+      <p class="who reveal">I'm <b id="heroName" data-qe="name">ncstemlabs</b> <span id="heroA">and I'm a</span>
         <button type="button" class="role-pill" id="rolePill" title="Show the next role"><i class="dot" aria-hidden="true"></i><span id="role">Game dev</span></button>
       </p>
       <div class="paper reveal" id="paper">
@@ -591,28 +661,28 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
             <path d="M 297 128 L 233 378" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="1.1"/>
           </g>
         </svg>
-        <h1 id="tagline">I build games, science labs and tools that actually run.</h1>
+        <h1 id="tagline" data-qe="tagline">I build games, science labs and tools that actually run.</h1>
       </div>
-      <p class="sub reveal" id="heroSub">15 projects, all live in your browser. No installs.</p>
-      <p class="more reveal"><a class="quiet" href="#flagships">Explore the work <span class="arr" aria-hidden="true">↓</span></a></p>
+      <p class="sub reveal" id="heroSub" data-qe="heroSub">15 projects, all live in your browser. No installs.</p>
+      <p class="more reveal"><a class="quiet" href="#flagships" data-qe="explore">Explore the work <span class="arr" data-nd aria-hidden="true">↓</span></a></p>
     </div>
     <div class="hero-show reveal" role="group" aria-label="Live looks at current builds">
-      <p class="desk-note"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>For a smoother experience, view this site on a desktop.</span></p>
+      <p class="desk-note"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span data-qe="deskNote">For a smoother experience, view this site on a desktop.</span></p>
       <div class="show-grid" id="showGrid"></div>
     </div>
   </section>
 
   <section class="block" id="flagships" aria-labelledby="flagsTitle">
-    <p class="eyebrow reveal">Flagship projects</p>
-    <h2 class="reveal" id="flagsTitle">Four I'm proud of.</h2>
-    <p class="sub reveal">Why I built them, what broke, and what I learned.</p>
+    <p class="eyebrow reveal" data-qe="flagsEyebrow">Flagship projects</p>
+    <h2 class="reveal" id="flagsTitle" data-qe="flagsTitle">Four I'm proud of.</h2>
+    <p class="sub reveal" data-qe="flagsSub">Why I built them, what broke, and what I learned.</p>
     <div class="flags" id="flags"></div>
   </section>
 
   <section class="block" id="focus" aria-labelledby="focusTitle">
-    <p class="eyebrow reveal">Focus</p>
-    <h2 class="reveal" id="focusTitle">A Cross-Section.</h2>
-    <p class="sub reveal">An exploration of computation, simulation, and the systems between them.</p>
+    <p class="eyebrow reveal" data-qe="focusEyebrow">Focus</p>
+    <h2 class="reveal" id="focusTitle" data-qe="focusTitle">A Cross-Section.</h2>
+    <p class="sub reveal" data-qe="focusSub">An exploration of computation, simulation, and the systems between them.</p>
     <div class="xsec reveal" id="xsec" data-hl="01">
       <div class="xsec-stage" id="xsecStage">
         <div class="xsec-tilt" id="xsecTilt">
@@ -631,51 +701,51 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
             <circle class="x-node-dot" data-d="03" cx="400" cy="450" r="5"/>
             <circle class="x-node-dot" data-d="04" cx="235.5" cy="165" r="5"/>
           </svg>
-          <div class="xcore" id="xcore" tabindex="0" role="button" aria-label="ncstemlabs: what this lab is" aria-describedby="xpurpose"><span>ncstemlabs</span></div>
+          <div class="xcore" id="xcore" tabindex="0" role="button" aria-label="ncstemlabs: what this lab is" aria-describedby="xpurpose"><span data-qe="xcore">ncstemlabs</span></div>
         </div>
-        <p class="purpose" id="xpurpose">ncstemlabs is my lab for STEM ideas: games, simulations and tools, built in public.</p>
+        <p class="purpose" id="xpurpose" data-qe="xpurpose"><span class="vh">ncstemlabs is my lab for STEM ideas: games, simulations and tools, built in public.</span></p>
       </div>
     </div>
   </section>
 
   <section class="block" id="how" aria-labelledby="howTitle">
-    <p class="eyebrow reveal">How I build</p>
-    <h2 class="reveal" id="howTitle">From idea to release.</h2>
-    <p class="sub reveal">Made with AI. Checked and tested by hand.</p>
+    <p class="eyebrow reveal" data-qe="howEyebrow">How I build</p>
+    <h2 class="reveal" id="howTitle" data-qe="howTitle">From idea to release.</h2>
+    <p class="sub reveal" data-qe="howSub">Made with AI. Checked and tested by hand.</p>
     <div class="tl-wrap reveal" id="tlWrap">
-      <p class="tl-loop-label">Deployment feeds back into refinement</p>
+      <p class="tl-loop-label" data-qe="tlLoop">Deployment feeds back into refinement</p>
       <svg class="tl-loop" viewBox="0 0 600 50" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path d="M550 46 C550 8 450 8 450 42"/>
         <path class="tl-arrowhead" d="M450 49 L443 36.5 L457 36.5 Z"/>
       </svg>
       <ol class="tl" id="tl">
         <li class="tl-step">
-          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-1"><span class="tl-dot">01</span><span class="tl-title">Ideation &amp; Scoping</span></button>
+          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-1"><span class="tl-dot">01</span><span class="tl-title" data-qe="t1">Ideation &amp; Scoping</span></button>
           <div class="tl-panel" id="tl-panel-1"><div><p>Set the purpose, core features and scope.</p></div></div>
         </li>
         <li class="tl-step">
-          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-2"><span class="tl-dot">02</span><span class="tl-title">AI-Assisted Development</span></button>
+          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-2"><span class="tl-dot">02</span><span class="tl-title" data-qe="t2">AI-Assisted Development</span></button>
           <div class="tl-panel" id="tl-panel-2"><div><p>Write clear prompts. Use AI tools to build a first version.</p></div></div>
         </li>
         <li class="tl-step">
-          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-3"><span class="tl-dot">03</span><span class="tl-title">Code Inspection</span></button>
+          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-3"><span class="tl-dot">03</span><span class="tl-title" data-qe="t3">Code Inspection</span></button>
           <div class="tl-panel" id="tl-panel-3"><div><p>Read the code. Check the logic and weak spots.</p></div></div>
         </li>
         <li class="tl-step">
-          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-4"><span class="tl-dot">04</span><span class="tl-title">Testing &amp; Playtesting</span></button>
+          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-4"><span class="tl-dot">04</span><span class="tl-title" data-qe="t4">Testing &amp; Playtesting</span></button>
           <div class="tl-panel" id="tl-panel-4"><div><p>Run it. Test the app, find bugs and note what feels off.</p></div></div>
         </li>
         <li class="tl-step">
-          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-5"><span class="tl-dot">05</span><span class="tl-title">Refinement</span></button>
+          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-5"><span class="tl-dot">05</span><span class="tl-title" data-qe="t5">Refinement</span></button>
           <div class="tl-panel" id="tl-panel-5"><div><p>Fix issues, improve the feel, test again.</p></div></div>
         </li>
         <li class="tl-step">
-          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-6"><span class="tl-dot">06</span><span class="tl-title">Deployment &amp; Feedback</span></button>
+          <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-6"><span class="tl-dot">06</span><span class="tl-title" data-qe="t6">Deployment &amp; Feedback</span></button>
           <div class="tl-panel" id="tl-panel-6"><div><p>Ship it, gather feedback, plan the next update.</p></div></div>
         </li>
       </ol>
       <div class="tl-foot">
-        <p class="tl-release">Release is not the end of the cycle.</p>
+        <p class="tl-release" data-qe="tlRelease">Release is not the end of the cycle.</p>
         <p class="tl-cycle" id="tlCycle"><span class="tl-word">Build</span> <span class="tl-arr" aria-hidden="true">→</span> <span class="tl-word">Test</span> <span class="tl-arr" aria-hidden="true">→</span> <span class="tl-word">Refine</span> <span class="tl-arr" aria-hidden="true">→</span> <span class="tl-word">Release</span> <span class="tl-arr" aria-hidden="true">→</span> <span class="tl-word">Repeat</span></p>
       </div>
       <div class="tl-orb" id="tlOrb" aria-hidden="true"><i></i></div>
@@ -684,7 +754,7 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
   </section>
 
   <section class="block" id="projects" aria-labelledby="moreTitle">
-    <p class="eyebrow reveal" id="moreEyebrow">More builds</p>
+    <p class="eyebrow reveal" id="moreEyebrow" data-qe="moreEyebrow">More builds</p>
     <h2 class="reveal" id="moreTitle">Eleven more builds.</h2>
     <div class="tools reveal">
       <div class="chips" id="chips" role="group" aria-label="Filter projects by type"></div>
@@ -721,11 +791,11 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
   </section>
 
   <section class="block contact" id="contact" aria-labelledby="contactTitle">
-    <p class="eyebrow reveal">Contact</p>
-    <h2 class="big reveal" id="contactTitle">Let's talk.</h2>
-    <p class="contact-sub reveal">Questions, ideas, or something that caught your eye? Email me.</p>
+    <p class="eyebrow reveal" data-qe="contactEyebrow">Contact</p>
+    <h2 class="big reveal" id="contactTitle" data-qe="contactTitle">Let's talk.</h2>
+    <p class="contact-sub reveal" data-qe="contactSub">Questions, ideas, or something that caught your eye? Email me.</p>
     <div class="mail-row reveal">
-      <a class="mail" id="mailLink" href="mailto:nikhilnemo@gmail.com">nikhilnemo@gmail.com</a>
+      <span id="mailWrap"><a class="mail" id="mailLink" href="mailto:nikhilnemo@gmail.com" data-qe="email">nikhilnemo@gmail.com</a></span>
       <button type="button" class="btn ghost" id="copyMail" aria-label="Copy email address">Copy</button>
       <span class="vh" id="copyStatus" role="status" aria-live="polite"></span>
     </div>
@@ -733,10 +803,10 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
     <div class="feedback reveal">
       <div class="feedback-in">
         <div>
-          <h3>Tried something?</h3>
-          <p>Tell me what broke, what to improve, or an idea for the next build.</p>
+          <h3 data-qe="fbTitle">Tried something?</h3>
+          <p data-qe="fbText">Tell me what broke, what to improve, or an idea for the next build.</p>
         </div>
-        <a class="btn" id="formLink" href="https://forms.gle/ctRTf1xuT1dCAFqZ9" target="_blank" rel="noopener">Share feedback <span class="arr" aria-hidden="true">↗</span></a>
+        <a class="btn" id="formLink" href="https://forms.gle/ctRTf1xuT1dCAFqZ9" target="_blank" rel="noopener"><span data-qe="fbBtn">Share feedback</span> <span class="arr" data-nd aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
@@ -744,7 +814,7 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
 
 <footer>
   <div class="foot-inner">
-    <p>ncstemlabs · built in public</p>
+    <p data-qe="footer">ncstemlabs · built in public</p>
   </div>
 </footer>
 
@@ -758,12 +828,25 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
 
 <noscript><p style="max-width:1040px;margin:0 auto;padding:1rem 1.25rem;color:#9898a3">Turn on JavaScript to see the projects.</p></noscript>
 
+<div class="qe-bar" id="qeBar" role="region" aria-label="Quick edit" hidden>
+  <span class="qe-title" aria-hidden="true"><i></i><span id="qeCount">0 changed</span></span>
+  <button type="button" class="btn" id="qeCopy">Copy text</button>
+  <button type="button" class="btn ghost" id="qeCopyAll">Copy all changes</button>
+  <button type="button" class="btn ghost" id="qeSave">Save data.js</button>
+  <button type="button" class="btn ghost" id="qeReset">Reset</button>
+  <button type="button" class="btn ghost" id="qeDone">Done</button>
+  <span class="vh" id="qeStatus" role="status" aria-live="polite"></span>
+</div>
+
 <script src="data.js"></script>
 <script>
 (function () {
 "use strict";
 
 var DEFAULTS = window.SITE_DATA || {};
+try { DEFAULTS = JSON.parse(JSON.stringify(DEFAULTS)); } catch (e) {}
+var DEFAULT_TITLE = DEFAULTS.title || "ncstemlabs";
+/* deep copy, so quick edit never changes the loaded data.js values */
 var data = {
   title: DEFAULTS.title || "ncstemlabs",
   name: DEFAULTS.name || "ncstemlabs",
@@ -922,7 +1005,668 @@ function observeReveals(scope) {
   els.forEach(function (el) { revealIO.observe(el); });
 }
 
-/* hero, roles, contact */
+/* quick edit: change the text on the page, then copy it, or save data.js and publish */
+var QE_KEY = "ncstemlabs-text-draft";
+var qe = { json: {}, dyn: {}, tailor: false };
+var qeOn = false, qeEdit = null;
+function qeIn(el, sel) {
+  var a = document.activeElement;
+  return !!(el && a && el.contains(a) && (!sel || !!a.closest(sel)));
+}
+function qeSame(a, b) { return String(a == null ? "" : a) === String(b == null ? "" : b); }
+function qeIsDyn(k) { return !!k && (/^[pf]:/.test(k) || /^x:/.test(k) || /^r:/.test(k)); }
+
+/* One place computes each text. A change in one place paints every element with the same key. */
+function qeXsecProj(it) {
+  if (!it) return "";
+  if (it.key === "systems") return "Across all " + data.projects.length + " projects";
+  var list = data.projects.filter(function (p) { return p.track === it.key; }).map(function (p) { return p.name; });
+  return list.length ? list.slice(0, 4).join(" · ") + (list.length > 4 ? " +" + (list.length - 4) : "") : "Coming soon";
+}
+function qeDynBase(k) {
+  if (/^x:(\d+):proj$/.test(k)) return qeXsecProj(NODES[+k.split(":")[1]]);
+  var m = /^([pf]):([^:]+):(name|desc)$/.exec(k);
+  if (m) { var p = data.projects.filter(function (x) { return x.id === m[2]; })[0]; return p ? String(p[m[3]] || "") : ""; }
+  var xm = /^x:(\d+):(name|desc)$/.exec(k);
+  if (xm) return String((NODES[+xm[1]] || {})[xm[2]] || "");
+  var r = /^r:(\d+)$/.exec(k);
+  if (r) return TRACKS[Object.keys(TRACKS)[+r[1]]] || "";
+  return "";
+}
+function qeT(k, fallback) { return (qeIsDyn(k) && k in qe.dyn) ? qe.dyn[k] : fallback; }
+function qePlainText(el) { return String(el.textContent || "").replace(/\u00a0/g, " "); }
+function qeDefaults() {
+  /* the starting text of every key, from data.js and the page itself */
+  var d = {};
+  $$("[data-qe]").forEach(function (el) {
+    var k = el.getAttribute("data-qe");
+    if (!k || qeIsDyn(k) || k === "name" || k === "email" || k === "moreTitle") return;
+    if (el.querySelector(".vh")) { d[k] = qePlainText(el.querySelector(".vh")); return; }
+    if (el.querySelector("[data-nd]")) { d[k] = qeTextOf(el).replace(/\s+/g, " ").trim(); return; }
+    d[k] = qePlainText(el);
+  });
+  var vh = $("#xpurpose .vh"); if (vh) d["xpurpose"] = vh.textContent;
+  d.name = data.name;
+  d.email = contactEmail;
+  d.flagsTitle = $("#flagsTitle") ? $("#flagsTitle").textContent : "";
+  d.focusTitle = $("#focusTitle") ? $("#focusTitle").textContent : "";
+  d.howTitle = $("#howTitle") ? $("#howTitle").textContent : "";
+  d.moreTitle = (NUM_WORDS[moreList().length] || moreList().length) + " more builds.";
+  return d;
+}
+var QE_ORIG = null;
+function qeOrig(k) {
+  if (!QE_ORIG) QE_ORIG = qeDefaults();
+  return QE_ORIG[k] === undefined ? "" : QE_ORIG[k];
+}
+function qeGet(k) {
+  if (k === "moreTitle") return query.trim() ? "Search results." : ("moreTitle" in qe.json ? qe.json.moreTitle : qeOrig("moreTitle"));
+  if (qeIsDyn(k)) return (k in qe.dyn) ? qe.dyn[k] : qeDynBase(k);
+  if (k in qe.json) return qe.json[k];
+  if (k === "heroSub") {
+    var n = data.projects.length;
+    var allLive = n > 0 && data.projects.every(function (p) { return safeUrl(p.live); });
+    return n + " projects, " + (allLive ? "all live in your browser. " : "built for the browser. ") + "No installs.";
+  }
+  return qeOrig(k);
+}
+function qeStore(k, v, clean) {
+  /* clean: drop the edit when it is the same as the base text again */
+  if (qeIsDyn(k)) {
+    if (qeSame(v, qeDynBase(k))) delete qe.dyn[k]; else qe.dyn[k] = v;
+  } else if (clean && k !== "name" && k !== "email" && qeSame(v, qeOrig(k))) {
+    delete qe.json[k];
+  } else qe.json[k] = v;
+  qeSave1();
+}
+function qeCountText() {
+  var n = 0;
+  Object.keys(qe.json).forEach(function (k) {
+    if (k === "email" && qeSame(qe.json[k], qeOrig("email"))) return;
+    if (!qeSame(qe.json[k], k === "name" ? DEFAULT_TITLE : qeOrig(k))) n++;
+  });
+  Object.keys(qe.dyn).forEach(function (k) { if (!qeSame(qe.dyn[k], qeDynBase(k))) n++; });
+  /* the edit in progress counts at once, even before you press Enter */
+  var ed = qeEdit;
+  if (ed && !ed.isName) {
+    var v = qeInputText(ed.el).replace(/\s+$/, "");
+    var base = qeIsDyn(ed.key) ? qeDynBase(ed.key) : qeOrig(ed.key);
+    var old = qeIsDyn(ed.key) ? (qe.dyn[ed.key] !== undefined ? qe.dyn[ed.key] : base) : (qe.json[ed.key] !== undefined ? qe.json[ed.key] : base);
+    var was = qeSame(old, base) ? 0 : 1, now = qeSame(v, base) ? 0 : 1;
+    n += now - was;
+  }
+  if (n < 0) n = 0;
+  var c = $("#qeCount");
+  if (c) c.textContent = n ? n + (n === 1 ? " change" : " changes") : "No changes";
+  return n;
+}
+function qeSave1() {
+  if (!Object.keys(qe.json).length && !Object.keys(qe.dyn).length && !qe.tailor) {
+    pref(QE_KEY, "");
+    try { localStorage.removeItem(QE_KEY); } catch (e) {}
+    return;
+  }
+  pref(QE_KEY, JSON.stringify({ json: qe.json, dyn: qe.dyn, tailor: qe.tailor }));
+}
+function qeLoad() {
+  var raw = pref(QE_KEY), d = null;
+  if (raw) { try { d = JSON.parse(raw); } catch (e) { d = null; } }
+  if (!d || typeof d !== "object") return;
+  if (d.json && typeof d.json === "object") Object.keys(d.json).forEach(function (k) { if (typeof d.json[k] === "string") qe.json[k] = d.json[k]; });
+  if (d.dyn && typeof d.dyn === "object") Object.keys(d.dyn).forEach(function (k) { if (typeof d.dyn[k] === "string") qe.dyn[k] = d.dyn[k]; });
+  if (d.tailor === true) qe.tailor = true;
+}
+
+/* SET THE TEXT in an element that may have child spans (arrow, photo) */
+function qeSetMixed(el, v) {
+  var kids = el.childNodes;
+  for (var i = 0; i < kids.length; i++) if (kids[i].nodeType === 3) { if (kids[i].nodeValue !== v) kids[i].nodeValue = v; return; }
+  el.insertBefore(document.createTextNode(v), el.firstChild);
+}
+function qeUpdateTitle() { try { document.title = data.title + " | " + data.name; } catch (e) {} }
+function qePaintKey(k) {
+  if (qeIsDyn(k)) return;
+  var v = qeGet(k);
+  $$('[data-qe="' + k + '"]').forEach(function (el) {
+    if (el.isContentEditable) return;
+    if (el.querySelector(".vh")) { var sp = el.querySelector(".vh"); if (sp.textContent !== v) sp.textContent = v; return; }
+    if (el.querySelector("[data-nd]")) {
+      var arr = el.querySelector("[data-nd]");
+      if (qeTextOf(el).trim() === v && el.children.length === 1) return;
+      el.textContent = v + " "; el.appendChild(arr); return;
+    }
+    if (el.textContent !== v) el.textContent = v;
+  });
+  if (k === "name") { data.name = v; if (!qeIn($("#heroName"))) { buildHeroName(v); sizeRole(); } qeUpdateTitle(); }
+  if (k === "email") {
+    contactEmail = v;
+    var ml = $("#mailLink"); if (ml) { ml.textContent = v; ml.href = "mailto:" + v; }
+  }
+  if (k === "moreTitle") { var mt = $("#moreTitle"); if (mt && !qeIn(mt)) mt.textContent = qeGet("moreTitle"); }
+  qeCountText();
+}
+
+/* IN-PLACE EDIT: clicks and keys */
+function qeClean(el) {
+  /* remove what the browser can add while typing: nbsp, div, br, comments */
+  $$("div,p,font,b", el).forEach(function (b) {
+    var p = b.parentNode; if (!p) return;
+    p.replaceChild(document.createTextNode(" " + b.textContent), b);
+  });
+  $$("br", el).forEach(function (b) { b.replaceWith(document.createTextNode(" ")); });
+  /* a stray span (from a paste) is flattened, but never the arrow span */
+  $$("span", el).forEach(function (b) {
+    if (b.hasAttribute("data-nd") || (b.parentElement && b.parentElement.hasAttribute("data-nd"))) return;
+    var p = b.parentNode; if (!p) return;
+    p.replaceChild(document.createTextNode(b.textContent), b);
+  });
+  var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+  while ((n = tw.nextNode())) {
+    if (n.parentElement && n.parentElement.hasAttribute("data-nd")) continue;
+    var v = n.nodeValue.replace(/\u00a0/g, " ").replace(/[\r\n\t]+/g, " ");
+    if (v !== n.nodeValue) n.nodeValue = v;
+  }
+  var cm = document.createTreeWalker(el, NodeFilter.SHOW_COMMENT, null), c;
+  while ((c = cm.nextNode())) c.remove();
+}
+function qeTextOf(el) {
+  /* the words of a field, without the arrow span */
+  if (!el.querySelector || !el.querySelector("[data-nd]")) return qePlainText(el);
+  var out = "", kids = el.childNodes;
+  for (var i = 0; i < kids.length; i++) {
+    if (kids[i].nodeType === 3) out += kids[i].nodeValue;
+    else if (kids[i].nodeType === 1 && !kids[i].hasAttribute("data-nd")) out += kids[i].textContent;
+  }
+  return out.replace(/\u00a0/g, " ");
+}
+function qeBegin(el) {
+  if (!qeOn || qeEdit || !el || !el.getAttribute) return;
+  var k = el.getAttribute("data-qe") || "";
+  if (!k) return;
+  if (!qeIsDyn(k) && k !== "name" && k !== "explore" && el.firstChild && el.firstChild.nodeType === 1 && el.firstChild.getAttribute("data-qe") === k) el = el.firstChild;
+  if (k === "moreTitle") {
+    el = el.firstChild && el.firstChild.nodeType === 1 ? el.firstChild : el;
+    if (!el.getAttribute("data-qe")) el.setAttribute("data-qe", "moreTitle");
+    /* the heading text is replaced on search and count changes: edit a span inside the heading instead */
+    el = $("#moreTitle"); if (!el) return;
+    var h = el; while (h.firstChild && h.firstChild.nodeType === 1) h = h.firstChild;
+    el = h;
+    k = "moreTitle";
+    el.setAttribute("data-qe", "moreTitle");
+    el.textContent = qeGet("moreTitle");
+  }
+  var oneLine = qeIsDyn(k) || k === "name" || k === "email" || k === "moreTitle";
+  var state = { el: el, key: k, isName: k === "name", oneLine: oneLine, raw: qeTextOf(el).replace(/\u00a0/g, " ").trim(), vh: null, arr: null };
+  if (k === "explore") {
+    /* keep the arrow span, put it back at the end when done */
+    state.arr = el.querySelector("[data-nd]");
+    if (state.arr) state.arr.remove();
+    el.textContent = qeGet("explore");
+  } else if (el.querySelector(".vh")) {
+    /* the purpose words are visually hidden: show them to edit */
+    state.vh = el.querySelector(".vh");
+    state.vh.remove();
+    el.appendChild(document.createTextNode(qeGet(k)));
+  } else if (k === "name") {
+    el.textContent = qeGet("name");
+  }
+  qeEdit = state;
+  if (k === "name") el.setAttribute("data-qe", "name");
+  if (qeOn && !el.hasAttribute("tabindex")) { el.setAttribute("data-qe-ti", "1"); el.setAttribute("tabindex", "0"); }
+  el.setAttribute("contenteditable", "plaintext-only");
+  if (el.getAttribute("contenteditable") !== "plaintext-only") el.setAttribute("contenteditable", "true");
+  el.setAttribute("spellcheck", "true");
+  el.setAttribute("role", "textbox");
+  el.setAttribute("aria-multiline", String(!oneLine));
+  if (oneLine) el.setAttribute("enterkeyhint", "done");
+  el.focus({ preventScroll: true });
+  try {
+    var r = document.createRange(); r.selectNodeContents(el);
+    var s = window.getSelection(); if (s) { s.removeAllRanges(); s.addRange(r); }
+  } catch (e) {}
+  tick(720);
+}
+function qeInputText(el) {
+  return qeTextOf(el).replace(/\u00a0/g, " ").replace(/\s+/g, " ").replace(/^\s+/, "");
+}
+/* after an edit ends: put the special parts back (arrow, hidden purpose text) */
+function qeRestore(ed) {
+  var el = ed.el, k = ed.key, v = qeGet(k);
+  if (ed.arr) { el.textContent = v + " "; el.appendChild(ed.arr); return; }
+  if (ed.vh) { el.textContent = ""; el.appendChild(ed.vh); ed.vh.textContent = v; }
+}
+function qeEnd() {
+  var ed = qeEdit; if (!ed) return;
+  qeEdit = null;
+  var el = ed.el, k = ed.key;
+  qeClean(el);
+  var v = qeInputText(el).replace(/\s+$/, "");
+  el.removeAttribute("contenteditable"); el.removeAttribute("spellcheck"); el.removeAttribute("enterkeyhint");
+  el.removeAttribute("role"); el.removeAttribute("aria-multiline");
+  if (ed.isName) {
+    data.name = v || data.name;
+    qe.json.name = data.name;
+    buildHeroName(data.name); sizeRole(); qeUpdateTitle();
+    el.removeAttribute("data-qe");
+    qeCountText(); qeSave1(); return;
+  }
+  var base = qeIsDyn(k) ? qeDynBase(k) : (k === "moreTitle" ? qeOrig("moreTitle") : qeOrig(k));
+  if (v === "") v = base; /* an empty field goes back to the old text */
+  if (k === "email") {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) v = qeOrig("email");
+    contactEmail = v; qeStore(k, v, true);
+    el.textContent = v; var ml = $("#mailLink"); if (ml) { ml.textContent = v; ml.href = "mailto:" + v; }
+    qeCountText(); return;
+  }
+  qeStore(k, v, true);
+  qeRestore(ed);
+  if (k === "moreTitle") {
+    var mt = $("#moreTitle"); if (mt) mt.textContent = qeGet("moreTitle");
+    el.removeAttribute("data-qe");
+    qeCountText(); return;
+  }
+  if (qeIsDyn(k)) {
+    /* paint every other copy right away; no rerender, so the page and the focus stay put */
+    var txt = qeGet(k);
+    $$('[data-qe="' + k + '"]').forEach(function (o) { if (o !== el && o.textContent !== txt) o.textContent = txt; });
+      qeSyncNames(k, txt);
+    if (/^[pf]:.*:name$/.test(k)) qeSyncLabels(k, txt);
+    if (/^r:/.test(k)) {
+      var ti = +k.split(":")[1], tk = Object.keys(TRACKS)[ti];
+      var chip = $('#chips .chip[data-track="' + tk + '"]');
+      if (chip) { var nn = chip.querySelector(".n"); chip.setAttribute("aria-label", txt + ", " + nn.textContent + (nn.textContent === "1" ? " project" : " projects")); }
+    }
+    qeCountText(); return;
+  }
+  qePaintKey(k);
+  qeCountText();
+}
+/* the aria-labels that carry a project name stay in step with it */
+function qeSyncLabels(k, txt) {
+  var m = /^[pf]:([^:]+):name$/.exec(k); if (!m) return;
+  var id = m[1];
+  $$('.tile[data-id="' + id + '"]').forEach(function (t) {
+    $$(".live-pill", t).forEach(function (a) { a.setAttribute("aria-label", "Open " + txt + " live (opens in a new tab)"); });
+    $$(".code-link", t).forEach(function (a) { a.setAttribute("aria-label", txt + " code on GitHub (opens in a new tab)"); });
+    $$('.flip-btn[data-flip="open"]', t).forEach(function (a) { a.setAttribute("aria-label", "Show details for " + txt); });
+    $$('.flip-btn[data-flip="back"]', t).forEach(function (a) { a.setAttribute("aria-label", "Show summary for " + txt); });
+  });
+  $$("#showGrid .show-tile").forEach(function (t) {
+    if (t.querySelector('[data-qe="f:' + id + ':name"]')) t.setAttribute("aria-label", (t.tagName === "A" ? "Open " + txt + " live (opens in a new tab)" : txt + " preview"));
+  });
+  $$(".flag").forEach(function (f) {
+    var fb = $('[data-qe="f:' + id + ':name"]', f);
+    if (fb) $$(".btn", f).forEach(function (a) { a.setAttribute("aria-label", "Open " + txt); });
+  });
+}
+/* a project or node name shows in more than one place. Keep them all equal. */
+function qeSyncNames(k, txt) {
+  var m = /^([pf]):([^:]+):name$/.exec(k);
+  if (!m) return;
+  var id = m[2];
+  var mn = /^([pf]):([^:]+):name$/.exec(k);
+  if (mn[1] === "f" && !qe.dyn["p:" + id + ":name"]) return; /* the card is an extra copy when only the showcase is edited */
+  $$('[data-qe="p:' + id + ':name"],[data-qe="f:' + id + ':name"]').forEach(function (o) { if (!o.isContentEditable && o.textContent !== txt) o.textContent = txt; });
+  $$('.tile[data-id="' + id + '"]').forEach(function (t) {
+    $$(".live-pill", t).forEach(function (a) { a.setAttribute("aria-label", "Open " + txt + " live (opens in a new tab)"); });
+    $$(".code-link", t).forEach(function (a) { a.setAttribute("aria-label", txt + " code on GitHub (opens in a new tab)"); });
+    $$('.flip-btn[data-flip="open"]', t).forEach(function (a) { a.setAttribute("aria-label", "Show details for " + txt); });
+    $$('.flip-btn[data-flip="back"]', t).forEach(function (a) { a.setAttribute("aria-label", "Show summary for " + txt); });
+  });
+  $$('#showGrid .show-tile').forEach(function (t) {
+    if (!t.querySelector('[data-qe="f:' + id + ':name"]')) return;
+    t.setAttribute("aria-label", (t.tagName === "A" ? "Open " + txt + " live (opens in a new tab)" : txt + " preview"));
+  });
+}
+function qeCancel() {
+  var ed = qeEdit; if (!ed) return;
+  qeEdit = null;
+  var el = ed.el;
+  el.removeAttribute("contenteditable"); el.removeAttribute("spellcheck"); el.removeAttribute("enterkeyhint");
+  el.removeAttribute("role"); el.removeAttribute("aria-multiline");
+  if (ed.isName) { buildHeroName(data.name); sizeRole(); }
+  else { el.textContent = ed.raw; qeRestore(ed); }
+  if (ed.isName || ed.key === "moreTitle") el.removeAttribute("data-qe");
+}
+function qeDocKey(e) {
+  var ed = qeEdit;
+  if (ed && qeIn(ed.el)) {
+    if (e.key === "Enter" && (!e.shiftKey || ed.oneLine)) {
+      e.preventDefault();
+      if (e.shiftKey) return;
+      qeEnd();
+      if (document.activeElement === ed.el) ed.el.blur();
+      return;
+    }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); qeCancel(); ed.el.blur(); return; }
+    if (e.key === "Tab") {
+      /* move to the next text and keep editing, like a form */
+      e.preventDefault(); e.stopPropagation();
+      var cur = ed.el;
+      qeEnd();
+      qeTab(cur, e.shiftKey);
+      return;
+    }
+    return;
+  }
+  if (!qeOn || !e.target || !e.target.getAttribute) return;
+  /* in edit mode a focused text is being edited: Enter starts it, Tab moves on and starts the next one */
+  var f = e.target.closest ? e.target.closest("[data-qe]") : null;
+  if (!f || f.isContentEditable) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); qeBegin(f); }
+  else if (e.key === "Tab") { e.preventDefault(); e.stopPropagation(); qeTab(f, e.shiftKey); }
+}
+function qeTab(from, back) {
+  var list = $$("[data-qe]").filter(function (el) {
+    if (el.closest("#qeBar, #a11yPanel, [aria-hidden='true']")) return false;
+    var r = el.getBoundingClientRect(); return r.width > 2 || r.height > 2;
+  });
+  if (!list.length) return;
+  var i = list.indexOf(from);
+  var next = list[(i + (back ? -1 : 1) + list.length) % list.length];
+  if (!next) return;
+  qeFocusLock = true;
+  qeBegin(next);
+  qeFocusLock = false;
+}
+/* Edit mode: a click never follows a link, flips a card, or opens a node. Text only. */
+function qeGuardClick(e) {
+  var t = e.target; if (!t || !t.closest) return;
+  if (!qeOn) return;
+  if (qeEdit && (t === qeEdit.el || qeEdit.el.contains(t))) { e.stopPropagation(); return; }
+  if (t.closest("#a11yPanel, #a11yBtn, #qeBtn, #qeBar")) return;
+  var field = t.closest("[data-qe]");
+  if (field && !t.closest(".tile")) {
+    /* page text: let the click focus it, then edit. Only stop links and buttons. */
+    if (t.closest("a.quiet")) return; /* Explore stays a plain scroll link */
+    if (t.closest("a,button")) e.preventDefault();
+    /* the page's own handlers (hero card, reveal) must not act on this click */
+    return;
+  }
+  if (t.closest(".tile")) {
+    /* a card never flips or opens a link in edit mode; a text click still focuses the text */
+    if (!field || t.closest("a,button")) e.preventDefault();
+    return;
+  }
+  if (t.closest(".flag a, .show-tile, #xsec, #tlWrap")) { e.preventDefault(); e.stopPropagation(); }
+}
+var qeFocusLock = false;
+function qeFocusIn(e) {
+  var t = e.target; if (!t || !t.getAttribute) return;
+  if (qeEdit && t === qeEdit.el) return;
+  if (!qeOn || qeFocusLock) return;
+  if (t.isContentEditable) return;
+  var f = t.closest("[data-qe]");
+  if (!f || f !== t) return;
+  if (t.tagName === "A" && t.closest(".show-tile")) return;
+  if (qeEdit) qeEnd();
+  qeBegin(t);
+}
+/* a tap on a text block (for example on a phone, where a tap does not focus it) */
+function qePointerUp(e) {
+  if (!qeOn || qeEdit) return;
+  var t = e.target; if (!t || !t.closest) return;
+  if (t.closest("#a11yPanel, #a11yBtn, #qeBtn, #qeBar")) return;
+  var f = t.closest("[data-qe]");
+  if (!f) return;
+  if (t.closest("a.quiet")) return;
+  if (!f.isContentEditable) qeBegin(f);
+}
+function qeFocusOut(e) {
+  var ed = qeEdit; if (!ed || e.target !== ed.el) return;
+  if (e.relatedTarget && ed.el.contains(e.relatedTarget)) return;
+  qeEnd();
+}
+function qeInput(e) {
+  var ed = qeEdit; if (!ed || e.target !== ed.el) return;
+  /* live count only; the store happens at the end of the edit */
+  qeCountText();
+}
+function qeStatus(msg) { var s = $("#qeStatus"); if (s) s.textContent = msg || ""; }
+function qeFlash(btn, label) {
+  if (!btn) return;
+  if (!btn.__label) btn.__label = btn.textContent;
+  btn.textContent = label;
+  clearTimeout(btn.__t);
+  btn.__t = setTimeout(function () { btn.textContent = btn.__label; }, 1500);
+}
+
+/* BAR BUTTONS */
+function qeVisibleText() {
+  var out = [];
+  $$("[data-qe]").forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    var cs = getComputedStyle(el);
+    if (cs.visibility === "hidden" || cs.display === "none") return;
+    if (el.getClientRects().length === 0) return;
+    var txt;
+    if (el.querySelector("[data-nd]") || el.getAttribute("data-qe") === "fbBtn") {
+      var tmp = el.cloneNode(true); $$("[data-nd]", tmp).forEach(function (a) { a.remove(); });
+      txt = tmp.textContent;
+    } else txt = el.textContent;
+    var v = String(txt || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+    if (v) out.push(v);
+  });
+  return out.join("\n\n");
+}
+function qeChanges() {
+  var out = [], seen = {};
+  /* in page order first, so the list reads like the page */
+  $$("[data-qe]").forEach(function (el) {
+    var k = el.getAttribute("data-qe");
+    if (!k || seen[k] || qeIsDyn(k)) return;
+    seen[k] = 1;
+    var base = k === "name" ? DEFAULT_TITLE : (k === "moreTitle" ? qeOrig("moreTitle") : qeOrig(k));
+    if (k in qe.json && !qeSame(qe.json[k], base)) out.push(k + ": " + base + "  ->  " + qe.json[k]);
+  });
+  Object.keys(qe.dyn).forEach(function (k) {
+    if (!qeSame(qe.dyn[k], qeDynBase(k))) out.push(k + ": " + qeDynBase(k) + "  ->  " + qe.dyn[k]);
+  });
+  return out;
+}
+function qeCopyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return qeCopyOld(text); });
+  }
+  return Promise.resolve(qeCopyOld(text));
+}
+function qeCopyOld(text) {
+  try {
+    var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand("copy"); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
+function qeJs(v) {
+  if (Array.isArray(v)) return "[" + v.map(qeJs).join(", ") + "]";
+  if (v && typeof v === "object") {
+    return "{ " + Object.keys(v).map(function (k) {
+      var kk = /^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k);
+      return kk + ": " + qeJs(v[k]);
+    }).join(", ") + " }";
+  }
+  if (typeof v === "string") return JSON.stringify(v).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  return String(v);
+}
+function qeDataOut() {
+  var out = JSON.parse(JSON.stringify(DEFAULTS));
+  out.title = data.title || out.title;
+  out.name = qeGet("name") || out.name;
+  out.tagline = qeGet("tagline") || out.tagline;
+  out.projects.forEach(function (p) {
+    p.name = qeGet("p:" + p.id + ":name");
+    p.desc = qeGet("p:" + p.id + ":desc");
+    if (qe.dyn["f:" + p.id + ":name"] !== undefined) p.name = qe.dyn["f:" + p.id + ":name"];
+    if (qe.dyn["f:" + p.id + ":desc"] !== undefined) p.desc = qe.dyn["f:" + p.id + ":desc"];
+  });
+  /* showcase slots and nodes have no place in data.js, so they are listed here as notes */
+  return out;
+}
+function qeFile() {
+  var out = qeDataOut();
+  var lines = [];
+  lines.push("// " + (out.title || "site") + " data. Put this file as data.js in the repo root and commit it on GitHub to publish.");
+  lines.push("// roles: the words that cycle in the hero pill. Start a word with ~ when it is an adjective.");
+  lines.push("// showcase: the 2x2 square at the top. Each slot names a project and its clip (animated WebP or still image).");
+  lines.push("// track: the filter group a project sits in under More builds: \"games\", \"stem\" or \"tools\".");
+  lines.push("// Saved from Quick edit on " + new Date().toISOString().slice(0, 10) + ".");
+  var extra = [];
+  Object.keys(qe.dyn).forEach(function (k) {
+    if (/^[xf]:/.test(k)) { var v = qeGet(k); if (!qeSame(v, qeDynBase(k))) extra.push("//   " + k + ": " + JSON.stringify(v)); }
+  });
+  if (extra.length) { lines.push("// Other text you changed in Quick edit (not read from this file):"); lines = lines.concat(extra); }
+  lines.push("(function () {");
+  lines.push("const DEFAULTS = {");
+  var keys = Object.keys(out);
+  keys.forEach(function (k, i) {
+    var comma = i < keys.length - 1 ? "," : "";
+    var v = out[k];
+    if (Array.isArray(v) && v.length && typeof v[0] === "object") {
+      lines.push("  " + k + ": [");
+      v.forEach(function (o, j) { lines.push("    " + qeJs(o) + (j < v.length - 1 ? "," : "")); });
+      lines.push("  ]" + comma);
+    } else lines.push("  " + k + ": " + qeJs(v) + comma);
+  });
+  lines.push("};");
+  lines.push("window.SITE_DATA = DEFAULTS;");
+  lines.push("})();");
+  return lines.join("\n") + "\n";
+}
+function qeDownload(name, text, type) {
+  var blob = new Blob([text], { type: type || "text/plain" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a"); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+function qeSet(on) {
+  on = !!on;
+  if (on === qeOn) return;
+  if (!on && qeEdit) qeEnd();
+  qeOn = on;
+  document.body.classList.toggle("qe-on", on);
+  var btn = $("#qeBtn"); if (btn) btn.setAttribute("aria-pressed", String(on));
+  var bar = $("#qeBar"); if (bar) bar.hidden = !on;
+  if (on) {
+    setPanel(false);
+    var gp = $("#grid");
+    if (gp) $$(".tile.flipped", gp).forEach(function (t) { t.classList.remove("flipped"); });
+    /* the More heading gets a span, so its words can be clicked like the other texts */
+    var mh = $("#moreTitle");
+    if (mh && !mh.querySelector("[data-qe]")) {
+      var sp = document.createElement("span");
+      sp.setAttribute("data-qe", "moreTitle");
+      sp.textContent = mh.textContent;
+      mh.textContent = "";
+      mh.appendChild(sp);
+    }
+    /* keyboard: every text in the page is a tab stop in edit mode */
+    $$("[data-qe]").forEach(function (el) {
+      if (!el.hasAttribute("tabindex")) { el.setAttribute("data-qe-ti", "1"); el.setAttribute("tabindex", "0"); }
+    });
+    qeCountText();
+    tick(720);
+  } else {
+    $$("[data-qe-ti]").forEach(function (el) { el.removeAttribute("tabindex"); el.removeAttribute("data-qe-ti"); });
+    qeStatus("");
+    /* back to the normal page: the More heading is plain text again, and no card stays tilted */
+    var mt = $("#moreTitle");
+    if (mt) { if (mt.getAttribute("data-qe")) mt.removeAttribute("data-qe"); mt.textContent = qeGet("moreTitle"); }
+    var tilt = $("#xsecTilt"); if (tilt) tilt.style.transform = "";
+    /* let the last click settle, then give cards their normal tap-to-flip back */
+
+  }
+}
+function qeReset() {
+  if (qeEdit) {
+    qeEdit.el.removeAttribute("contenteditable"); qeEdit.el.removeAttribute("spellcheck"); qeEdit.el.removeAttribute("enterkeyhint");
+    qeEdit.el.removeAttribute("role"); qeEdit.el.removeAttribute("aria-multiline");
+    qeEdit = null;
+  }
+  qe.json = {}; qe.dyn = {}; qe.tailor = false;
+  pref(QE_KEY, ""); try { localStorage.removeItem(QE_KEY); } catch (e) {}
+  /* text the page had at load: the current text minus the draft */
+  var base = {};
+  Object.keys(QE_ORIG || {}).forEach(function (k) { base[k] = QE_ORIG[k]; });
+  data.name = DEFAULT_TITLE;
+  buildHeroName(data.name); sizeRole(); qeUpdateTitle();
+  $$("[data-qe]").forEach(function (el) {
+    if (el.isContentEditable) return;
+    var k = el.getAttribute("data-qe");
+    if (!k || qeIsDyn(k) || k === "moreTitle") return;
+    var v = base[k] === undefined ? qeOrig(k) : base[k];
+    if (el.querySelector(".vh")) { el.querySelector(".vh").textContent = v; return; }
+    if (el.querySelector("[data-nd]")) { qeSetMixed(el, v); return; }
+    el.textContent = v;
+  });
+  contactEmail = base.email || qeOrig("email");
+  var ml = $("#mailLink"); if (ml) { ml.textContent = contactEmail; ml.href = "mailto:" + contactEmail; }
+  /* put the More heading back to plain text, then let the count set it */
+  var mh = $("#moreTitle");
+  if (mh) { if (mh.getAttribute("data-qe")) mh.removeAttribute("data-qe"); mh.textContent = qeOrig("moreTitle"); }
+  syncMoreHeading();
+  /* keep the node buttons, refresh their words */
+  fillXsec();
+  renderShowcase(); renderFlagships(); renderFilters(); renderBuilds();
+  /* a flipped card opens in edit mode: the first card upright again (it showed its back text) */
+  $$("#grid .tile.flipped").forEach(function (t) {
+    t.classList.remove("flipped");
+    var fr = $(".face.front", t), bk = $(".face.back", t);
+    if (fr) { fr.setAttribute("aria-hidden", "false"); fr.removeAttribute("inert"); }
+    if (bk) { bk.setAttribute("aria-hidden", "true"); bk.setAttribute("inert", ""); }
+    var ob = fr ? $('.flip-btn[data-flip="open"]', fr) : null; if (ob) ob.setAttribute("aria-expanded", "false");
+  });
+  qeCountText();
+}
+function initQuickEdit() {
+  var btn = $("#qeBtn"), bar = $("#qeBar");
+  if (!btn || !bar) return;
+  qeLoad();
+  btn.addEventListener("click", function () { qeSet(!qeOn); tick(640); });
+  document.addEventListener("click", qeGuardClick, true);
+  document.addEventListener("click", qeGuardClick, false);
+  document.addEventListener("pointerup", qePointerUp, true);
+  document.addEventListener("focusin", qeFocusIn, true);
+  document.addEventListener("focusout", qeFocusOut, true);
+  document.addEventListener("input", qeInput, true);
+  document.addEventListener("keydown", qeDocKey, true);
+  var copy = $("#qeCopy"), copyAll = $("#qeCopyAll"), save = $("#qeSave"), reset = $("#qeReset"), done = $("#qeDone");
+  if (copy) copy.addEventListener("click", function () {
+    if (qeEdit) qeEnd();
+    var txt = qeVisibleText();
+    qeCopyText(txt).then(function (ok) { qeFlash(copy, ok ? "Copied" : "Copy failed"); qeStatus(ok ? "Page text copied" : "Could not copy"); tick(820); });
+  });
+  if (copyAll) copyAll.addEventListener("click", function () {
+    if (qeEdit) qeEnd();
+    var list = qeChanges();
+    if (!list.length) { qeFlash(copyAll, "No changes yet"); qeStatus("No changes yet"); return; }
+    qeCopyText(list.join("\n")).then(function (ok) {
+      qeFlash(copyAll, ok ? "Copied " + list.length : "Copy failed");
+      qeStatus(ok ? list.length + (list.length === 1 ? " change copied" : " changes copied") : "Could not copy"); tick(820);
+    });
+  });
+  if (save) save.addEventListener("click", function () {
+    if (qeEdit) qeEnd();
+    var name = String(DEFAULTS.title || data.title || "site").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "site";
+    var file = name + "-data.js";
+    qeDownload(file, qeFile(), "text/javascript");
+    qeFlash(save, "Saved " + file);
+    qeStatus("Saved " + file + (qe.tailor ? ". The file leaves out the email and form link." : ". Replace data.js with it and commit to publish.")); tick(820);
+  });
+  if (reset) reset.addEventListener("click", function () { qeReset(); qeFlash(reset, "Reset"); qeStatus("Text is back to data.js"); tick(520); });
+  if (done) done.addEventListener("click", function () {
+    qeSet(false);
+    var b = $("#qeBtn"); if (b) b.focus({ preventScroll: true });
+  });
+}
+/* Apply the saved draft text to the page before the first paint. */
+function qeApplySaved() {
+  if (qe.json.name !== undefined) data.name = qe.json.name;
+  if (qe.json.email !== undefined) contactEmail = qe.json.email;
+  /* the starting text is taken before any saved text goes on the page */
+  QE_ORIG = null;
+}
 /* hero name: one span per letter, so the letters can bounce one after another on hover */
 function buildHeroName(name) {
   var nm = $("#heroName"); if (!nm) return;
@@ -937,12 +1681,12 @@ function buildHeroName(name) {
   }
 }
 function fillHero() {
+  if (qe.json.name !== undefined && !qeIn($("#heroName"))) data.name = qe.json.name;
+  if (qe.json.email !== undefined) contactEmail = qe.json.email;
   buildHeroName(data.name);
-  var tl = $("#tagline"); if (tl) tl.textContent = data.tagline;
-  var n = data.projects.length;
-  var allLive = n > 0 && data.projects.every(function (p) { return safeUrl(p.live); });
+  var tl = $("#tagline"); if (tl && !qeIn(tl)) tl.textContent = qeGet("tagline");
   var sub = $("#heroSub");
-  if (sub) sub.textContent = n + " projects, " + (allLive ? "all live in your browser. " : "built for the browser. ") + "No installs.";
+  if (sub && !qeIn(sub)) sub.textContent = qeGet("heroSub");
   var mail = $("#mailLink");
   if (mail) { mail.textContent = contactEmail; mail.href = "mailto:" + contactEmail; }
   var form = $("#formLink");
@@ -1057,11 +1801,12 @@ function renderShowcase() {
     }
     var live = safeUrl(p.live);
     var clip = still() ? safeImg(p.thumb) : (safeImg(slot.clip) || safeImg(p.thumb));
+    var nm = qeT("f:" + p.id + ":name", qeT("p:" + p.id + ":name", p.name));
     var img = clip ? '<img src="' + esc(clip) + '" alt="" loading="eager" decoding="async">' : "";
-    var tag = '<span class="show-tag">' + esc(p.name) + ' <span class="arr" aria-hidden="true">↗</span></span>';
+    var tag = '<span class="show-tag"><span data-qe="f:' + esc(p.id) + ':name">' + esc(nm) + '</span> <span class="arr" data-nd aria-hidden="true">↗</span></span>';
     return live
-      ? '<a class="show-tile" href="' + esc(live) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(p.name) + ' live (opens in a new tab)">' + img + tag + '</a>'
-      : '<div class="show-tile" role="img" aria-label="' + esc(p.name) + ' preview">' + img + tag + '</div>';
+      ? '<a class="show-tile" href="' + esc(live) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(nm) + ' live (opens in a new tab)">' + img + tag + '</a>'
+      : '<div class="show-tile" role="img" aria-label="' + esc(nm) + ' preview">' + img + tag + '</div>';
   }).join("");
 }
 
@@ -1087,22 +1832,28 @@ function xsecTick() { if (!hovered && !pinned && !still() && !document.hidden &&
 function startXsec() { clearInterval(xsecTimer); if (still()) return; xsecTimer = setInterval(xsecTick, 5000); }
 function fillXsec() {
   var host = $("#xsecTilt"); if (!host) return;
+  /* build the nodes once; later calls only refresh their text */
+  if (xsecNodes().length) {
+    NODES.forEach(function (it, i) {
+      $$('#xsecTilt .xnode[data-node="' + i + '"] [data-qe]').forEach(function (el) {
+        if (el.isContentEditable) return;
+        var k = el.getAttribute("data-qe");
+        el.textContent = k === "x:" + i + ":proj" ? qeT(k, qeXsecProj(it)) : qeT(k, it[k.split(":")[2]]);
+      });
+    });
+    return;
+  }
   NODES.forEach(function (it, i) {
-    var proj;
-    if (it.key === "systems") {
-      proj = "Across all " + data.projects.length + " projects";
-    } else {
-      var list = data.projects.filter(function (p) { return p.track === it.key; }).map(function (p) { return p.name; });
-      proj = list.length ? list.slice(0, 4).join(" · ") + (list.length > 4 ? " +" + (list.length - 4) : "") : "Coming soon";
-    }
+    var proj = qeT("x:" + i + ":proj", qeXsecProj(it));
+    var nm = qeT("x:" + i + ":name", it.name), ds = qeT("x:" + i + ":desc", it.desc);
     var b = document.createElement("button");
     b.type = "button";
     b.className = "xnode";
     b.dataset.node = String(i);
     b.setAttribute("aria-expanded", "false");
     b.setAttribute("aria-controls", "node-more-" + i);
-    b.innerHTML = '<span class="n-top"><span class="n-idx">' + it.idx + '</span><span class="n-name">' + esc(it.name) + '</span></span>' +
-      '<span class="n-more" id="node-more-' + i + '"><span class="n-more-in"><span class="n-desc">' + esc(it.desc) + '</span><span class="n-proj">' + esc(proj) + '</span></span></span>';
+    b.innerHTML = '<span class="n-top"><span class="n-idx">' + it.idx + '</span><span class="n-name" data-qe="x:' + i + ':name">' + esc(nm) + '</span></span>' +
+      '<span class="n-more" id="node-more-' + i + '"><span class="n-more-in"><span class="n-desc" data-qe="x:' + i + ':desc">' + esc(ds) + '</span><span class="n-proj" data-qe="x:' + i + ':proj">' + esc(proj) + '</span></span></span>';
     host.appendChild(b);
   });
 }
@@ -1194,10 +1945,11 @@ function renderFlagships() {
       p.bug ? '<div><dt>Hardest bug</dt><dd>' + esc(p.bug) + '</dd></div>' : "",
       p.learned ? '<div><dt>What I learned</dt><dd>' + esc(p.learned) + '</dd></div>' : ""
     ].join("");
-    var play = "Open " + p.name;
+    var pn = qeT("f:" + p.id + ":name", p.name), pd = qeT("f:" + p.id + ":desc", p.desc);
+    var play = "Open " + pn;
     return '<article class="flag reveal" style="--rd:' + (i * 60) + 'ms">' +
-      '<div class="flag-head"><h3>' + esc(p.name) + '</h3><span class="tk">' + esc([TRACKS[p.track] || "", monthYear(p.updated)].filter(Boolean).join(" · ")) + '</span></div>' +
-      '<p class="flag-desc">' + esc(p.desc) + '</p>' +
+      '<div class="flag-head"><h3><span class="field" data-qe="f:' + esc(p.id) + ':name">' + esc(pn) + '</span></h3><span class="tk">' + esc([TRACKS[p.track] || "", monthYear(p.updated)].filter(Boolean).join(" · ")) + '</span></div>' +
+      '<p class="flag-desc"><span class="field" data-qe="f:' + esc(p.id) + ':desc">' + esc(pd) + '</span></p>' +
       (story ? '<dl class="story">' + story + '</dl>' : "") +
       '<div class="flag-links">' +
         (live ? '<a class="btn" href="' + esc(live) + '" target="_blank" rel="noopener">' + esc(play) + ' <span class="arr" aria-hidden="true">↗</span></a>' : "") +
@@ -1222,12 +1974,14 @@ function renderFilters() {
   Object.keys(TRACKS).forEach(function (k) { counts[k] = 0; });
   list.forEach(function (p) { if (counts[p.track] !== undefined) counts[p.track]++; });
   if (track !== "all" && !counts[track]) track = "all";
-  var filters = [["all", "All"]].concat(Object.keys(TRACKS).map(function (k) { return [k, TRACKS[k]]; }));
+  var tracks = Object.keys(TRACKS);
+  var filters = [["all", "All", "r:-1"]].concat(tracks.map(function (k, ti) { return [k, qeT("r:" + ti, TRACKS[k]), "r:" + ti]; }));
   host.innerHTML = filters.filter(function (pair) {
     return pair[0] === "all" || counts[pair[0]] > 0;
   }).map(function (pair) {
     var k = pair[0], label = pair[1], n = counts[k], on = track === k;
-    return '<button type="button" class="chip' + (on ? " on" : "") + '" data-track="' + k + '" aria-pressed="' + on + '" aria-label="' + label + ', ' + n + (n === 1 ? " project" : " projects") + '">' + label + '<span class="n" aria-hidden="true">' + n + '</span></button>';
+    var lab = '<span' + (pair[2] !== "r:-1" ? ' data-qe="' + pair[2] + '"' : '') + '>' + esc(label) + '</span>';
+    return '<button type="button" class="chip' + (on ? " on" : "") + '" data-track="' + k + '" aria-pressed="' + on + '" aria-label="' + esc(label) + ', ' + n + (n === 1 ? " project" : " projects") + '">' + lab + '<span class="n" aria-hidden="true">' + n + '</span></button>';
   }).join("");
 }
 /* section heading: "Eleven more builds." normally, "Search results." while searching all projects */
@@ -1237,9 +1991,9 @@ function syncMoreHeading() {
   moreTitleEl = moreTitleEl || $("#moreTitle");
   var q = query.trim();
   if (moreEyebrowEl) moreEyebrowEl.textContent = q ? "Search" : "More builds";
-  if (moreTitleEl) {
+  if (moreTitleEl && !qeIn(moreTitleEl)) {
     var mc = moreList().length;
-    moreTitleEl.textContent = q ? "Search results." : (NUM_WORDS[mc] || mc) + " more builds.";
+    moreTitleEl.textContent = q ? "Search results." : ((qe.json.moreTitle !== undefined) ? qe.json.moreTitle : (NUM_WORDS[mc] || mc) + " more builds.");
   }
 }
 function currentList() {
@@ -1269,14 +2023,17 @@ function syncViewSeg() {
 }
 function linkButtons(p) {
   var live = safeUrl(p.live), repo = safeUrl(p.repo);
-  return (live ? '<a class="live-pill" href="' + esc(live) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(p.name) + ' live (opens in a new tab)">Open <span aria-hidden="true">↗</span></a>' : "") +
-    (repo ? '<a class="code-link" href="' + esc(repo) + '" target="_blank" rel="noopener" aria-label="' + esc(p.name) + ' code on GitHub (opens in a new tab)">Code</a>' : "");
+  var pn = qeT("p:" + p.id + ":name", p.name);
+  return (live ? '<a class="live-pill" href="' + esc(live) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(pn) + ' live (opens in a new tab)">Open <span aria-hidden="true">↗</span></a>' : "") +
+    (repo ? '<a class="code-link" href="' + esc(repo) + '" target="_blank" rel="noopener" aria-label="' + esc(pn) + ' code on GitHub (opens in a new tab)">Code</a>' : "");
 }
 function tileCard(p, i) {
       var thumb = safeImg(p.thumb), live = safeUrl(p.live);
+      var pn = qeT("p:" + p.id + ":name", p.name), pd = qeT("p:" + p.id + ":desc", p.desc);
+      var nk = 'p:' + p.id + ':name', dk = 'p:' + p.id + ':desc';
       var pic = thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async">' : "";
       var media = live
-        ? '<a class="tile-img" href="' + esc(live) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(p.name) + ' live (opens in a new tab)">' + pic + '</a>'
+        ? '<a class="tile-img" href="' + esc(live) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(pn) + ' live (opens in a new tab)">' + pic + '</a>'
         : '<div class="tile-img">' + pic + '</div>';
       var stack = (p.stack || []).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join("");
       var detail = [
@@ -1284,20 +2041,20 @@ function tileCard(p, i) {
         '<dt>Updated</dt><dd>' + esc(monthYear(p.updated) || "—") + '</dd>',
         stack ? '<dt>Stack</dt><dd><span class="stack-tags">' + stack + '</span></dd>' : ""
       ].join("");
-      var frontBtn = '<button type="button" class="flip-btn" data-flip="open" aria-expanded="false" aria-label="Show details for ' + esc(p.name) + '">Details <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3.5M20 15a8 8 0 0 1-14 3.5M18 3v3.5h-3.5M6 21v-3.5h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-      var backBtn = '<button type="button" class="flip-btn" data-flip="back" aria-label="Show summary for ' + esc(p.name) + '">Back <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      var frontBtn = '<button type="button" class="flip-btn" data-flip="open" aria-expanded="false" aria-label="Show details for ' + esc(pn) + '">Details <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3.5M20 15a8 8 0 0 1-14 3.5M18 3v3.5h-3.5M6 21v-3.5h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      var backBtn = '<button type="button" class="flip-btn" data-flip="back" aria-label="Show summary for ' + esc(pn) + '">Back <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
       return '<article class="tile reveal" data-id="' + esc(p.id) + '" style="--rd:' + (Math.min(i, 8) * 35) + 'ms">' +
         '<div class="inner">' +
           '<div class="face front">' + media +
             '<div class="tile-body">' +
-              '<div class="tile-head"><h3>' + esc(p.name) + '</h3><span class="tile-track">' + esc(TRACKS[p.track] || "") + '</span></div>' +
-              '<p>' + esc(p.desc) + '</p>' +
+              '<div class="tile-head"><h3><span class="field" data-qe="' + esc(nk) + '">' + esc(pn) + '</span></h3><span class="tile-track">' + esc(TRACKS[p.track] || "") + '</span></div>' +
+              '<p class="desc-hide">' + esc(pd) + '</p><p><span class="field" data-qe="' + esc(dk) + '">' + esc(pd) + '</span></p>' +
               '<div class="tile-links">' + linkButtons(p) + frontBtn + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="face back" inert aria-hidden="true">' +
-            '<div class="back-head"><h3>' + esc(p.name) + '</h3>' + backBtn + '</div>' +
-            '<p class="back-desc">' + esc(p.desc) + '</p>' +
+            '<div class="back-head"><h3>' + esc(pn) + '</h3>' + backBtn + '</div>' +
+            '<p class="back-desc desc-hide">' + esc(pd) + '</p>' +
             '<dl class="spec">' + detail + '</dl>' +
             '<div class="tile-links">' + linkButtons(p) + '</div>' +
           '</div>' +
@@ -1321,7 +2078,7 @@ function renderBuilds() {
     if (tbody) tbody.innerHTML = list.map(function (p) {
       var date = monthYear(p.updated);
       return '<tr>' +
-        '<th scope="row"><span class="pname">' + esc(p.name) + '</span><span class="pdesc">' + esc(p.desc) + '</span></th>' +
+        '<th scope="row"><span class="pname field" data-qe="p:' + esc(p.id) + ':name">' + esc(qeT("p:" + p.id + ":name", p.name)) + '</span><span class="pdesc field" data-qe="p:' + esc(p.id) + ':desc">' + esc(qeT("p:" + p.id + ":desc", p.desc)) + '</span></th>' +
         '<td><span class="ptrack">' + esc(TRACKS[p.track] || "") + '</span></td>' +
         '<td><span class="pdate">' + esc(date || "—") + '</span></td>' +
         '<td><div class="plinks">' + linkButtons(p) + '</div></td>' +
@@ -1524,6 +2281,7 @@ function focusSearch() {
 function initFlip() {
   var grid = $("#grid"); if (!grid) return;
   grid.addEventListener("click", function (e) {
+    if (qeOn) return; /* edit mode shows the text only */
     if (e.target.closest("a")) return; /* links open live or code, they do not flip */
     var tile = e.target.closest(".tile"); if (!tile) return;
     var fromBtn = e.target.closest(".flip-btn");
@@ -1694,6 +2452,7 @@ function initSteps() {
 }
 
 function init() {
+  qeApplySaved();
   fillHero();
   renderShowcase();
   renderFlagships();
@@ -1714,6 +2473,7 @@ function init() {
   initSort();
   initNameBounce();
   initPaperTilt();
+  initQuickEdit();
   observeReveals();
   window.addEventListener("resize", function () { positionSegs(); sizeRole(); tlResize(); queueProgress(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { positionSegs(); sizeRole(); });
@@ -1844,6 +2604,7 @@ function init() {
       if (keysList && !keysList.hidden) { setKeys(false); keysTrigger.focus(); return; }
       if (panel && !panel.hidden) { setPanel(false); a11yBtn.focus(); return; }
       if (pinned) { pinned = false; pinnedIdx = -1; return; }
+      if (qeOn) { qeSet(false); var qb = $("#qeBtn"); if (qb) qb.focus({ preventScroll: true }); return; }
       return;
     }
     if ((e.metaKey || e.ctrlKey) && (e.key || "").toLowerCase() === "k") {
@@ -1853,8 +2614,14 @@ function init() {
       return;
     }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (qeOn && (k === "a" || k === "t" || k === "/")) return;
     if (sortList && !sortList.hidden) return;
     var k = (e.key || "").toLowerCase();
+    if (k === "e") {
+      if (qeOn || typing || (e.target && e.target.isContentEditable)) return;
+      if (document.activeElement && document.activeElement.isContentEditable) return;
+      e.preventDefault(); qeSet(true); return;
+    }
     if (k === "a") { e.preventDefault(); togglePanel(); }
     else if (k === "t") { setTheme(root.dataset.theme === "light" ? "dark" : "light"); tick(640); }
     else if (k === "/") { e.preventDefault(); setPanel(false); focusSearch(); }
@@ -1863,6 +2630,24 @@ function init() {
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
+/* a saved draft with names, nodes or tracks gets painted after init */
+function qeRestoreDynamic() {
+  if (qe.tailor || Object.keys(qe.dyn).length) {
+    setTheme(pref(THEME_KEY) || root.dataset.theme || "dark", false);
+    setMotion(pref(MOTION_KEY) || "full", false);
+    syncColorUI();
+  }
+  if (Object.keys(qe.dyn).length) {
+    renderShowcase(); renderFlagships(); renderFilters();
+    fillXsec();
+    renderBuilds();
+  }
+  if (qe.json.name !== undefined) { buildHeroName(qeGet("name")); sizeRole(); qeUpdateTitle(); }
+  if (qe.json.moreTitle !== undefined) syncMoreHeading();
+  qeCountText();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", qeRestoreDynamic);
+else qeRestoreDynamic();
 })();
 </script>
 </body>
