@@ -2,23 +2,8 @@
 // roles: the words that cycle in the hero pill. Start a word with ~ when it is an adjective.
 // showcase: the 2x2 square at the top. Each slot names a project and its clip (animated WebP or still image).
 // track: the filter group a project sits in under More builds: "games", "stem" or "tools".
-// heroSub: the line under the hero title, if you changed it in Quick edit.
-// text: fixed page text you changed in Quick edit (found in index.html and data.js, by key).
-// Saved from Quick edit on 2027-01-01.
-// Other text you changed in Quick edit (not read from this file):
-//   f:vector:desc: "FPS aim trainer with various weapons, difficulty, and training drills, including full combat simulations."
-//   f:starfall:why: "I wanted to play some sort of arcade space shooter like Galaga, but couldn't find one. This led me to try to build one with better visuals and mechanics as one of my very first projects."
-//   f:starfall:bug: "Certain touch controls crashed the game on mobile, so I had to rework how the game handled touch input."
-//   f:starfall:learned: "I learnt how to get a game to work across all platforms and devices while preventing new added features from breaking preexisting functional ones."
-//   f:malform:why: "I wanted a game that allowed you to shoot endless waves while collecting upgrades along the way as the game became progressively harder."
-//   f:malform:bug: "The boss scheduler could spawn a new boss while the previous one was still alive, so I had to fix the scheduling logic to wait until the active boss was defeated."
-//   f:malform:learned: "The game has to check the current game state, since one system can trigger something that shouldn't happen yet."
-//   f:riftline:why: "I always liked TDS games, but I wanted one with a nicer visual style and with maps that restrict you from always positioning your towers in the same area."
-//   f:riftline:bug: "Enemies could teleport off of the intended route, and tower targeting wasn't always selecting the right enemy to attack."
-//   f:riftline:learned: "The coordinates used internally in the game don't always match what shows up on screen, which taught me how important coordinate calculations are."
-//   f:vector:why: "I got tired of losing to tryhards in FPS games, so I wanted to build a tool that could help me improve my aim."
-//   f:vector:bug: "Scoping made the crosshair positioning inaccurate, especially on mobile. I had to fix the aiming coordinates were calculated."
-//   f:vector:learned: "Everything needs to use consistent positioning, and different screen sizes/input methods can expose problems that aren't noticeable on one device."
+// heroSub: optional line under the hero title. If missing, the page builds it from the project count.
+// text: fixed page text overrides, by key (for example howTitle or focusSub).
 (function () {
 const DEFAULTS = {
   title: "ncstemlabs",
