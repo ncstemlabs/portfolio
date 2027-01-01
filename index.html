@@ -294,6 +294,7 @@ html.js[data-motion="full"] .reveal.in{animation:rise .65s var(--ease) both;anim
 .tl-btn:hover .tl-title{background-size:100% 1.5px}
 .tl-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
 .tl-step.open .tl-panel{grid-template-rows:1fr}
+.tl-panel p{min-height:1.45em}
 .tl-panel > div{min-height:0;overflow:hidden}
 .tl-panel p{margin:0;padding-top:.45rem;font-size:.82rem;color:var(--muted);text-align:center;line-height:1.45}
 .tl-orb{position:absolute;left:0;top:0;width:62px;height:62px;margin:-31px 0 0 -31px;pointer-events:none;z-index:6;opacity:0;transform:scale(.55);transition:opacity .16s var(--ease),transform .22s var(--spring)}
@@ -480,6 +481,19 @@ body.qe-on .tile [data-qe]:focus{outline-offset:-4px}
 body.ncap.qe-on [data-qe]{text-transform:none;letter-spacing:0;background:none;-webkit-text-fill-color:currentColor;background-image:none !important;background-size:auto !important}
 body.ncap.qe-on [data-qe]::before,body.ncap.qe-on [data-qe]::after,body.ncap.qe-on .flag-head h3::after{content:none !important}
 body.qe-on .tile:not(.flipped) .field[data-qe$=":back"]{display:none}
+/* how I build: in edit mode the steps become one text block: number, heading, note for each step */
+.tl-qe{display:none}
+body.qe-on .tl-wrap .tl-qe{display:grid;gap:.9rem;margin:1.2rem 0 0;padding:0;position:relative;z-index:7}
+body.qe-on .tl-wrap .tl-qe .tl-qe-row{display:flex;gap:.8rem;align-items:flex-start;text-align:left;padding:.75rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+body.qe-on .tl-wrap .tl-qe .tl-qe-num{flex:0 0 auto;font-size:.72rem;font-weight:650;letter-spacing:.03em;color:var(--muted);padding-top:.15rem;font-variant-numeric:tabular-nums}
+body.qe-on .tl-wrap .tl-qe .tl-qe-col{flex:1 1 auto;min-width:0}
+body.qe-on .tl-wrap .tl-qe .tl-qe-head{display:block;font-family:inherit}
+body.qe-on .tl-wrap .tl-qe p{margin:0;text-align:left;color:var(--text)}
+body.qe-on .tl-wrap .tl-qe .tl-qe-note{margin-top:.3rem}
+body.qe-on #tlWrap > .tl,body.qe-on #tlWrap > .tl-loop{display:none}
+body.qe-on #tlWrap .tl-qe .tl-title{padding-bottom:2px;border-bottom:1px solid var(--line);border-radius:4px;text-align:left;display:block;min-height:0;background:none}
+body.qe-on #tlWrap .tl-qe .tl-note{cursor:text}
+
 body.qe-on .face.back .tile-links,body.qe-on .flag-links,body.qe-on .tile-links,body.qe-on .tile-head .tile-track,body.qe-on .plinks{display:none}
 body.qe-on .tile{cursor:default;transition:none}
 body.qe-on .tile:hover{transform:none}
@@ -714,6 +728,7 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
     <p class="sub reveal" data-qe="howSub">Made with AI. Checked and tested by hand.</p>
     <div class="tl-wrap reveal" id="tlWrap">
       <p class="tl-loop-label" data-qe="tlLoop">Deployment feeds back into refinement</p>
+  <div class="tl-qe" id="tlQe"></div>
       <svg class="tl-loop" viewBox="0 0 600 50" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path d="M550 46 C550 8 450 8 450 42"/>
         <path class="tl-arrowhead" d="M450 49 L443 36.5 L457 36.5 Z"/>
@@ -721,27 +736,27 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
       <ol class="tl" id="tl">
         <li class="tl-step">
           <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-1"><span class="tl-dot">01</span><span class="tl-title" data-qe="t1">Ideation &amp; Scoping</span></button>
-          <div class="tl-panel" id="tl-panel-1"><div><p>Set the purpose, core features and scope.</p></div></div>
+          <div class="tl-panel" id="tl-panel-1"><div><p data-qe="tp1">Set the purpose, core features and scope.</p></div></div>
         </li>
         <li class="tl-step">
           <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-2"><span class="tl-dot">02</span><span class="tl-title" data-qe="t2">AI-Assisted Development</span></button>
-          <div class="tl-panel" id="tl-panel-2"><div><p>Write clear prompts. Use AI tools to build a first version.</p></div></div>
+          <div class="tl-panel" id="tl-panel-2"><div><p data-qe="tp2">Write clear prompts. Use AI tools to build a first version.</p></div></div>
         </li>
         <li class="tl-step">
           <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-3"><span class="tl-dot">03</span><span class="tl-title" data-qe="t3">Code Inspection</span></button>
-          <div class="tl-panel" id="tl-panel-3"><div><p>Read the code. Check the logic and weak spots.</p></div></div>
+          <div class="tl-panel" id="tl-panel-3"><div><p data-qe="tp3">Read the code. Check the logic and weak spots.</p></div></div>
         </li>
         <li class="tl-step">
           <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-4"><span class="tl-dot">04</span><span class="tl-title" data-qe="t4">Testing &amp; Playtesting</span></button>
-          <div class="tl-panel" id="tl-panel-4"><div><p>Run it. Test the app, find bugs and note what feels off.</p></div></div>
+          <div class="tl-panel" id="tl-panel-4"><div><p data-qe="tp4">Run it. Test the app, find bugs and note what feels off.</p></div></div>
         </li>
         <li class="tl-step">
           <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-5"><span class="tl-dot">05</span><span class="tl-title" data-qe="t5">Refinement</span></button>
-          <div class="tl-panel" id="tl-panel-5"><div><p>Fix issues, improve the feel, test again.</p></div></div>
+          <div class="tl-panel" id="tl-panel-5"><div><p data-qe="tp5">Fix issues, improve the feel, test again.</p></div></div>
         </li>
         <li class="tl-step">
           <button type="button" class="tl-btn" aria-expanded="false" aria-controls="tl-panel-6"><span class="tl-dot">06</span><span class="tl-title" data-qe="t6">Deployment &amp; Feedback</span></button>
-          <div class="tl-panel" id="tl-panel-6"><div><p>Ship it, gather feedback, plan the next update.</p></div></div>
+          <div class="tl-panel" id="tl-panel-6"><div><p data-qe="tp6">Ship it, gather feedback, plan the next update.</p></div></div>
         </li>
       </ol>
       <div class="tl-foot">
@@ -1007,7 +1022,7 @@ function observeReveals(scope) {
 
 /* quick edit: change the text on the page, then copy it, or save data.js and publish */
 var QE_KEY = "ncstemlabs-text-draft";
-var qe = { json: {}, dyn: {}, tailor: false };
+var qe = { json: {}, dyn: {}, extra: {}, tailor: false };
 var qeOn = false, qeEdit = null;
 function qeIn(el, sel) {
   var a = document.activeElement;
@@ -1035,6 +1050,13 @@ function qeDynBase(k) {
 }
 function qeT(k, fallback) { return (qeIsDyn(k) && k in qe.dyn) ? qe.dyn[k] : fallback; }
 function qePlainText(el) { return String(el.textContent || "").replace(/\u00a0/g, " "); }
+/* the hero sub line is made from the project count, unless data.js sets it */
+function qeHeroSub() {
+  if (DEFAULTS.heroSub || DEFAULTS.text && DEFAULTS.text.heroSub) return DEFAULTS.heroSub || DEFAULTS.text.heroSub;
+  var n = data.projects.length;
+  var allLive = n > 0 && data.projects.every(function (p) { return safeUrl(p.live); });
+  return n + " projects, " + (allLive ? "all live in your browser. " : "built for the browser. ") + "No installs.";
+}
 function qeDefaults() {
   /* the starting text of every key, from data.js and the page itself */
   var d = {};
@@ -1048,6 +1070,7 @@ function qeDefaults() {
   var vh = $("#xpurpose .vh"); if (vh) d["xpurpose"] = vh.textContent;
   d.name = data.name;
   d.email = contactEmail;
+  d.heroSub = qeHeroSub();
   d.flagsTitle = $("#flagsTitle") ? $("#flagsTitle").textContent : "";
   d.focusTitle = $("#focusTitle") ? $("#focusTitle").textContent : "";
   d.howTitle = $("#howTitle") ? $("#howTitle").textContent : "";
@@ -1062,18 +1085,16 @@ function qeOrig(k) {
 function qeGet(k) {
   if (k === "moreTitle") return query.trim() ? "Search results." : ("moreTitle" in qe.json ? qe.json.moreTitle : qeOrig("moreTitle"));
   if (qeIsDyn(k)) return (k in qe.dyn) ? qe.dyn[k] : qeDynBase(k);
+  if (qeExtraGet(k)) return qeExtraGet(k);
   if (k in qe.json) return qe.json[k];
-  if (k === "heroSub") {
-    var n = data.projects.length;
-    var allLive = n > 0 && data.projects.every(function (p) { return safeUrl(p.live); });
-    return n + " projects, " + (allLive ? "all live in your browser. " : "built for the browser. ") + "No installs.";
-  }
   return qeOrig(k);
 }
 function qeStore(k, v, clean) {
   /* clean: drop the edit when it is the same as the base text again */
   if (qeIsDyn(k)) {
     if (qeSame(v, qeDynBase(k))) delete qe.dyn[k]; else qe.dyn[k] = v;
+  } else if (qeExtraSet(k, v)) {
+    /* plain text (headings, sub lines) goes to the extra map and data.js */
   } else if (clean && k !== "name" && k !== "email" && qeSame(v, qeOrig(k))) {
     delete qe.json[k];
   } else qe.json[k] = v;
@@ -1086,12 +1107,13 @@ function qeCountText() {
     if (!qeSame(qe.json[k], k === "name" ? DEFAULT_TITLE : qeOrig(k))) n++;
   });
   Object.keys(qe.dyn).forEach(function (k) { if (!qeSame(qe.dyn[k], qeDynBase(k))) n++; });
+  Object.keys(qe.extra || {}).forEach(function (k) { if (!qeSame(qe.extra[k], qeOrig(k))) n++; });
   /* the edit in progress counts at once, even before you press Enter */
   var ed = qeEdit;
   if (ed && !ed.isName) {
     var v = qeInputText(ed.el).replace(/\s+$/, "");
     var base = qeIsDyn(ed.key) ? qeDynBase(ed.key) : qeOrig(ed.key);
-    var old = qeIsDyn(ed.key) ? (qe.dyn[ed.key] !== undefined ? qe.dyn[ed.key] : base) : (qe.json[ed.key] !== undefined ? qe.json[ed.key] : base);
+    var old = qeIsDyn(ed.key) ? (qe.dyn[ed.key] !== undefined ? qe.dyn[ed.key] : base) : (qe.extra && ed.key in qe.extra ? qe.extra[ed.key] : (qe.json[ed.key] !== undefined ? qe.json[ed.key] : base));
     var was = qeSame(old, base) ? 0 : 1, now = qeSame(v, base) ? 0 : 1;
     n += now - was;
   }
@@ -1100,13 +1122,45 @@ function qeCountText() {
   if (c) c.textContent = n ? n + (n === 1 ? " change" : " changes") : "No changes";
   return n;
 }
+/* plain text edits (headings, sub lines) go to data.js as an extra map: { key: text }.
+   They are stored in the same draft, so Copy all changes and Save data.js keep them. */
+function qeApplyData() {
+  /* text saved in data.js: the hero sub line, then the text map. It goes on the page at load. */
+  var hsub = DEFAULTS.heroSub || (DEFAULTS.text && DEFAULTS.text.heroSub);
+  if (hsub) { var hs = $("#heroSub"); if (hs) { if (!hs.getAttribute("data-qe")) hs.setAttribute("data-qe", "heroSub"); hs.textContent = hsub; } }
+  var tx = DEFAULTS.text;
+  if (!tx || typeof tx !== "object") return;
+  Object.keys(tx).forEach(function (k) {
+    if (typeof tx[k] !== "string" || !tx[k] || k === "heroSub") return;
+    $$('[data-qe="' + k + '"]').forEach(function (el) {
+      if (el.querySelector(".vh")) { var sp = el.querySelector(".vh"); if (sp) sp.textContent = tx[k]; return; }
+      if (el.querySelector("[data-nd]")) { qeSetMixed(el, tx[k]); return; }
+      el.textContent = tx[k];
+    });
+  });
+  /* the text in data.js is the starting text for every edit */
+  QE_ORIG = null;
+}
+function qeApplyText() { qeApplyData(); }
+function qeExtraSet(k, v) {
+  if (qeIsDyn(k) || k === "name" || k === "email" || k === "moreTitle") return false;
+  var base = qeOrig(k);
+  if (qeSame(v, base)) delete (qe.extra || {})[k]; else (qe.extra = qe.extra || {})[k] = v;
+  delete qe.json[k];
+  return true;
+}
+function qeExtraGet(k) {
+  return qe.extra && typeof qe.extra[k] === "string" && !qeSame(qe.extra[k], qeOrig(k)) ? qe.extra[k] : "";
+}
 function qeSave1() {
-  if (!Object.keys(qe.json).length && !Object.keys(qe.dyn).length && !qe.tailor) {
+  var ne = qe.extra ? Object.keys(qe.extra).filter(function (k) { return !qeSame(qe.extra[k], qeOrig(k)); }) : [];
+  if (!ne.length) qe.extra = {};
+  if (!Object.keys(qe.json).length && !Object.keys(qe.dyn).length && !ne.length && !qe.tailor) {
     pref(QE_KEY, "");
     try { localStorage.removeItem(QE_KEY); } catch (e) {}
     return;
   }
-  pref(QE_KEY, JSON.stringify({ json: qe.json, dyn: qe.dyn, tailor: qe.tailor }));
+  pref(QE_KEY, JSON.stringify({ json: qe.json, dyn: qe.dyn, extra: qe.extra, tailor: qe.tailor }));
 }
 function qeLoad() {
   var raw = pref(QE_KEY), d = null;
@@ -1114,6 +1168,7 @@ function qeLoad() {
   if (!d || typeof d !== "object") return;
   if (d.json && typeof d.json === "object") Object.keys(d.json).forEach(function (k) { if (typeof d.json[k] === "string") qe.json[k] = d.json[k]; });
   if (d.dyn && typeof d.dyn === "object") Object.keys(d.dyn).forEach(function (k) { if (typeof d.dyn[k] === "string") qe.dyn[k] = d.dyn[k]; });
+  if (d.extra && typeof d.extra === "object") Object.keys(d.extra).forEach(function (k) { if (typeof d.extra[k] === "string") { qe.extra = qe.extra || {}; qe.extra[k] = d.extra[k]; } });
   if (d.tailor === true) qe.tailor = true;
 }
 
@@ -1458,10 +1513,15 @@ function qeChanges() {
     if (!k || seen[k] || qeIsDyn(k)) return;
     seen[k] = 1;
     var base = k === "name" ? DEFAULT_TITLE : (k === "moreTitle" ? qeOrig("moreTitle") : qeOrig(k));
-    if (k in qe.json && !qeSame(qe.json[k], base)) out.push(k + ": " + base + "  ->  " + qe.json[k]);
+    if (k in qe.json && !(qe.extra && k in qe.extra) && !qeSame(qe.json[k], base)) out.push(k + ": " + base + "  ->  " + qe.json[k]);
   });
   Object.keys(qe.dyn).forEach(function (k) {
     if (!qeSame(qe.dyn[k], qeDynBase(k))) out.push(k + ": " + qeDynBase(k) + "  ->  " + qe.dyn[k]);
+  });
+  Object.keys(qe.extra || {}).forEach(function (k) {
+    if (qeSame(qe.extra[k], qeOrig(k))) return;
+    seen[k] = 1;
+    out.push(k + ": " + qeOrig(k) + "  ->  " + qe.extra[k]);
   });
   return out;
 }
@@ -1500,16 +1560,24 @@ function qeDataOut() {
     if (qe.dyn["f:" + p.id + ":name"] !== undefined) p.name = qe.dyn["f:" + p.id + ":name"];
     if (qe.dyn["f:" + p.id + ":desc"] !== undefined) p.desc = qe.dyn["f:" + p.id + ":desc"];
   });
-  /* showcase slots and nodes have no place in data.js, so they are listed here as notes */
-  return out;
+  /* plain text edits: the hero sub line is a top-level key, the rest go in the text map */
+  var text = {};
+  Object.keys(qe.extra || {}).forEach(function (k) {
+    if (qeSame(qe.extra[k], qeOrig(k))) return;
+    if (k === "heroSub") out.heroSub = qe.extra[k]; else text[k] = qe.extra[k];
+  });
+  /* plain text (stage heads, node words, sub lines) goes in a text map that the page reads on load */
+  return { data: out, text: text };
 }
 function qeFile() {
-  var out = qeDataOut();
+  var res = qeDataOut(), out = res.data, text = res.text;
   var lines = [];
   lines.push("// " + (out.title || "site") + " data. Put this file as data.js in the repo root and commit it on GitHub to publish.");
   lines.push("// roles: the words that cycle in the hero pill. Start a word with ~ when it is an adjective.");
   lines.push("// showcase: the 2x2 square at the top. Each slot names a project and its clip (animated WebP or still image).");
   lines.push("// track: the filter group a project sits in under More builds: \"games\", \"stem\" or \"tools\".");
+  lines.push("// heroSub: the line under the hero title, if you changed it in Quick edit.");
+  lines.push("// text: fixed page text you changed in Quick edit (found in index.html and data.js, by key).");
   lines.push("// Saved from Quick edit on " + new Date().toISOString().slice(0, 10) + ".");
   var extra = [];
   Object.keys(qe.dyn).forEach(function (k) {
@@ -1519,8 +1587,9 @@ function qeFile() {
   lines.push("(function () {");
   lines.push("const DEFAULTS = {");
   var keys = Object.keys(out);
+  var hasText = Object.keys(text).length > 0;
   keys.forEach(function (k, i) {
-    var comma = i < keys.length - 1 ? "," : "";
+    var comma = (i < keys.length - 1 || hasText) ? "," : "";
     var v = out[k];
     if (Array.isArray(v) && v.length && typeof v[0] === "object") {
       lines.push("  " + k + ": [");
@@ -1528,6 +1597,12 @@ function qeFile() {
       lines.push("  ]" + comma);
     } else lines.push("  " + k + ": " + qeJs(v) + comma);
   });
+  if (hasText) {
+    lines.push("  text: {");
+    var tk = Object.keys(text);
+    tk.forEach(function (k, i) { lines.push("    " + (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)) + ": " + qeJs(text[k]) + (i < tk.length - 1 ? "," : "")); });
+    lines.push("  }");
+  }
   lines.push("};");
   lines.push("window.SITE_DATA = DEFAULTS;");
   lines.push("})();");
@@ -1552,6 +1627,7 @@ function qeSet(on) {
     setPanel(false);
     var gp = $("#grid");
     if (gp) $$(".tile.flipped", gp).forEach(function (t) { t.classList.remove("flipped"); });
+    tlEditList();
     /* the More heading gets a span, so its words can be clicked like the other texts */
     var mh = $("#moreTitle");
     if (mh && !mh.querySelector("[data-qe]")) {
@@ -1574,6 +1650,7 @@ function qeSet(on) {
     var mt = $("#moreTitle");
     if (mt) { if (mt.getAttribute("data-qe")) mt.removeAttribute("data-qe"); mt.textContent = qeGet("moreTitle"); }
     var tilt = $("#xsecTilt"); if (tilt) tilt.style.transform = "";
+    var tq = $(".tl-qe"); if (tq) tq.innerHTML = "";
     /* let the last click settle, then give cards their normal tap-to-flip back */
 
   }
@@ -1584,23 +1661,21 @@ function qeReset() {
     qeEdit.el.removeAttribute("role"); qeEdit.el.removeAttribute("aria-multiline");
     qeEdit = null;
   }
-  qe.json = {}; qe.dyn = {}; qe.tailor = false;
+  qe.json = {}; qe.dyn = {}; qe.extra = {}; qe.tailor = false;
   pref(QE_KEY, ""); try { localStorage.removeItem(QE_KEY); } catch (e) {}
   /* text the page had at load: the current text minus the draft */
-  var base = {};
-  Object.keys(QE_ORIG || {}).forEach(function (k) { base[k] = QE_ORIG[k]; });
   data.name = DEFAULT_TITLE;
   buildHeroName(data.name); sizeRole(); qeUpdateTitle();
   $$("[data-qe]").forEach(function (el) {
     if (el.isContentEditable) return;
     var k = el.getAttribute("data-qe");
     if (!k || qeIsDyn(k) || k === "moreTitle") return;
-    var v = base[k] === undefined ? qeOrig(k) : base[k];
+    var v = qeOrig(k);
     if (el.querySelector(".vh")) { el.querySelector(".vh").textContent = v; return; }
     if (el.querySelector("[data-nd]")) { qeSetMixed(el, v); return; }
     el.textContent = v;
   });
-  contactEmail = base.email || qeOrig("email");
+  contactEmail = qeOrig("email");
   var ml = $("#mailLink"); if (ml) { ml.textContent = contactEmail; ml.href = "mailto:" + contactEmail; }
   /* put the More heading back to plain text, then let the count set it */
   var mh = $("#moreTitle");
@@ -1617,6 +1692,9 @@ function qeReset() {
     if (bk) { bk.setAttribute("aria-hidden", "true"); bk.setAttribute("inert", ""); }
     var ob = fr ? $('.flip-btn[data-flip="open"]', fr) : null; if (ob) ob.setAttribute("aria-expanded", "false");
   });
+  syncMoreHeading();
+  qeApplyText();
+  if (qeOn) tlEditList();
   qeCountText();
 }
 function initQuickEdit() {
@@ -1667,6 +1745,7 @@ function qeApplySaved() {
   /* the starting text is taken before any saved text goes on the page */
   QE_ORIG = null;
 }
+
 /* hero name: one span per letter, so the letters can bounce one after another on hover */
 function buildHeroName(name) {
   var nm = $("#heroName"); if (!nm) return;
@@ -1686,7 +1765,10 @@ function fillHero() {
   buildHeroName(data.name);
   var tl = $("#tagline"); if (tl && !qeIn(tl)) tl.textContent = qeGet("tagline");
   var sub = $("#heroSub");
-  if (sub && !qeIn(sub)) sub.textContent = qeGet("heroSub");
+  if (sub) {
+    if (!sub.getAttribute("data-qe")) sub.setAttribute("data-qe", "heroSub");
+    if (!qeIn(sub)) sub.textContent = qeGet("heroSub");
+  }
   var mail = $("#mailLink");
   if (mail) { mail.textContent = contactEmail; mail.href = "mailto:" + contactEmail; }
   var form = $("#formLink");
@@ -1812,10 +1894,10 @@ function renderShowcase() {
 
 /* cross-section diagram: auto-advances every 5 s; hover or focus pauses; click pins. */
 var NODES = [
-  { key: "games", idx: "01", name: "Computation", desc: "Games and interactive systems: logic and code you can play." },
-  { key: "stem",  idx: "02", name: "Simulation", desc: "STEM tools that explore science through models you can change." },
-  { key: "tools", idx: "03", name: "Tools & Interfaces", desc: "Practical apps shaped by usability, structure and interaction." },
-  { key: "systems", idx: "04", name: "Systems Thinking", desc: "How the parts interact to make a larger system." }
+  { key: "games", idx: "01", name: "Computation", desc: "Fast, playable browser games built on state and collision math." },
+  { key: "stem",  idx: "02", name: "Simulation", desc: "Interactive browser STEM labs for physics, machine learning, and biology." },
+  { key: "tools", idx: "03", name: "Tools & Interfaces", desc: "Practical, no-clutter minimalist utilities for everyday use." },
+  { key: "systems", idx: "04", name: "Shared Culture", desc: "No downloads, no logins, responsive UI/UX, fast feedback." }
 ];
 var active = 0, hovered = false, pinned = false, pinnedIdx = -1, xsecTimer = null, xsecVisible = true;
 function xsecNodes() { return $$("#xsec .xnode"); }
@@ -2396,6 +2478,31 @@ function tlCollapse(k, gen) {
   tlLaunch(k, next, gap, gen);
   tlAfter(gap, function () { tlOpen(next, gen); }, gen);
 }
+/* edit mode: show the 6 steps as an editable list (number, heading, note) in place of the animated line */
+function tlEditList() {
+  var box = $(".tl-qe"); if (!box) return;
+  var arr = [];
+  tlEls.forEach(function (li, i) {
+    var head = $(".tl-title", li), note = $(".tl-panel p", li);
+    if (!head || !note) return;
+    if (!note.getAttribute("data-qe")) note.setAttribute("data-qe", "tp" + (i + 1));
+    arr.push(head, note);
+  });
+  box.innerHTML = "";
+  tlEls.forEach(function (li, i) {
+    var head = $(".tl-title", li), note = $(".tl-panel p", li);
+    if (!head || !note) return;
+    var row = document.createElement("div"); row.className = "tl-qe-row";
+    var num = document.createElement("span"); num.className = "tl-qe-num"; num.textContent = String(i + 1).padStart(2, "0");
+    var col = document.createElement("div"); col.className = "tl-qe-col";
+    var h = document.createElement("p"); h.className = "tl-title"; h.setAttribute("data-qe", head.getAttribute("data-qe"));
+    h.textContent = qeGet(head.getAttribute("data-qe"));
+    var n = document.createElement("p"); n.className = "tl-note"; n.setAttribute("data-qe", note.getAttribute("data-qe"));
+    n.textContent = qeGet(note.getAttribute("data-qe"));
+    col.appendChild(h); col.appendChild(n); row.appendChild(num); row.appendChild(col); box.appendChild(row);
+  });
+  return arr;
+}
 function tlOnMotion() {
   if (!tlEls.length) return;
   tlClear(); tlGen++;
@@ -2440,6 +2547,7 @@ function initSteps() {
   tlEls.forEach(function (li, k) {
     var btn = $(".tl-btn", li); if (!btn) return;
     btn.addEventListener("click", function () {
+      if (qeOn) return; /* in edit mode a click on a step only edits its text */
       if (still()) {
         tlSetOpen(tlEls[k].classList.contains("open") ? -1 : k);
       } else {
@@ -2604,7 +2712,7 @@ function init() {
       if (keysList && !keysList.hidden) { setKeys(false); keysTrigger.focus(); return; }
       if (panel && !panel.hidden) { setPanel(false); a11yBtn.focus(); return; }
       if (pinned) { pinned = false; pinnedIdx = -1; return; }
-      if (qeOn) { qeSet(false); var qb = $("#qeBtn"); if (qb) qb.focus({ preventScroll: true }); return; }
+      if (qeOn) { var qb = $("#qeBtn"); qeSet(false); if (qb) qb.focus({ preventScroll: true }); return; }
       return;
     }
     if ((e.metaKey || e.ctrlKey) && (e.key || "").toLowerCase() === "k") {
@@ -2644,6 +2752,8 @@ function qeRestoreDynamic() {
   }
   if (qe.json.name !== undefined) { buildHeroName(qeGet("name")); sizeRole(); qeUpdateTitle(); }
   if (qe.json.moreTitle !== undefined) syncMoreHeading();
+  /* text saved in data.js goes on the page; it is the starting text for edits */
+  qeApplyData();
   qeCountText();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", qeRestoreDynamic);
