@@ -1040,7 +1040,7 @@ function qeXsecProj(it) {
 }
 function qeDynBase(k) {
   if (/^x:(\d+):proj$/.test(k)) return qeXsecProj(NODES[+k.split(":")[1]]);
-  var m = /^([pf]):([^:]+):(name|desc)$/.exec(k);
+  var m = /^([pf]):([^:]+):(name|desc|why|bug|learned)$/.exec(k);
   if (m) { var p = data.projects.filter(function (x) { return x.id === m[2]; })[0]; return p ? String(p[m[3]] || "") : ""; }
   var xm = /^x:(\d+):(name|desc)$/.exec(k);
   if (xm) return String((NODES[+xm[1]] || {})[xm[2]] || "");
@@ -1559,6 +1559,7 @@ function qeDataOut() {
     p.desc = qeGet("p:" + p.id + ":desc");
     if (qe.dyn["f:" + p.id + ":name"] !== undefined) p.name = qe.dyn["f:" + p.id + ":name"];
     if (qe.dyn["f:" + p.id + ":desc"] !== undefined) p.desc = qe.dyn["f:" + p.id + ":desc"];
+    ["why", "bug", "learned"].forEach(function (f) { var v = qeGet("f:" + p.id + ":" + f); if (v) p[f] = v; });
   });
   /* plain text edits: the hero sub line is a top-level key, the rest go in the text map */
   var text = {};
@@ -2022,10 +2023,11 @@ function renderFlagships() {
   var flags = data.projects.filter(function (p) { return p.flagship; });
   host.innerHTML = flags.map(function (p, i) {
     var live = safeUrl(p.live), repo = safeUrl(p.repo);
+    var wy = qeT("f:" + p.id + ":why", p.why), bg = qeT("f:" + p.id + ":bug", p.bug), ln = qeT("f:" + p.id + ":learned", p.learned);
     var story = [
-      p.why ? '<div><dt>Why I made it</dt><dd>' + esc(p.why) + '</dd></div>' : "",
-      p.bug ? '<div><dt>Hardest bug</dt><dd>' + esc(p.bug) + '</dd></div>' : "",
-      p.learned ? '<div><dt>What I learned</dt><dd>' + esc(p.learned) + '</dd></div>' : ""
+      wy ? '<div><dt>Why I made it</dt><dd><span class="field" data-qe="f:' + esc(p.id) + ':why">' + esc(wy) + '</span></dd></div>' : "",
+      bg ? '<div><dt>Hardest bug</dt><dd><span class="field" data-qe="f:' + esc(p.id) + ':bug">' + esc(bg) + '</span></dd></div>' : "",
+      ln ? '<div><dt>What I learned</dt><dd><span class="field" data-qe="f:' + esc(p.id) + ':learned">' + esc(ln) + '</span></dd></div>' : ""
     ].join("");
     var pn = qeT("f:" + p.id + ":name", p.name), pd = qeT("f:" + p.id + ":desc", p.desc);
     var play = "Open " + pn;
