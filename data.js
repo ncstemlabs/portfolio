@@ -8,7 +8,7 @@
 const DEFAULTS = {
   title: "ncstemlabs",
   name: "ncstemlabs",
-  email: "nikhilnemo@gmail.com",
+  email: "nikhily.contact@gmail.com",
   formUrl: "https://forms.gle/ctRTf1xuT1dCAFqZ9",
   tagline: "STEM labs, interactive games, and everyday utilities I built for you to try out.",
   roles: ["Game dev", "Sim builder", "Toolmaker", "Frontend tinkerer", "Engineer", "STEM lover", "~curious", "Physics nerd", "UI architect", "Interface builder", "Problem solver"],
