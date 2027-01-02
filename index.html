@@ -771,7 +771,7 @@ footer{max-width:var(--max);margin:clamp(3.2rem,7.5vw,5.6rem) auto 0;padding:1.3
     <p class="eyebrow reveal" id="moreEyebrow" data-txt="moreEyebrow">More builds</p>
     <h2 class="reveal" id="moreTitle">Twelve more builds.</h2>
     <div class="pick-row reveal">
-      <p class="pick" id="startHere">New here? Try <a class="start-pick" id="heroPick" href="#flagships">Starfall</a><span aria-hidden="true"> →</span></p>
+      <p class="pick" id="startHere">New here? Try <a class="start-pick" id="heroPick" href="https://starfallv1.vercel.app" target="_blank" rel="noopener">Starfall</a><span aria-hidden="true"> →</span></p>
       <button type="button" class="pick-btn" id="pickMe">Pick one for me <span class="arr" aria-hidden="true">↗</span></button>
     </div>
     <div class="tools reveal">
@@ -1066,7 +1066,12 @@ function fillHero() {
   if (pick) {
     var pref = data.projects.filter(function (p) { return p.id === "starfall" || p.id === "biosphere"; });
     var first = pref.filter(function (p) { return safeUrl(p.live); })[0] || data.projects.filter(function (p) { return safeUrl(p.live); })[0];
-    if (first) pick.textContent = first.name;
+    if (first) {
+      pick.textContent = first.name;
+      pick.href = safeUrl(first.live) || pick.href;
+      pick.target = "_blank";
+      pick.rel = "noopener";
+    }
   }
   var mail = $("#mailLink");
   if (mail) { mail.textContent = contactEmail; mail.href = "mailto:" + contactEmail; }
